@@ -2860,7 +2860,8 @@ function drawLadder(){if(!LADDER)return;const top=LADDER.b.top+5,t=LADDER.t,b0=l
   for(const s of [-2.3,2.3]){for(let z=0;z<=top;z+=.35){const x=b0[0]+t[0]*s,y=b0[1]+t[1]*s,lit=s>0?1:.75;put(x,y,z,rgb(92*lit,76*lit,60*lit));put(x+t[0]*.35,y+t[1]*.35,z,rgb(58*lit,48*lit,40*lit));}}
   for(let z=3;z<top;z+=4)for(let s=-2.2;s<=2.2;s+=.25)put(b0[0]+t[0]*s,b0[1]+t[1]*s,z,rgb(104,90,72));}
 function nearLadder(){if(!LADDER||!player||player.climb)return null;const B=LADDER.b,base=ladderPt(1.6),topP=ladderPt(-4);
-  if(player.z<3&&Math.hypot(player.x-base[0],player.y-base[1])<9)return 'up';
+  // only from outside: the ladder hangs on the outer wall, not reachable through it from inside the shop
+  if(player.z<3&&!inR(B.fp,player.x,player.y)&&!insideB(player)&&Math.hypot(player.x-base[0],player.y-base[1])<9)return 'up';
   if(Math.abs(player.z-B.top)<3&&Math.hypot(player.x-topP[0],player.y-topP[1])<9)return 'down';return null;}
 function startClimb(dir){const B=LADDER.b,base=ladderPt(2.7);if(player.stance!=='stand'&&canStand(player))setStance(player,'stand');
   player.climb={dir,ph:0,clank:0};player.x=base[0];player.y=base[1];player.z=dir==='up'?0:B.top;player.vz=0;player.fallFrom=player.z;player.moving=false;
