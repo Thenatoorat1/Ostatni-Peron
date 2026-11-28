@@ -299,9 +299,17 @@ def human_pose(name, st):
     if name == 'dB3':
         aim('UpperArm.R', (-1, 0.1, 0.1)); aim('LowerArm.R', (-0.9, -0.3, 0.2)); aim('UpperArm.L', (1, 0.1, 0.15)); aim('LowerArm.L', (0.9, -0.2, 0.3))
         aim('UpperLeg.L', (0.1, -0.5, -0.86)); aim('LowerLeg.L', (0, 0.6, -0.8)); return 1.5708
+    if name.startswith('climb'):  # facing the ladder: hands on the rungs above the head, one knee up
+        i = int(name[5]) - 1; ph = [1, 0, -1, 0][i]; lean(0.1)
+        for side, sg in (('L', 1), ('R', -1)):
+            hi = ph * sg   # 1: this hand reaches high, -1: low
+            up = 0.62 + 0.3 * hi
+            aim('UpperArm.' + side, (sg * 0.2, -0.38, up)); aim('LowerArm.' + side, (sg * 0.04, -0.3, 0.95)); aim('Hand.' + side, (0, -0.45, 0.89))
+        aL = 1.25 if ph < 0 else (0.6 if ph == 0 else 0.15); aR = 1.25 if ph > 0 else (0.6 if ph == 0 else 0.15)
+        legs(aL, aL * 1.55, aR, aR * 1.55); aim('Head', (0, -0.25, 0.97)); return 0.0
     raise Exception(name)
 POSES = ['idle', 'walk1', 'walk2', 'walk3', 'walk4', 'run1', 'run2', 'run3', 'run4', 'crouch', 'sneak1', 'sneak2', 'sneak3', 'sneak4',
-         'prone', 'crawl1', 'crawl2', 'crawl3', 'crawl4', 'shoot', 'shootC', 'shootP', 'dA1', 'dA2', 'dA3', 'dA4', 'dB1', 'dB2', 'dB3']
+         'prone', 'crawl1', 'crawl2', 'crawl3', 'crawl4', 'shoot', 'shootC', 'shootP', 'dA1', 'dA2', 'dA3', 'dA4', 'dB1', 'dB2', 'dB3', 'climb1', 'climb2', 'climb3', 'climb4']
 ONE_POSES = POSES[:22]
 # parts rendered in each arm set: name -> (base part, objects)
 def set_parts(st):
@@ -402,6 +410,8 @@ for st in SETS:
         del sp['w_rifle'], sp['w_shotgun']
         vl.update()
     poses = ONE_POSES if st != 'rifle' else POSES
+    ONLY = os.environ.get('ONLY')
+    if ONLY: poses = ONLY.split(',')
     if PREV: poses = [p for p in PREV if p in poses]
     meta['sets'][st] = {'parts': {k: v[0] for k, v in sp.items()}, 'poses': [POSES.index(p) for p in poses], 'joints': {}}
     allobjs = ALLOBJ()
@@ -423,10 +433,11 @@ for st in SETS:
             for mode in ('c', 'p'):
                 color_mode() if mode == 'c' else pos_mode()
                 for name, (base, objs) in sp.items():
+                    if ONLY and (name.startswith('w_') or name.startswith('a_')): continue
                     keep = set(id(o) for o in objs)
                     for o in allobjs: o.hide_render = id(o) not in keep
                     scn.render.filepath = f'{OUT}/{st}_{mode}_{pose}_{d}_{name}.png'
                     bpy.ops.render.render(write_still=True)
         print('set', st, 'pose', pn, round(time.time() - t0, 1), flush=True)
-json.dump(meta, open(f'{OUT}/meta_{"_".join(SETS)}{"_acc" if os.environ.get("ACC") else ""}.json', 'w'))
+json.dump(meta, open(f'{OUT}/meta_{"_".join(SETS)}{"_acc" if os.environ.get("ACC") else ""}{"_climb" if os.environ.get("ONLY") else ""}.json', 'w'))
 print('ALLDONE', flush=True)

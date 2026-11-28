@@ -59,12 +59,14 @@ for key in ('zlom', 'pies', 'pajak'):
 # ---- new player ----
 SRC = 'out3_ty'
 M = {}
-for f in os.listdir(SRC):
+for f in sorted(os.listdir(SRC), key=lambda f: f.endswith('_climb.json')):
     if f.startswith('meta_'):
         mm = json.load(open(f'{SRC}/{f}'))
-        M.setdefault('poseNames', mm['poseNames'])
+        if len(mm['poseNames']) > len(M.get('poseNames', [])): M['poseNames'] = mm['poseNames']
         for k, v in mm['sets'].items():
-            if k in M.setdefault('sets', {}) and f.endswith('_acc.json'): M['sets'][k]['parts'].update(v['parts'])
+            if k in M.setdefault('sets', {}) and f.endswith('_climb.json'):
+                M['sets'][k]['poses'] = M['sets'][k]['poses'] + [p for p in v['poses'] if p not in M['sets'][k]['poses']]; M['sets'][k]['joints'].update(v['joints'])
+            elif k in M.setdefault('sets', {}) and f.endswith('_acc.json'): M['sets'][k]['parts'].update(v['parts'])
             elif k in M['sets']: v['parts'].update(M['sets'][k]['parts']); M['sets'][k] = v
             else: M['sets'][k] = v
 NPOSE = len(M['poseNames']); sets = {}
