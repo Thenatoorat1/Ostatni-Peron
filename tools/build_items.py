@@ -112,6 +112,18 @@ for i, (k, wpx) in enumerate([('huba', 24), ('piolun', 22), ('krwawnik', 22)]):
     im = Image.fromarray(_cell(6 + i), 'RGBA'); h = round(im.height * wpx / im.width)
     im = im.resize((wpx * 2, h * 2), Image.LANCZOS).resize((wpx, h), Image.LANCZOS)
     a = np.asarray(im).copy(); mg = np.minimum(a[..., 0].astype(int), a[..., 2]) - a[..., 1]; a[..., 3] = np.where((a[..., 3] > 110) & (mg < 45), 255, 0); sp = np.clip(mg + 12, 0, None); a[..., 0] = np.clip(a[..., 0] - sp * .9, 0, 255); a[..., 2] = np.clip(a[..., 2] - sp * 1.1, 0, 255); PL[k] = Image.fromarray(a, 'RGBA')
+# ---- mission: icons (2x2) and world sprites (crashed drone, field portal beacon) ----
+_M = _key('mag8/ikony_misja.png'); _C2 = _M.shape[0] // 2
+def _cell2(A, i, n):
+    C = A.shape[0] // n; c = A[(i // n) * C:(i // n + 1) * C, (i % n) * C:(i % n + 1) * C].copy()
+    al = c[..., 3] > 128; ys, xs = np.nonzero(al); return c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+for i, (k, w, h) in enumerate([('ogniwo', 2, 2), ('skaner', 1, 2), ('rejestrator', 2, 1), ('gruczol', 1, 1)]):
+    icons[k] = (fit(Image.fromarray(_cell2(_M, i, 2), 'RGBA'), w, h), w, h)
+_R = _key('mag8/rekwizyty_baza.png')
+for (k, i, wpx) in [('drone', 1, 58), ('beacon', 12, 30)]:
+    im = Image.fromarray(_cell2(_R, i, 4), 'RGBA'); h = round(im.height * wpx / im.width)
+    im = im.resize((wpx * 2, h * 2), Image.LANCZOS).resize((wpx, h), Image.LANCZOS)
+    a = np.asarray(im).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); PL[k] = Image.fromarray(a, 'RGBA')
 px = 0; prects = {}; ph = max(im.height for im in PL.values()); pa = Image.new('RGBA', (sum(im.width + 1 for im in PL.values()), ph))
 for k, im in PL.items(): pa.alpha_composite(im, (px, 0)); prects[k] = [px, 0, im.width, im.height]; px += im.width + 1
 pa.save('real/assets/plants.png', optimize=True); json.dump(prects, open('real/assets/plants.json', 'w'))

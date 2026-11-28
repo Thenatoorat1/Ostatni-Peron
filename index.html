@@ -44,6 +44,13 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #aimList{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 #aimList button,#aimNo{display:flex;justify-content:space-between;background:#24211b;color:inherit;border:1px solid #4a463c;border-radius:4px;padding:4px 8px;font:inherit;font-size:15px;cursor:pointer;width:100%}
 #aimList button:hover{border-color:#ffcf5a}#aimList button b{color:#ffcf5a;font-family:var(--f-term)}#aimList button:disabled{opacity:.45;cursor:default}#aimList button:disabled b{color:inherit}
+#quest{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:4;max-width:300px;padding:7px 10px;background:rgba(12,11,9,.72);border:1px solid #3a372f;border-radius:4px;font-size:13px;line-height:1.35;color:var(--text,#e8e0c8)}
+#quest b{display:block;color:#ffcf5a;letter-spacing:.06em;font-size:12px;margin-bottom:3px}#quest .dn{color:#7f9a6a;text-decoration:line-through}#quest .opt{color:#a8a08a;font-size:12px;margin-top:3px}#qscan{color:#8fd6ff;font-family:var(--f-term,monospace);margin-top:4px}#qscan:empty{display:none}
+#talk{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;width:min(560px,calc(100% - 32px));background:rgba(14,13,10,.95);border:1px solid #ffcf5a;border-radius:6px;padding:10px 14px;color:var(--text,#e8e0c8)}
+#talk b{color:#ffcf5a;letter-spacing:.06em;font-size:13px}#talk p{margin:6px 0 10px;white-space:pre-line;font-size:15px;line-height:1.4}#talk button{background:#24211b;color:inherit;border:1px solid #4a463c;border-radius:4px;padding:4px 14px;font:inherit;cursor:pointer}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .55s;z-index:8}#fade.on{opacity:1}
+#log .radio{color:#8fd6ff}
+@media (max-width:700px){#quest{font-size:11px;max-width:190px}}
 #keypad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:rgba(14,13,10,.96);border:1px solid var(--amber,#e8a63a);border-radius:6px;padding:12px 16px;color:var(--text,#e8e0c8);text-align:center;min-width:240px}
 #kpDials{display:flex;gap:10px;justify-content:center;margin:8px 0}
 #kpDials .dial{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -122,6 +129,9 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <canvas id="c" aria-label="Izometryczna scena z prerenderowanych sprite'ów: zrujnowana kamienica, pawilon, wrak auta, złomiarze i wilczur"></canvas>
     <div id="vig"></div>
     <div id="tip" hidden></div>
+    <div id="quest" aria-label="Zadanie"></div>
+    <div id="talk" hidden><b>KWATERMISTRZ</b><p></p><button id="talkOk">Dalej</button></div>
+    <div id="fade"></div>
     <div id="aimPanel" hidden><div class="lbl" id="aimTitle">CEL</div><p class="ah">Czas stoi. Wybierz, w co strzelasz (klik na liście albo na ciele wroga). Esc: rezygnujesz.</p><div id="aimList"></div><button id="aimNo">Anuluj</button></div>
     <div id="keypad" hidden><div class="lbl">SEJF · SZYFR</div><div id="kpDials"></div><p id="kpHint"></p><div class="kpb"><button id="kpOk">Otwórz</button><button id="kpNo">Odejdź</button></div></div>
     <div id="ovl" aria-label="Ciało i wykrycie"><div class="lbl">CIAŁO I WYKRYCIE</div>
@@ -235,10 +245,7 @@ const HUMAN_DEFS={legL:['lewa noga','lewą nogę','leg',55,true],legR:['prawa no
 const DOG_DEFS={body:['tułów','tułów','torso',70,false],head:['łeb','łeb','head',35,true],legFL:['przednia łapa','przednią łapę','leg',25,true],legFR:['przednia łapa','przednią łapę','leg',25,true],legBL:['tylna łapa','tylną łapę','leg',25,true],legBR:['tylna łapa','tylną łapę','leg',25,true],tail:['ogon','ogon','tail',15,true]};
 const SPIDER_DEFS={body:['głowotułów','głowotułów','torso',55,false],head:['głowa','głowę','head',25,true],abd:['odwłok','odwłok','torso',45,false],legL:['lewe odnóża','lewe odnóża','leg',30,true],legR:['prawe odnóża','prawe odnóża','leg',30,true]};
 const TYPES={};
-async function loadAssets(){
-  const [wj,cj,ground,wc,wg,cc,cg,wm]=await Promise.all([
-    fetch(ASSET+'world.json').then(r=>r.json()),fetch(ASSET+'chars.json').then(r=>r.json()),
-    loadPix(ASSET+'ground.png'),loadPix(ASSET+'world_color.png'),loadPix(ASSET+'world_geo.png'),loadPix(ASSET+'chars_color.png'),loadPix(ASSET+'chars_geo.png'),loadPix(ASSET+'world_mat.png')]);
+function makeWorld(wj,ground,wc,wg,wm){
   // static objects
   const list=[];
   {const dep=new Float32Array(PIX),zh=new Float32Array(PIX);for(let y=0;y<BH;y++)dep.fill(y+.5-OY,y*BW,(y+1)*BW);
@@ -249,7 +256,13 @@ async function loadAssets(){
     if(m.lflags)m.lflags.forEach((f,i)=>{if(!f)return;const ly=layers[i];if(f.cut!==undefined){ly.cut=f.cut;ly.hide=true;}if(f.door){ly.door=f.door;if(f.door==='open'){ly.hide=true;ly.ghost=true;}}if(f.sign){ly.sign=f.sign;if(f.sign==='unlit'){ly.hide=true;ly.ghost=true;}}if(f.v!==undefined){ly.v=f.v;if(f.v!==0){ly.off=true;ly.hide=true;ly.ghost=true;}}if(f.fac)ly.fac=1;if(f.safe){ly.safe=f.safe;if(f.safe==='open'){ly.hide=true;ly.ghost=true;}}});
     list.push({name:m.name,mat:m.mat,ex:m.ex,x0:m.x0,y0:m.y0,w:m.w,h:m.h,layers,thick:m.thick,c:m.c,fp:m.fp,blocks:m.blocks&&!m.bld,topple:m.topple,bld:m.bld,parent:m.parent,light:m.light,dref:m.dref,v:m.v,off:m.v!==undefined&&m.v!==0});
   }
-  PRISTINE=list;
+  return list;
+}
+async function loadAssets(){
+  const [wj,cj,ground,wc,wg,cc,cg,wm]=await Promise.all([
+    fetch(ASSET+'world.json').then(r=>r.json()),fetch(ASSET+'chars.json').then(r=>r.json()),
+    loadPix(ASSET+'ground.png'),loadPix(ASSET+'world_color.png'),loadPix(ASSET+'world_geo.png'),loadPix(ASSET+'chars_color.png'),loadPix(ASSET+'chars_geo.png'),loadPix(ASSET+'world_mat.png')]);
+  PRISTINE=MAPS.ulica=makeWorld(wj,ground,wc,wg,wm);
   await loadItems();await loadPlants();
   // characters
   const dec=e=>{
@@ -656,7 +669,7 @@ function scorchGround(x,y,r){const g=objs[0],P=proj(x,y,0),rx=r*2.6+2,ry=r*1.4+2
 
 
 // ================= audio (sounds and music generated in Magnific) =================
-const SFX_FILES=['pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire'];
+const SFX_FILES=['portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire'];
 let fireGain=null,AC=null,SFX={},musicEl=null,sfxGain=null,musicGain=null,muted=false,audioStarting=false;
 async function initAudio(){
   if(AC||audioStarting)return;audioStarting=true;
@@ -670,7 +683,7 @@ async function initAudio(){
     await Promise.all(SFX_FILES.map(async n=>{try{const b=await fetch(ASSET+'snd/'+n+'.mp3').then(r=>r.arrayBuffer());SFX[n]=await AC.decodeAudioData(b);}catch(e){}}));
     if(SFX.ogien){const s=AC.createBufferSource();s.buffer=SFX.ogien;s.loop=true;fireGain=AC.createGain();fireGain.gain.value=0;s.connect(fireGain).connect(sfxGain);s.start();}
     if(SFX.wiatr){const s=AC.createBufferSource();s.buffer=SFX.wiatr;s.loop=true;const g=AC.createGain();g.gain.value=.5;windGain=g;s.connect(g).connect(musicGain);s.start();}
-    initWxAudio();initBreath();initNightAudio();
+    initWxAudio();initBreath();initNightAudio();initMissionAudio();
     applyMute();
   }catch(e){AC=null;}
 }
@@ -775,7 +788,7 @@ function rot1(){
   computeShadows();compose(0,0,BW-1,BH-1);dx0=dy0=1e9;dx1=dy1=-1e9;shadowDirty=false;
   for(const L of lights)lightPos(L);
 }
-function rotateView(dir){if(!ready)return;const n=dir>0?1:3;for(let i=0;i<n;i++)rot1();log(`Kamera: ${['północ','zachód','południe','wschód'][ROT]}.`);}
+function rotateView(dir){if(!ready)return;if(UNDER){log('Pod ziemią kamera się nie obraca.');return;}const n=dir>0?1:3;for(let i=0;i<n;i++)rot1();log(`Kamera: ${['północ','zachód','południe','wschód'][ROT]}.`);}
 
 
 // ================= buildings: doors, walkable interiors, stairs, Fallout-style cutaway =================
@@ -948,7 +961,7 @@ const LOOT={
   personal:[['family_photo',1],['locket',.8],['painkillers',1],['vodka',1],['hat',.8],['gloves',.6],['chocolate',1],['map',.5],['jacket',.5]],
 };
 function rollLoot(g,tables,n){
-  const pool=[];for(const t of tables)for(const e of LOOT[t])pool.push(e);const tot=pool.reduce((a,e)=>a+e[1],0);
+  const pool=[];for(const t of tables)for(const e of LOOT[t])pool.push(e);if(!pool.length)return;const tot=pool.reduce((a,e)=>a+e[1],0);
   for(let i=0;i<n;i++){let r=rnd()*tot,e=pool[0];for(const p of pool){r-=p[1];if(r<=0){e=p;break;}}
     const id=e[0],st=IT[id].stack||1;const q=id.startsWith('ammo')?6+((rnd()*(st/2))|0):(st>1&&rnd()<.4?2:1);addItem(g,id,q);}
 }
@@ -993,7 +1006,7 @@ function playerKit(){
 function insulation(ch){let s=0;for(const k of ['head','body','outer','hands']){const e=ch.eq&&ch.eq[k];if(e)s+=IT[e.id].cloth.ins;}return Math.min(.82,s);}
 function rainProt(ch){const e=ch.eq&&ch.eq.outer;return e?IT[e.id].cloth.rain||0:0;}
 function useItem(g,it,ch){
-  ch=ch||player;const d=IT[it.id];if(it.id==='huba'&&ch===player)return craftAntidote();if(!d.use){if(ch===player&&MODS[it.id])return installMod(g,it);if(d.cloth||d.melee||d.light){equipFrom(g,it);return true;}return false;}
+  ch=ch||player;const d=IT[it.id];if(it.id==='huba'&&ch===player)return craftAntidote();if(it.id==='rejestrator'&&ch===player){useRecorder();return false;}if(!d.use){if(ch===player&&MODS[it.id])return installMod(g,it);if(d.cloth||d.melee||d.light){equipFrom(g,it);return true;}return false;}
   if(ch!==player&&d.c==='Medyczne')say(ch,'heal');
   const u=Object.assign({},d.use);if(ch===player&&ch.st&&d.c==='Medyczne'){const k=1+(ch.st.int-4)*.06;if(u.heal)u.heal*=k;if(u.healAll)u.healAll*=k;gainXP('int',3);}
   if(u.heal){let best=-1,bv=1;ch.T.defs.forEach((df,i)=>{if(!ch.att[i])return;const f=ch.hp[i]/df.hp0;if(f<bv){bv=f;best=i;}});if(best>=0)ch.hp[best]=Math.min(ch.T.defs[best].hp0,ch.hp[best]+u.heal);}
@@ -1022,13 +1035,13 @@ let chars=[],player=null,detached=[],emitters=[],refs=[];
 let voiceN=0;
 function mkChar(name,type,x,y,z,dir,team){const T=TYPES[type];return {voice:1+(voiceN++%2),name,T,kind:T.kind,x,y,z,dir,pose:0,anim:0,alive:true,dying:0,att:T.defs.map(()=>true),hp:T.defs.map(d=>d.hp0),wounds:[],canShoot:T.kind==='human',cool:90+rnd()*160,legsLost:0,vz:0,fallFrom:z,team,moving:false,ax:0,ay:0,dd:0,bb:null,tx:x,ty:y,hx:x,hy:y,wait:rnd()*60,bite:0,biteT:0,acc:.04,
   stance:'stand',gait:'walk',recoil:0,aim:0,ai:'idle',cover:null,think:0,phase:0,peeking:false,dig:0,burn:0,charr:0,deathSeq:'A',side:rnd()<.5?1:-1,roof:false,aware:0,rad:T.kind==='dog'?2.6:T.kind==='spider'?2.4:1.5,healT:0};}
-function spawnChars(){
-  player=mkChar('Ty','ty',214,268,0,4,1);
+function spawnChars(keep){
+  if(keep){player=keep;Object.assign(player,{x:214,y:268,z:0,vx:0,vy:0,vz:0,dir:4,burn:0,webT:0,leap:null,moving:false});}else player=mkChar('Ty','ty',214,268,0,4,1);
   const e1=mkChar('Złomiarz','zlom',112,184,0,7,2),e2=mkChar('Złomiarz','zlom',158,178,0,7,2),e3=mkChar('Złomiarz na dachu','zlom',226,72,36.2,7,2);e3.acc=.015;e3.roof=true;
   const d=mkChar('Zdziczały pies','pies',140,206,0,7,2);d.canShoot=false;d.tx=150;d.ty=215;d.hx=150;d.hy=220;
   chars=[player,e1,e2,e3,d];
   for(const c of chars)if(c!==player)enemyKit(c);
-  playerKit();
+  if(!keep)playerKit();
   const K=blds.find(b=>b.name==='Kamienica');if(K)chars.push(mkSpider((K.fp[0]+K.fp[2])/2+4,(K.fp[1]+K.fp[3])/2,K.top,K));
 }
 function dirTo(fx,fy){const th=Math.atan2(-fx,fy);return ((Math.round(th/(Math.PI/4))%8)+8)%8;}
@@ -1064,7 +1077,7 @@ function kill(ch,dir){
   }else if(ch.kind==='spider'){sfx('pajak_smierc',ch.x,ch.y,ch.z,1);ch.cling=null;ch.leap=null;ch.webT=0;}else{sfxR('pies_smierc',2,ch.x,ch.y,ch.z,1);setTimeout(()=>sfxR('pies_jek',4,ch.x,ch.y,ch.z,.7),700);}
   setPose(ch);
   noise(ch.x,ch.y,ch.z,NOISE.fall,ch);sfx('cialo_upadek',ch.x,ch.y,ch.z,.5);
-  if(ch.inv&&ch!==player&&ch.kind==='human')conts.push({name:`${ch.name} (ciało)`,kind:'corpse',ch,g:ch.inv,searched:false});
+  if(ch.inv&&ch!==player&&(ch.kind==='human'||ch.kind==='spider'))conts.push({name:`${ch.name} (ciało)`,kind:'corpse',ch,g:ch.inv,searched:false});
   if(ch===player){log('Nie żyjesz.','hit');document.getElementById('dead').hidden=false;closeUI();}else log(`${ch.name} nie żyje.`,'hit');
 }
 const A3=[0,0,0],B3=[0,0,0];
@@ -1084,7 +1097,7 @@ function sever(ch,pi,dir,pow){
 }
 function damagePart(ch,pi,hp,dir,dmg,sev){
   const def=ch.T.defs[pi];burstBlood(hp[0],hp[1],hp[2],dir,16+dmg*.5,1.1);burstBlood(hp[0],hp[1],hp[2],[-dir[0]*.5,-dir[1]*.5,.5],6,.6);
-  ch.hp[pi]-=dmg;if(ch.kind==='spider'){ch.tgt=dmgSrc||player;ch.aggro=600;ch.think=0;}else if(ch!==player&&!dmgQuiet)alert(ch);if(ch.kind==='human'&&ch.alive){if(ch!==player&&rnd()<.45&&say(ch,'hurt',true)){}else if(rnd()<.5)sfx('krzyk',ch.x,ch.y,ch.z,.7);}
+  if(ch.friend){if(!dmgQuiet)log('Kwatermistrz: Hej! Nie strzelaj do swoich!','hit');return;}ch.hp[pi]-=dmg;if(ch.kind==='spider'){ch.tgt=dmgSrc||player;ch.aggro=600;ch.think=0;}else if(ch!==player&&!dmgQuiet)alert(ch);if(ch.kind==='human'&&ch.alive){if(ch!==player&&rnd()<.45&&say(ch,'hurt',true)){}else if(rnd()<.5)sfx('krzyk',ch.x,ch.y,ch.z,.7);}
   if(ch.kind==='dog'&&ch.alive)sfxR(rnd()<.5?'pies_trafiony':'pies_jek',4,ch.x,ch.y,ch.z,.9);
   if(ch.kind==='spider'&&ch.alive)sfx('pajak_syk',ch.x,ch.y,ch.z,.8);
   if(def.sever&&(ch.hp[pi]<=0||rnd()<sev))sever(ch,pi,dir,1.7);
@@ -1342,7 +1355,7 @@ function rotFire(){
   const rg=a=>{const o=a.slice();for(let cy=0;cy<GN;cy++)for(let cx=0;cx<GN;cx++)a[cx*GN+(GN-1-cy)]=o[cy*GN+cx];};
   rg(gFuel);rg(gFire);rg(gLiq);rg(heatT);rg(heatZ);gBurn=gBurn.map(c=>(c%GN)*GN+(GN-1-((c/GN)|0)));
   for(const p of pools)rotXY(p,'x','y');
-  for(const p of plants)rotXY(p,'x','y');for(const w of webs){rotXY(w,'x','y');const a=w.vx;w.vx=-w.vy;w.vy=a;}
+  for(const p of plants)rotXY(p,'x','y');for(const m of MOBJ)rotXY(m,'x','y');for(const p of portalFx)rotXY(p,'x','y');for(const w of webs){rotXY(w,'x','y');const a=w.vx;w.vx=-w.vy;w.vy=a;}
   RH.clear();for(const ch of chars){ch.leap=null;ch.wT=0;if(ch.cling==='wall')snapWall(ch);if(ch.cling==='roof')ch.rz=0;}
   for(let i=0;i<nb;i++){const ob=objs[bOi[i]],k=bK[i],x=k%ob.w;bK[i]=k-x+(ob.w-1-x);}
 }
@@ -1653,6 +1666,7 @@ function cycleWeather(){setWeather(WXK[(WXK.indexOf(wx.kind)+1)%WXK.length]);}
 function updWxBtn(){const b=document.getElementById('bWx');if(b)b.lastChild.textContent=' '+WXN[wx.kind];}
 function windV(){return [Math.cos(wx.ang)*wx.cur.wind,Math.sin(wx.ang)*wx.cur.wind];}
 function updWeather(ts){
+  if(UNDER){drops.length=0;if(windGain)windGain.gain.value*=.95;return;}
   if(wx.blend<1){wx.blend=Math.min(1,wx.blend+ts/300);const t=wx.blend,to=WXP[wx.kind];for(const k in to)wx.cur[k]=wx.from[k]+(to[k]-wx.from[k])*t;}
   wx.timer-=ts;if(wx.auto&&wx.timer<=0){const opts=WXK.filter(k=>k!==wx.kind);setWeather(opts[(rnd()*opts.length)|0]);}
   wx.ang+=(rnd()-.5)*.004*ts;
@@ -1729,6 +1743,9 @@ let lights=[];
 function initLights(){
   lights=[];
   objs.forEach((o,oi)=>{
+    if(o.name==='Lampa robocza'){lights.push({kind:'lamp',oi,col:[255,186,110],rad:92,on:true,st:0,t:60+rnd()*200,n0:countMat(o,M_GLASS,0),broken:false});}
+    if(o.name==='Brama'){lights.push({kind:'portal',oi,col:[90,200,255],rad:80,on:true,st:0,t:1e9,n0:0,broken:false});}
+    if(o.name==='Terminal radiowy'){lights.push({kind:'portal',oi,col:[120,220,255],rad:30,on:true,st:0,t:1e9,n0:0,broken:false});}
     if(o.name==='Latarnia'){lights.push({kind:'lamp',oi,col:[255,196,120],rad:78,on:true,st:0,t:60,n0:countMat(o,M_GLASS,0),broken:false});}
     if(o.light&&!lights.some(L=>L.kind==='sign'&&objs[L.oi].name===o.name)){lights.push({kind:'sign',ois:objs.map((q,i)=>q.name===o.name?i:-1).filter(i=>i>=0),oi,col:[120,255,110],rad:46,on:true,st:0,t:80,n0:countMat(o,M_GLASS,0),broken:false});}
   });
@@ -1740,7 +1757,7 @@ function lightPos(L){const o=objs[L.oi],ly=o.layers[0];let sx=0,sd=0,sz=0,n=0;L.
   if(!n){L.broken=true;return;}toWorld(sx/n,sd/n,sz/n,TW);L.x=TW[0];L.y=TW[1];L.z=TW[2];L.cnt=n;}
 function updLights(ts){
   for(const L of lights){
-    if(L.broken){if(L.on)setLight(L,false);continue;}
+    if(L.broken){if(L.on)setLight(L,false);continue;}if(L.kind==='portal')continue;
     L.chk=(L.chk||0)-ts;if(L.chk<=0){L.chk=20;const n=countMat(objs[L.oi],M_GLASS,0);if(n<L.n0*(L.kind==='lamp'?.55:.6)||objs[L.oi].gone){L.broken=true;setLight(L,false);
       for(let k=0;k<26;k++)spawnP(L.x,L.y,L.z,(rnd()-.5)*1.4,(rnd()-.5)*1.4,rnd()*.9,0,2);sfx('szklo',L.x,L.y,L.z,.6);log(L.kind==='lamp'?'Klosz latarni pęka. Światło gaśnie.':'Szyld STONKA gaśnie z trzaskiem.');continue;}}
     // broken wiring: mostly on, sometimes stutters or dies for a moment
@@ -1797,7 +1814,7 @@ function updChars(ts){
       if(mx>=0&&g!=='run'){const T=pickWorld(mx,my);if(T&&Math.hypot(T[0]-ch.x,T[1]-ch.y)>2)ch.dir=dirTo(T[0]-ch.x,T[1]-ch.y);}
       else if(l)ch.dir=dirTo(vx,vy);
       ch.aim=!ch.moving&&WEAP[cur].gun&&ch.canShoot&&mx>=0?1:0;
-    }else if(ch.kind==='spider')spiderAI(ch,ts);else{senseTick(ch,ts);if(ch.kind==='dog')dogAI(ch,ts);else humanAI(ch,ts);}
+    }else if(ch.friend)friendAI(ch,ts);else if(ch.kind==='spider')spiderAI(ch,ts);else{senseTick(ch,ts);if(ch.kind==='dog')dogAI(ch,ts);else humanAI(ch,ts);}
     setPose(ch);
   }
 }
@@ -1904,7 +1921,7 @@ function drawWorld(){
   refs.length=0;
   drawFirePix();drawLightPix();
   for(const ch of chars){const P=proj(ch.x,ch.y,ch.z);ch.ax=Math.round(P[0]);ch.ay=Math.round(P[1]);ch.dd=ch.x+ch.y+ch.z;charShadow(ch);}
-  drawPlants();
+  drawPlants();drawMissionSprites();
   for(const ch of chars)if(!charHidden(ch))ring(ch);
   for(const ch of chars)if(!charHidden(ch))drawChar(ch);
   for(const dp of detached)drawDetached(dp);
@@ -1955,12 +1972,12 @@ function drawFx(){
   for(const t of tracers){ctx.strokeStyle=`rgba(255,226,150,${t.life/7})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(t.a[0],t.a[1]);ctx.lineTo(t.b[0],t.b[1]);ctx.stroke();}
   ctx.restore();
   ctx.save();ctx.globalAlpha=.022;ctx.translate((rnd()*128)|0,(rnd()*128)|0);ctx.fillStyle=grain;ctx.fillRect(-128,-128,BW+128,BH+128);ctx.restore();
-  drawRoofHole(false);drawWeather();applyLightmap();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawAimOverlay();drawRings();drawBubbles();drawInteract();
+  drawRoofHole(false);drawWeather();applyLightmap();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawBubbles();drawInteract();
   drawAim();
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -2116,6 +2133,9 @@ function nearestInteract(){
   for(const c of conts){const d=contDist(c,player);if(d<bd){bd=d;best={t:'c',c};}}
   if(player.z<3)for(const p of plants){const d=Math.hypot(p.x-player.x,p.y-player.y)-3;if(d<bd){bd=d;best={t:'p',p};}}
   const dr=nearDoor(player,14);if(dr){const c=doorCenter(dr),d=Math.hypot(c[0]-player.x,c[1]-player.y)-5;if(d<bd){bd=d;best={t:'d',b:dr};}}
+  for(const m of MOBJ){if(m.kind==='exit'&&!m.open)continue;const d=Math.hypot(m.x-player.x,m.y-player.y)-(m.kind==='exit'?8:6);if(d<bd){bd=d;best={t:m.kind,m};}}
+  if(CUR==='baza'){const d=Math.hypot(BASE_GATE[0]-player.x,BASE_GATE[1]-player.y)-8;if(d<bd){bd=d;best={t:'gate'};}}
+  for(const c of chars)if(c.friend&&c.alive){const d=Math.hypot(c.x-player.x,c.y-player.y)-6;if(d<bd){bd=d;best={t:'npc',ch:c};}}
   return best;
 }
 function interact(){
@@ -2123,6 +2143,10 @@ function interact(){
   const n=nearestInteract();if(!n){log('Nic tu nie ma do zrobienia.');return;}
   if(n.t==='d'){setDoor(n.b,!n.b.open,player);return;}
   if(n.t==='p'){pickPlant(n.p);return;}
+  if(n.t==='drone'){searchDrone(n.m);return;}
+  if(n.t==='exit'){log('Wchodzisz w pole bramy…');enterMap('baza');return;}
+  if(n.t==='gate'){log('Brama buczy i rozjarza się…');enterMap('ulica');return;}
+  if(n.t==='npc'){talkNPC(n.ch);return;}
   const c=n.c;if(c.lock&&c.locked){trySafe(c);return;}if(c.searched){openUI(c);return;}
   searchSt={c,t:0,dur:(c.kind==='corpse'?45:70+c.g.w*c.g.h*2)*(1-(player.st.int-4)*.06)};sfx('szafka',player.x,player.y,player.z,.6);log(`Przeszukujesz: ${c.name}…`);
 }
@@ -2138,6 +2162,10 @@ function drawInteract(){
   const n=nearestInteract();if(!n)return;let P,txt;
   if(n.t==='d'){const c=doorCenter(n.b);P=proj(c[0],c[1],34);txt=n.b.open?'F  Zamknij drzwi':'F  Otwórz drzwi';}
   else if(n.t==='p'){P=proj(n.p.x,n.p.y,10);txt=`F  Zbierz: ${IT[n.p.id].n}`;}
+  else if(n.t==='drone'){P=proj(n.m.x,n.m.y,12);txt=n.m.searched?'Wrak drona (pusty)':'F  Przeszukaj wrak drona';}
+  else if(n.t==='exit'){P=proj(n.m.x,n.m.y,30);txt='F  Brama: powrót do bazy';}
+  else if(n.t==='gate'){P=proj(BASE_GATE[0],BASE_GATE[1]-10,40);txt='F  Brama: wyjście na Ulicę Kolejową';}
+  else if(n.t==='npc'){P=proj(n.ch.x,n.ch.y,26);txt=`F  Rozmawiaj: ${n.ch.name}`;}
   else{contPos(n.c,A3);P=proj(A3[0],A3[1],A3[2]+(n.c.kind==='corpse'?8:14));txt=`F  ${n.c.searched?'Otwórz':'Przeszukaj'}: ${n.c.name}`;}
   ctx.save();ctx.font='bold 12px "Barlow Condensed",Arial';const w=ctx.measureText(txt).width+12;ctx.fillStyle='rgba(10,9,7,.82)';ctx.fillRect(P[0]-w/2,P[1]-16,w,16);
   ctx.strokeStyle='#e8a63a';ctx.strokeRect(P[0]-w/2+.5,P[1]-15.5,w-1,15);ctx.fillStyle='#ffe2a8';ctx.textAlign='center';ctx.fillText(txt,P[0],P[1]-4);ctx.restore();
@@ -2208,11 +2236,21 @@ function fit(){placeCanvas();}
 addEventListener('resize',fit);new ResizeObserver(fit).observe(stage);
 
 let ready=false;
-function reset(){
-  np=0;chunks=[];frags=[];topples=[];sandLeaks=[];debMt.fill(0);detached=[];emitters=[];grenades=[];pending=[];tracers=[];flashes=[];smoke=[];fire=[];dHt.fill(0);
-  ROT=0;resetWorld();initGroundFuel();initContainers();spawnChars();initGunState();initSecrets();initLights();initPlants();initExtras();webs=[];TIME.h=17.5;HOLE.snow=HOLE.wet=0;closeKeypad();searchSt=null;rings=[];drops=[];wx.snowN=0;wx.cur=Object.assign({},WXP.clear);wx.kind='clear';wx.blend=1;wx.timer=3600;updWxBtn();updAmmoUI();computeShadows();compose(0,0,BW-1,BH-1);
-  document.getElementById('dead').hidden=true;
-  logEl.innerHTML='';log('Ulica Kolejowa. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg (męczy — pilnuj kondycji i ciężaru plecaka), C kucanie, X czołganie. Klik strzał, 1–6 broń.');log('Na szelce plecaka masz latarkę z korbką: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. Po zmroku włącza się sama. Uważaj na dachy — coś tam siedzi. Zioła i huby (F) dają odtrutkę.');log('F: drzwi i przeszukiwanie (szafki, skrzynie, beczki, wrak, ciała). I: plecak. 6: walka wręcz, od tyłu po cichu. G: pogoda.');log('Kręgi pod nogami pokazują, jak głośno się ruszasz. Q/E obrót kamery, kółko myszy zoom, M dźwięk. Złomiarze chodzą po okolicy, dopóki ich nie zaalarmujesz.');log('Zmierzcha. L światło, T przeładowanie, N przewiń czas o 2 h. Sejfy otwiera szyfr albo klucz.');
+function reset(keep){
+  if(!keep&&CUR!=='ulica'){CUR='ulica';UNDER=false;PRISTINE=MAPS.ulica;}
+  np=0;chunks=[];frags=[];topples=[];sandLeaks=[];debMt.fill(0);detached=[];emitters=[];grenades=[];pending=[];tracers=[];flashes=[];smoke=[];fire=[];dHt.fill(0);pBlkAge=1e9;RH.clear();
+  ROT=0;resetWorld();initGroundFuel();initContainers();
+  if(CUR==='baza'){spawnBase(keep);baseContainers();}else spawnChars(keep);
+  if(!keep)initGunState();
+  if(CUR==='ulica')initSecrets();
+  initLights();if(CUR==='ulica'){initPlants();initExtras();}else plants=[];webs=[];
+  if(!keep)TIME.h=17.5;HOLE.snow=HOLE.wet=0;closeKeypad();searchSt=null;rings=[];drops=[];wx.snowN=0;wx.cur=Object.assign({},WXP.clear);wx.kind='clear';wx.blend=1;wx.timer=3600;updWxBtn();updAmmoUI();computeShadows();compose(0,0,BW-1,BH-1);
+  document.getElementById('dead').hidden=true;document.getElementById('talk').hidden=true;
+  logEl.innerHTML='';
+  if(CUR==='baza'){MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:200}];radioQ=[];if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
+    log('Ostatni Peron — baza w podziemiach stacji. Brama wypluwa cię przy torach.');log(MISSION.done?'Kwatermistrz czeka przy stole polowym. Skrytka (szafki pod ścianą) trzyma rzeczy między wyprawami.':'Kwatermistrz czeka przy stole polowym (F: rozmowa). Skrytka w szafkach pod ścianą trzyma rzeczy między wyprawami.');log('Brama w tunelu (F) wyrzuca na Ulicę Kolejową.');return;}
+  log('Ulica Kolejowa. Brama wyrzuca cię między ruiny. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg, C kucanie, X czołganie. Klik strzał, 1–6 broń. F: drzwi, przeszukiwanie, rozmowa. I: plecak.');log('Latarka na szelce: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. Q/E obrót kamery, N przewiń czas o 2 h.');log('Zadanie w prawym górnym rogu, skaner prowadzi do celu (pasek stanu).');
+  initMission(keep);
 }
 
 // ================= weight, stamina and the four stats that grow with use =================
@@ -2303,10 +2341,10 @@ function statsHTML(){
 
 // ================= time of day, darkness, light sources =================
 const TIME={h:17.5};const DAY_TS=28800;                 // one full day = 8 minutes of play
-function sunF(){const h=TIME.h;if(h>=7&&h<=18.5)return 1;if(h>=20.2||h<5)return 0;if(h<7)return (h-5)/2;return 1-(h-18.5)/1.7;}
+function sunF(){if(UNDER)return 0;const h=TIME.h;if(h>=7&&h<=18.5)return 1;if(h>=20.2||h<5)return 0;if(h<7)return (h-5)/2;return 1-(h-18.5)/1.7;}
 function overcast(){return Math.min(1,wx.cur.rain*.8+wx.cur.snow*.6+wx.cur.fog*.5+wx.cur.dark*1.4);}
 const LAMB=[255,255,255];
-function updAmbient(){const s=sunF(),ov=overcast(),moon=[46-22*ov,55-28*ov,92-52*ov];
+function updAmbient(){if(UNDER){LAMB[0]=84;LAMB[1]=78;LAMB[2]=72;return;}const s=sunF(),ov=overcast(),moon=[46-22*ov,55-28*ov,92-52*ov];
   const day=[255,226+29*s,190+65*s];const k=Math.pow(s,.8);for(let i=0;i<3;i++)LAMB[i]=moon[i]+(day[i]-moon[i])*k;}
 const darkness=()=>1-sunF();
 const fmtTime=()=>{const h=Math.floor(TIME.h),m=Math.floor((TIME.h-h)*60);return `${h<10?'0':''}${h}:${m<10?'0':''}${m}`;};
@@ -2457,8 +2495,8 @@ function drawLaser(){if(mx<0)return;const T=pickWorld(mx,my);if(!T)return;const 
 // ---- night ambience ----
 let nightGain=null;
 function initNightAudio(){if(!AC||!SFX.noc)return;const s=AC.createBufferSource();s.buffer=SFX.noc;s.loop=true;nightGain=AC.createGain();nightGain.gain.value=0;s.connect(nightGain).connect(sfxGain);s.start();}
-function updNightAudio(){if(!nightGain)return;const v=muted?0:darkness()*(1-Math.min(1,wx.cur.rain+wx.cur.snow*.6))*.55;nightGain.gain.value+=(v-nightGain.gain.value)*.02;}
-function updTime(ts){TIME.h=(TIME.h+ts*24/DAY_TS)%24;const was=updTime.ph,ph=sunF()>.5?'d':'n';if(was&&was!==ph&&ph==='n')nightSpider();if(was&&was!==ph)log(ph==='n'?`Zapada zmrok (${fmtTime()}). Bez światła mało widać — i mało cię widać.`:`Świta (${fmtTime()}).`);updTime.ph=ph;}
+function updNightAudio(){if(!nightGain)return;const v=muted||UNDER?0:darkness()*(1-Math.min(1,wx.cur.rain+wx.cur.snow*.6))*.55;nightGain.gain.value+=(v-nightGain.gain.value)*.02;}
+function updTime(ts){TIME.h=(TIME.h+ts*24/DAY_TS)%24;const was=updTime.ph,ph=sunF()>.5?'d':'n';if(UNDER){updTime.ph=ph;return;}if(was&&was!==ph&&ph==='n')nightSpider();if(was&&was!==ph)log(ph==='n'?`Zapada zmrok (${fmtTime()}). Bez światła mało widać — i mało cię widać.`:`Świta (${fmtTime()}).`);updTime.ph=ph;}
 // ================= safes: code or key =================
 const SECRET={code:'0000'};
 function initSecrets(){
@@ -2582,7 +2620,7 @@ function drawPlants(){for(const p of plants){const im=PLANT_IM[p.id];if(!im)cont
     for(let u=0;u<im.w;u++){const c=im.col[v*im.w+u];if((c>>>24)<128)continue;const sx=x0+u;if(sx<1||sx>=BW-1)continue;const q=sy*BW+sx;if(d>fDep[q]){fDep[q]=d;fCol[q]=c;fPick[q]=-1;}}}}}
 // ---- the spider ----
 let webs=[];
-function mkSpider(x,y,z,b){const s=mkChar('Zmutowany pająk','pajak',x,y,z,(rnd()*8)|0,2);s.canShoot=false;s.homeB=b;if(b){s.cling='roof';s.wb=b;}s.sta=s.staMax=100;s.skT=rnd()*80;return s;}
+function mkSpider(x,y,z,b){const s=mkChar('Zmutowany pająk','pajak',x,y,z,(rnd()*8)|0,2);s.canShoot=false;s.homeB=b;if(b){s.cling='roof';s.wb=b;}s.sta=s.staMax=100;s.skT=rnd()*80;s.inv=mkGrid(3,2,'Pająk');addItem(s.inv,'gruczol',1);return s;}
 function nightSpider(){if(chars.filter(c=>c.kind==='spider'&&c.alive).length>=2)return;
   for(let t=0;t<60;t++){const e=(rnd()*4)|0,u=15+rnd()*270,x=e===0?8:e===1?292:u,y=e===2?8:e===3?292:u;if(bldAt(x,y)||walkAll(x,y,0,2)===null||Math.hypot(x-player.x,y-player.y)<90)continue;
     chars.push(mkSpider(x,y,0,null));log('Gdzieś w ruinach coś chrobocze po murach…');return;}}
@@ -2689,6 +2727,123 @@ function spiderAI(ch,ts){
   skitter(ch,ts);
 }
 
+// ================= maps, the base under the station, the first mission =================
+let CUR='ulica',UNDER=false,mapBusy=false;const MAPS={},MAP_DIR={ulica:ASSET,baza:ASSET+'baza/'};
+const MISSION={step:0,done:false,spider:false,gland:false,read:false,runs:0};let MOBJ=[],portalFx=[],radioQ=[];
+const STASH=mkGrid(9,6,'Skrytka'),BASE_G={};
+Object.assign(IT,{
+  ogniwo:{n:'Ogniwo kwantowe',c:'Misja',d:'Ciężki pojemnik z pulsującym niebieskim rdzeniem. Zasila bramę w bazie — bez niego Ostatni Peron zostanie odcięty od świata. Oddaj je Kwatermistrzowi.'},
+  skaner:{n:'Skaner sygnału',c:'Narzędzia',d:'Łapie sygnał nadajników i ogniw. Na górze ekranu pokazuje kierunek i odległość do celu zadania.'},
+  rejestrator:{n:'Rejestrator lotu',c:'Misja',d:'Czarna skrzynka drona kurierskiego. Ostatni wpis: „Lądowanie awaryjne. Ładownia otwarta siłą. Odczyt RFID ogniwa: pawilon handlowy, ul. Kolejowa — sejf.” Użyj, żeby odczytać.'},
+  gruczol:{n:'Gruczoł jadowy',c:'Misja',d:'Wycięty z martwego zmutowanego pająka. Kwatermistrz zrobi z niego surowicę i dobrze zapłaci.'},
+});
+Object.assign(WT,{ogniwo:3,skaner:.4,rejestrator:.3,gruczol:.2});
+Object.assign(OBJ_CONT,{'Szafki':['Skrytka',[],9,6],'Skrzynie z zaopatrzeniem':['Zaopatrzenie',['military','med'],6,4],'Warsztat':['Warsztat',['tools'],5,3],'Prycza':['Prycza',['personal'],4,2]});
+async function loadMap(name){if(MAPS[name])return;const d=MAP_DIR[name];
+  const [wj,ground,wc,wg,wm]=await Promise.all([fetch(d+'world.json').then(r=>r.json()),loadPix(d+'ground.png'),loadPix(d+'world_color.png'),loadPix(d+'world_geo.png'),loadPix(d+'world_mat.png')]);
+  MAPS[name]=makeWorld(wj,ground,wc,wg,wm);}
+function fadeTo(on){const f=document.getElementById('fade');f.classList.toggle('on',on);}
+async function enterMap(name){
+  if(mapBusy)return;mapBusy=true;fadeTo(true);sfx('teleport',player.x,player.y,player.z,1);
+  try{await Promise.all([loadMap(name),new Promise(r=>setTimeout(r,650))]);
+    CUR=name;UNDER=name==='baza';PRISTINE=MAPS[name];const keep=player;reset(keep);
+  }finally{mapBusy=false;setTimeout(()=>fadeTo(false),80);}
+}
+// ---- the base ----
+const BASE_GATE=[33,222];
+function spawnBase(keep){
+  player=keep;Object.assign(player,{x:BASE_GATE[0],y:BASE_GATE[1]+4,z:0,vx:0,vy:0,vz:0,dir:0,burn:0,webT:0,leap:null,moving:false});
+  const kw=mkChar('Kwatermistrz','zlom',126,166,0,5,1);kw.friend=true;kw.canShoot=false;kw.inv=null;
+  chars=[player,kw];
+}
+function baseContainers(){for(const c of conts){if(c.kind!=='obj')continue;const o=objs[c.oi];if(o.name==='Szafki'){c.g=STASH;c.searched=true;continue;}
+  const k=o.name+'#'+c.oi;if(BASE_G[k]){c.g=BASE_G[k].g;c.searched=BASE_G[k].s;}else BASE_G[k]={g:c.g,s:false};c.base=k;}}
+function friendAI(ch,ts){ch.moving=false;const d=Math.hypot(player.x-ch.x,player.y-ch.y);if(d<60)ch.dir=dirTo(player.x-ch.x,player.y-ch.y);}
+function talkNPC(ch){
+  const has=id=>countItem(player.inv,id)>0;let txt;
+  if(has('ogniwo')&&!MISSION.done){takeItem(player.inv,'ogniwo',1);MISSION.done=true;MISSION.step=4;gainXP('int',25);gainXP('end',10);
+    for(const [id,q] of [['ammo_762',20],['antidote',1],['first_aid_kit',1],['batteries',2]])addItem(player.inv,id,q);
+    sfx('misja_ok',player.x,player.y,player.z,.9);setTimeout(()=>sfx('kw_baza',player.x,player.y,player.z,1),900);
+    txt='Wróciłeś. Dawaj to ogniwo… Dobra robota. Brama znów ma zasilanie. Odpocznij, uzupełnij zapasy. Skrytka przy torach jest twoja. (Nagroda: 20 naboi 7,62, odtrutka, apteczka, baterie)';
+    log('ZADANIE WYKONANE: Ogniwo z kuriera.','hit');}
+  else if(!MISSION.done)txt='Bez ogniwa brama długo nie pociągnie. Wracaj na Kolejową — brama w tunelu cię tam wyrzuci.';
+  else txt='Brama naładowana. Jak chcesz, wyskocz na Kolejową po zapasy — portal powrotny otworzę na wschodnim końcu ulicy.';
+  if(has('gruczol')){const n=countItem(player.inv,'gruczol');takeItem(player.inv,'gruczol',n);addItem(player.inv,'antidote',2*n);addItem(player.inv,'ammo_762',10*n);MISSION.gland=true;gainXP('int',8);
+    txt+='\n\nGruczoł tego pająka? Zrobimy z niego surowicę. Masz, należy ci się. (+'+2*n+' odtrutki, +'+10*n+' naboi)';sfx('ogniwo',player.x,player.y,player.z,.4);}
+  showTalk('Kwatermistrz',txt);if(uiOpen)refreshUI();updQuest();
+}
+function showTalk(who,txt){const el=document.getElementById('talk');el.querySelector('b').textContent=who.toUpperCase();el.querySelector('p').textContent=txt;el.hidden=false;}
+document.getElementById('talkOk').addEventListener('click',()=>{document.getElementById('talk').hidden=true;});
+// ---- the street mission ----
+const EXIT_PT=[288,150],DRONE_PT=[44,160];
+function radio(snd,txt,delay){radioQ.push({t:delay||0,snd,txt});}
+function updRadio(ts){for(let i=radioQ.length-1;i>=0;i--){const r=radioQ[i];r.t-=ts;if(r.t>0)continue;radioQ.splice(i,1);sfx('radio',player.x,player.y,player.z,.6);
+  if(r.snd)setTimeout(()=>sfx(r.snd,player.x,player.y,player.z,1),450);log('📻 Radio: Kwatermistrz','radio');showTalk('📻 Radio — Kwatermistrz',r.txt);}}
+function initMission(keep){
+  MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:300}];radioQ=[];MISSION.runs++;
+  sfx('portal_otwarcie',player.x,player.y,player.z,.9);setTimeout(()=>sfx('teleport',player.x,player.y,player.z,.8),250);
+  if(!keep){Object.assign(MISSION,{step:0,done:false,spider:false,gland:false,read:false});}
+  if(countItem(player.inv,'skaner')===0&&!(player.eq&&Object.values(player.eq).some(e=>e&&e.id==='skaner')))addItem(player.inv,'skaner',1);
+  if(!MISSION.done){
+    MISSION.step=0;MISSION.read=false;MOBJ.push({kind:'drone',x:DRONE_PT[0],y:DRONE_PT[1],searched:false});
+    const sc=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Sejf sklepowy');if(sc)addItem(sc.g,'ogniwo',1);
+    radio('kw_brief','Tu Kwatermistrz, Ostatni Peron. Słyszysz mnie? Nasz dron kurierski spadł gdzieś przy Kolejowej. Wiózł ogniwo kwantowe — bez niego brama padnie, a my razem z nią. Znajdź wrak i przynieś ogniwo. Skaner prowadzi na sygnał drona.',140);
+  }else{MISSION.step=5;openExit(240);radio(null,'Brama wypluła cię na Kolejowej. Zbierz, co się da, portal powrotny otwieram na wschodnim końcu ulicy.',140);}
+  updQuest();
+}
+function openExit(delay){MOBJ.push({kind:'exit',x:EXIT_PT[0],y:EXIT_PT[1],t:-(delay||0),open:false});}
+function missionTick(ts){
+  if(CUR!=='ulica'||!player)return;
+  for(const m of MOBJ)if(m.kind==='exit'&&!m.open){m.t+=ts;if(m.t>=0){m.open=true;portalFx.push({x:m.x,y:m.y,t:0,dur:1e9,exit:true});sfx('portal_otwarcie',m.x,m.y,0,1);}}
+  missionTick.c=(missionTick.c||0)-ts;if(missionTick.c>0)return;missionTick.c=20;
+  if(MISSION.step<2&&countItem(player.inv,'ogniwo')>0){MISSION.step=2;sfx('ogniwo',player.x,player.y,player.z,.8);openExit(60);
+    radio('kw_portal','Mam sygnał ogniwa! Otwieram bramę na wschodnim końcu ulicy. Wracaj, zanim pole się rozpadnie.',40);updQuest();}
+  if(!MISSION.spider&&!chars.some(c=>c.kind==='spider'&&c.alive)&&chars.some(c=>c.kind==='spider')){MISSION.spider=true;log('Zadanie dodatkowe: pająk nie żyje. Wytnij mu gruczoł jadowy (przeszukaj ciało) — Kwatermistrz zapłaci.','hit');updQuest();}
+}
+function useRecorder(){if(MISSION.read)return log('Rejestrator: „…sejf w pawilonie, ul. Kolejowa”.');MISSION.read=true;if(MISSION.step<1){MISSION.step=1;updQuest();
+  radio('kw_sejf','Złomiarze… no jasne. Zanieśli ogniwo do pawilonu, do sejfu. Klucz któryś z nich nosi przy sobie. Uważaj na siebie.',30);}}
+function searchDrone(m){if(m.searched){log('Wrak drona: pusta ładownia.');return;}m.searched=true;sfx('metal',m.x,m.y,0,.7);noise(m.x,m.y,0,10,player);
+  addItem(player.inv,'rejestrator',1);log('Wrak drona kurierskiego. Ładownia wyłamana — ogniwa nie ma. Wyciągasz rejestrator lotu.');useRecorder();}
+function questTarget(){if(CUR==='baza'){if(MISSION.step===2||MISSION.step===3){const k=chars.find(c=>c.friend);return k&&[k.x,k.y,'Kwatermistrz'];}return null;}
+  if(MISSION.step===0){const d=MOBJ.find(m=>m.kind==='drone');return d&&[d.x,d.y,'wrak drona'];}
+  if(MISSION.step===1){const sc=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Sejf sklepowy');return sc&&[objs[sc.oi].cx,objs[sc.oi].cy,'sejf w pawilonie'];}
+  const e=MOBJ.find(m=>m.kind==='exit'&&m.open);return e&&[e.x,e.y,'brama'];}
+function updQuest(){const el=document.getElementById('quest');if(!el)return;const s=MISSION.step,ok=b=>b?'✔':'•';let h='';
+  if(!MISSION.done){h=`<b>OGNIWO Z KURIERA</b><div class="${s>0?'dn':''}">${ok(s>0)} Znajdź wrak drona kurierskiego</div>`;
+    if(s>=1)h+=`<div class="${s>1?'dn':''}">${ok(s>1)} Zdobądź ogniwo z sejfu w pawilonie (klucz ma któryś złomiarz)</div>`;
+    if(s>=2)h+=`<div class="${s>3?'dn':''}">${ok(s>3)} ${CUR==='baza'?'Oddaj ogniwo Kwatermistrzowi':'Wróć przez bramę do bazy'}</div>`;}
+  else h=`<b>${CUR==='baza'?'BAZA: OSTATNI PERON':'WYPAD PO ZAPASY'}</b><div>${CUR==='baza'?'• Brama w tunelu: wyjście na Kolejową':'• Wróć przez bramę na wschodnim końcu ulicy'}</div>`;
+  h+=`<div class="opt ${MISSION.gland?'dn':''}">${ok(MISSION.gland)} Dodatkowe: zabij pająka z dachu i przynieś gruczoł jadowy</div><div id="qscan"></div>`;el.innerHTML=h;}
+let scanT=0;
+function scannerTxt(){const t=questTarget();if(!t||!(countItem(player.inv,'skaner')>0))return '';const dx=t[0]-player.x,dy=t[1]-player.y,d=Math.hypot(dx,dy);
+  const sx=(dx-dy)*2,sy=dx+dy,a=Math.atan2(sy,sx),ar='→↘↓↙←↖↑↗'[((Math.round(a/(Math.PI/4))%8)+8)%8];return ` · ${t[2]}: ${Math.round(d/10)} m ${ar}`;}
+function updScanner(ts){if(CUR!=='ulica'||MISSION.step>0||!(countItem(player.inv,'skaner')>0))return;const t=questTarget();if(!t)return;const d=Math.hypot(t[0]-player.x,t[1]-player.y);
+  scanT-=ts;if(scanT<=0){scanT=Math.max(50,Math.min(260,d*1.6));if(d<160)sfx('skaner',player.x,player.y,player.z,.35);}}
+// ---- portals: swirl, light, hum ----
+function drawPortalFx(){const t=performance.now()/1000;ctx.save();ctx.globalCompositeOperation='lighter';
+  const list=portalFx.slice();if(CUR==='baza')list.push({x:33,y:206,z:22,t:1,dur:1e9,gate:true});
+  for(const p of list){const age=p.t/(p.dur||1),fade=p.dur>1e8?1:Math.max(0,Math.min(1,p.t/30,(p.dur-p.t)/80));if(fade<=0)continue;
+    const P=proj(p.x,p.y,p.z!==undefined?p.z:16),R=(p.gate?30:20)*fade;
+    for(let k=0;k<3;k++){const g=ctx.createRadialGradient(P[0],P[1],0,P[0],P[1],R*(1.5+k*.6));g.addColorStop(0,`rgba(140,230,255,${.18*fade})`);g.addColorStop(1,'rgba(40,120,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(P[0],P[1],R*(1.5+k*.6)*.7,R*(1.5+k*.6),0,0,6.283);ctx.fill();}
+    if(!p.gate){ctx.strokeStyle=`rgba(150,235,255,${.85*fade})`;ctx.lineWidth=2;for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(P[0],P[1],R*.62,R,0,t*2.4+k*2.1,t*2.4+k*2.1+2.2);ctx.stroke();}
+      ctx.fillStyle=`rgba(200,250,255,${.25*fade})`;ctx.beginPath();ctx.ellipse(P[0],P[1],R*.5,R*.85,0,0,6.283);ctx.fill();}
+    else{ctx.strokeStyle=`rgba(150,235,255,${.35+.15*Math.sin(t*3)})`;ctx.lineWidth=1.5;for(let k=0;k<4;k++){ctx.beginPath();ctx.ellipse(P[0]+2,P[1]-4,14+k*3,22+k*4,0,t*1.8+k*1.6,t*1.8+k*1.6+1.4);ctx.stroke();}}}
+  ctx.globalCompositeOperation='source-over';
+  // quest marker over the target
+  const q=questTarget();if(q&&!aimMode){const P=proj(q[0],q[1],q[2]==='Kwatermistrz'?30:22),b=Math.sin(t*4)*3;ctx.fillStyle='rgba(255,207,90,.9)';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.moveTo(P[0],P[1]-12+b);ctx.lineTo(P[0]+6,P[1]-6+b);ctx.lineTo(P[0],P[1]+b);ctx.lineTo(P[0]-6,P[1]-6+b);ctx.closePath();ctx.fill();ctx.stroke();}
+  ctx.restore();}
+function updPortalFx(ts){updPortalFx.c=(updPortalFx.c||0)-ts;if(updPortalFx.c<=0){updPortalFx.c=12;const q=document.getElementById('qscan');if(q){const t=scannerTxt();q.textContent=t?'📡 '+t.slice(3):'';}}for(let i=portalFx.length-1;i>=0;i--){const p=portalFx[i];p.t+=ts;if(p.t>p.dur)portalFx.splice(i,1);}}
+function drawMissionSprites(){for(const m of MOBJ){const im=PLANT_IM[m.kind==='drone'?'drone':'beacon'];if(!im)continue;if(m.kind==='exit'&&!m.open)continue;drawBill(im,m.x,m.y);}}
+function drawBill(im,x,y){const P=proj(x,y,0),x0=Math.round(P[0]-im.w/2),y0=Math.round(P[1]-im.h+3);
+  for(let v=0;v<im.h;v++){const sy=y0+v;if(sy<1||sy>=BH-1)continue;const d=x+y+Math.max(0,(im.h-3-v)*.5)+.5;
+    for(let u=0;u<im.w;u++){const c=im.col[v*im.w+u];if((c>>>24)<128)continue;const sx=x0+u;if(sx<1||sx>=BW-1)continue;const q=sy*BW+sx;if(d>fDep[q]){fDep[q]=d;fCol[q]=c;fPick[q]=-1;}}}}
+// ---- base and portal sounds ----
+let baseGain=null,portalGain=null;
+function initMissionAudio(){if(!AC)return;for(const [n,set] of [['baza_tlo',g=>baseGain=g],['portal_szum',g=>portalGain=g]]){if(!SFX[n])continue;const s=AC.createBufferSource();s.buffer=SFX[n];s.loop=true;const g=AC.createGain();g.gain.value=0;s.connect(g).connect(sfxGain);s.start();set(g);}}
+function updMissionAudio(){if(baseGain)baseGain.gain.value+=((muted?0:UNDER?.55:0)-baseGain.gain.value)*.03;
+  if(portalGain){let d=1e9;if(CUR==='baza')d=Math.hypot(player.x-33,player.y-206);else for(const m of MOBJ)if(m.kind==='exit'&&m.open)d=Math.min(d,Math.hypot(player.x-m.x,player.y-m.y));
+    const v=muted?0:Math.max(0,1-d/110)*.7;portalGain.gain.value+=(v-portalGain.gain.value)*.05;}}
+
 // ================= aimed shot through the scope =================
 let aimMode=null,forcedShot=null;
 const AIM_BASE={head:.42,torso:.9,armL:.62,armR:.62,legL:.68,legR:.68,body:.9};
@@ -2730,7 +2885,7 @@ let last=performance.now(),fc=0,fpsT=last,fps=60;
 function frame(now){
   const dt=Math.min(50,now-last);last=now;const ts=(dt/16.67)*(slow?.25:1);
   if(cool>0)cool-=dt/16.67;
-  if(!uiOpen&&!aimMode){updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
+  if(!uiOpen&&!aimMode){updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
   updOverlay();updBreath();updNightAudio();
   flushDirty(ts);
   fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);
