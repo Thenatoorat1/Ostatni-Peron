@@ -209,6 +209,17 @@ px_, py_ = MOUTH
 path = np.abs(gx - (px_ + 8 + (gy - py_) * .12)) < 5 + (n2 - .5) * 4
 path &= (gy > py_) & (gy < ROAD[0])
 col[path] = col[path] * 0.6 + sampT(T, gx[path] * 1.7, gy[path] * 1.7, 50) * 0.42
+# the acid zone around the crashed combat drone: burnt, yellowed ground and puddles of acid (the game draws the cloud)
+_a = next(o for o in w.objects if o['name'] == 'Wrak drona bojowego')['fp']; _r = next(o for o in w.objects if o['name'] == 'Wrak robota')['fp']
+ZC = [((_a[0] + _a[2]) + (_r[0] + _r[2]) / 2) / 3, ((_a[1] + _a[3]) + (_r[1] + _r[3]) / 2) / 3]; ZR = 84
+dz = np.hypot(gx - ZC[0], gy - ZC[1]) / ZR
+aw = np.clip((1.2 - dz + (n1 - .5) * .35) / .35, 0, 1)
+g_ = col.mean(2, keepdims=True); sick = (g_ + (col - g_) * .5) * np.array([1.0, .98, .62]) + np.array([26, 30, 0])
+col = col * (1 - aw[..., None]) + sick * aw[..., None]
+n4 = vnoise(9, 21)
+pud = (n4 > .70) & (dz < .9); rim = (n4 > .66) & (n4 <= .70) & (dz < .92)
+col[rim] = col[rim] * .45 + np.array([40, 44, 12]) * .55
+col[pud] = np.array([112, 128, 40]) * (0.85 + 0.3 * n2[pud])[..., None] + (n2[pud] > .8)[..., None] * np.array([40, 40, 10])
 # ambient darkening near the map edge
 ed = np.clip(np.minimum.reduce([gx, gy, NW - gx, NW - gy]) / 25, 0, 1)
 col *= (0.78 + 0.22 * ed)[..., None]

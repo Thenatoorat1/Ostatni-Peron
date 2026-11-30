@@ -22,3 +22,8 @@ WASD ruch, mysz celowanie i strzał (działko: przytrzymaj), 1–9 broń, F uży
 - Postacie i pies: modele Quaternius (Ultimate Modular Men, Ultimate Animated Animals), CC0.
 - Budynki, rekwizyty, drzewa i tekstury: wygenerowane w Magnific.
 - Efekty dźwiękowe i muzyka (`assets/snd/`): wygenerowane w Magnific.
+
+## Skażona strefa (wrak drona bojowego)
+Nad wrakiem drona bojowego i robota (lewa strona mapy) wisi kwasowa chmura. Bez maski gazowej z działającym filtrem kaszlesz i tracisz zdrowie (tułów i głowa). Maska leży w skrzyni wojskowej w południowo-wschodnim rogu mapy, zapasowy filtr jest m.in. we wraku robota (dwuklik w plecaku wkręca nowy filtr). Stan filtra widać w lewym górnym rogu. We wraku drona: rdzeń zasilający (montuje się go w generatorze w bazie: brama rozpala się szybciej i dłużej trzyma pole, lampy świecą jaśniej), serwomotory, płyta pancerna, moduł celowniczy i ogniwa energetyczne. Kreska opowiada o mgle w rozmowie.
+
+Postać: nogi idą w kierunku ruchu, tułów obraca się za kursorem (przy cofaniu się krok idzie do tyłu). Latarka na szelce świeci z wysokości ramienia.

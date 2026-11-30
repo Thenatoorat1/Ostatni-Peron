@@ -61,6 +61,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #slots .slot.wm{min-height:44px}
 #ovl{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:10px;z-index:4;display:grid;grid-template-columns:auto 96px auto;gap:2px 8px;align-items:center;padding:7px 10px;background:rgba(12,11,9,.72);border:1px solid #3a372f;border-radius:6px;font-size:13px;color:var(--muted);letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(2px)}
 #ovl .lbl{grid-column:1/4;font-size:12px}
+#tox,#maskV{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .4s}
+#tox{background:radial-gradient(ellipse at center,rgba(150,190,40,.10) 30%,rgba(120,160,20,.55) 80%,rgba(70,100,10,.85));mix-blend-mode:multiply}
+#maskV{background:radial-gradient(ellipse 50% 58% at 50% 48%,rgba(0,0,0,0) 70%,rgba(8,10,8,.6) 90%,rgba(4,5,4,.94) 100%)}
 #ovl .bar{grid-column:2;height:7px;background:#14130f;border:1px solid #3a372f;border-radius:2px;overflow:hidden}
 #ovl .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
 #ovl em{grid-column:3;font-style:normal;font-family:var(--f-term);font-size:15px;color:var(--text)}
@@ -158,6 +161,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
 
 <div id="app">
   <div id="stage">
+    <div id="tox" aria-hidden="true"></div><div id="maskV" aria-hidden="true"></div>
     <canvas id="c" aria-label="Izometryczna scena z prerenderowanych sprite'ów: zrujnowana kamienica, pawilon, wrak auta, złomiarze i wilczur"></canvas>
     <div id="vig"></div>
     <div id="tip" hidden></div>
@@ -169,6 +173,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div id="ovl" aria-label="Ciało i wykrycie"><div class="lbl">CIAŁO I WYKRYCIE</div>
       <span>Zdrowie</span><div class="bar"><i id="oHp"></i></div><em id="oHpT"></em>
       <span>Latarka</span><div class="bar"><i id="oLt"></i></div><em id="oLtT"></em>
+      <div id="oFlRow" style="display:none"><span>Filtr maski</span><div class="bar"><i id="oFl"></i></div><em id="oFlT"></em></div>
       <span>Kondycja</span><div class="bar"><i id="oSta"></i></div>
       <span>Obciążenie</span><div class="bar"><i id="oLoad"></i></div><em id="oLoadT"></em>
       <span>Temperatura</span><div class="bar"><i id="oT"></i></div>
@@ -731,7 +736,7 @@ function scorchGround(x,y,r){const g=objs[0],P=proj(x,y,0),rx=r*2.6+2,ry=r*1.4+2
 
 
 // ================= audio (sounds and music generated in Magnific) =================
-const SFX_FILES=['portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
+const SFX_FILES=['kwas_opary','maska_oddech','kaszel','kaszel2','maska_zaloz','portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
 let fireGain=null,AC=null,SFX={},musicEl=null,sfxGain=null,musicGain=null,voiceGain=null,masterGain=null,muted=false,audioStarting=false;
 // volume settings (pause menu), kept between sessions
 const VOL={master:1,music:.6,sfx:.85,voice:1};try{Object.assign(VOL,JSON.parse(localStorage.getItem('op_vol')||'{}'));}catch(e){}
@@ -852,7 +857,7 @@ function rot1(){
   {const o=dHt.slice();for(let cy=0;cy<DDH;cy++)for(let cx=0;cx<DW;cx++)dHt[cx*DW+(DW-1-cy)]=o[cy*DW+cx];}
   {const o=blocked.slice();for(let y=0;y<D;y++)for(let x=0;x<W;x++)blocked[x*W+(W-1-y)]=o[y*W+x];}
   // moving things
-  chars.forEach((ch,i)=>{const r=chB[i];if(r){const p=reflB(r.b,r.oc,r.nc,[ch.x,ch.y]);ch.x=p[0];ch.y=p[1];}else rotXY(ch,'x','y');rotXY(ch,'tx','ty');rotXY(ch,'hx','hy');ch.cover=null;ch.think=0;ch.path=null;ch.dir=(ch.dir+2)%8;});
+  chars.forEach((ch,i)=>{const r=chB[i];if(r){const p=reflB(r.b,r.oc,r.nc,[ch.x,ch.y]);ch.x=p[0];ch.y=p[1];}else rotXY(ch,'x','y');rotXY(ch,'tx','ty');rotXY(ch,'hx','hy');ch.cover=null;ch.think=0;ch.path=null;ch.dir=(ch.dir+2)%8;ch.legDir=null;});
   for(const r of RB)rotBuilding(r.b,r.oc,r.nc);pBlkAge=1e9;rings=[];splashes=[];
   rotFire();
   for(let i=0;i<np;i++){const r=rp(px[i],py[i]);px[i]=r[0];py[i]=r[1];const a=pvx[i];pvx[i]=-pvy[i];pvy[i]=a;}
@@ -1021,7 +1026,10 @@ const SLOTS=[['head','Głowa'],['body','Tułów'],['outer','Wierzch'],['hands','
 const SLOT_L=['gun:rifle','gun:shotgun','melee','light'],SLOT_R=['head','body','outer','hands'];
 let ICONS={cell:48,rects:{}},iconImg=null;
 const NEWIC={gearrifle:ASSET+'bronie/gearrifle.png',minigun:ASSET+'bronie/minigun.png',bazooka:ASSET+'bronie/bazooka.png'};
-async function loadItems(){const j=await fetch(ASSET+'items.json').then(r=>r.json());ICONS=j;for(const k in NEWIC)j.rects[k]=[0,0,144,96,3,2];j.rects.rocket=j.rects.ammo_762;j.rects.energy_cell=j.rects.batteries||j.rects.ammo_762;for(const id in IT){const r=j.rects[id];if(r){IT[id].w=r[4];IT[id].h=r[5];}else{IT[id].w=IT[id].h=1;}}}
+// icons that live in their own files: id -> size in grid cells
+const NEWIC_SZ={gasmask:[2,2],gas_filter:[1,1],drone_core:[1,2],servos:[3,2],armor_plate:[3,2],target_mod:[2,2]};
+for(const k in NEWIC_SZ)NEWIC[k]=ASSET+'przedmioty/'+k+'.png';
+async function loadItems(){const j=await fetch(ASSET+'items.json').then(r=>r.json());ICONS=j;for(const k in NEWIC){const z=NEWIC_SZ[k]||[3,2];j.rects[k]=[0,0,z[0]*j.cell,z[1]*j.cell,z[0],z[1]];}j.rects.rocket=j.rects.ammo_762;j.rects.energy_cell=j.rects.batteries||j.rects.ammo_762;for(const id in IT){const r=j.rects[id];if(r){IT[id].w=r[4];IT[id].h=r[5];}else{IT[id].w=IT[id].h=1;}}}
 const mkGrid=(w,h,name)=>({w,h,items:[],name});
 const iw=it=>it.r?IT[it.id].h:IT[it.id].w, ih=it=>it.r?IT[it.id].w:IT[it.id].h;
 function fits(g,id,x,y,r,ignore){
@@ -1059,11 +1067,21 @@ function rollLoot(g,tables,n){
 let conts=[];
 const PROP_NAMES={'Kamienica':[['Stół z szufladą',['kitchen'],5,3],['Szafka',['kitchen','med'],5,4],['Kanapa',['personal'],4,3],['Łóżko',['personal','clothes'],5,3],['Skrzynia',['military','tools'],6,4],['Regał',['tools','clothes'],5,4]],
   'Pawilon handlowy':[['Lada',['shop','med'],6,3],['Regał sklepowy',['shop'],5,4],['Regał sklepowy',['shop','tools'],5,4],['Lodówka',['shop'],4,5]]};
-const OBJ_CONT={'Sejf':['Sejf',['safe'],5,3],'Sejf sklepowy':['Sejf sklepowy',['safe'],5,3],'Kontener na śmieci':['Kontener na śmieci',['trash','shop'],7,4],'Kosz na śmieci':['Kosz na śmieci',['trash'],3,4],'Skrzynie':['Skrzynie',['military','tools'],6,4],'Beczka':['Beczka',['barrel'],4,4],'Wrak samochodu':['Bagażnik wraku',['car'],7,4],'Gruz':['Gruz',['tools'],4,3]};
+const OBJ_CONT={'Wrak drona bojowego':['Wrak drona bojowego',[],8,5],'Wrak robota':['Wrak robota',['tools'],5,4],'Sejf':['Sejf',['safe'],5,3],'Sejf sklepowy':['Sejf sklepowy',['safe'],5,3],'Kontener na śmieci':['Kontener na śmieci',['trash','shop'],7,4],'Kosz na śmieci':['Kosz na śmieci',['trash'],3,4],'Skrzynie':['Skrzynie',['military','tools'],6,4],'Beczka':['Beczka',['barrel'],4,4],'Wrak samochodu':['Bagażnik wraku',['car'],7,4],'Gruz':['Gruz',['tools'],4,3]};
+let WST={drone:false,robot:false,mask:false};  // what has been taken out of the special containers (kept between map trips)
 function initContainers(){
+  if(ready)for(const c of conts)if(c.fixed&&c.searched)WST[c.fixed]=true;
   conts=[];
   for(const b of blds){const names=PROP_NAMES[b.name]||[];b.props.forEach((p,i)=>{const d=names[i];if(!d)return;const g=mkGrid(d[2],d[3],d[0]);rollLoot(g,d[1],2+((rnd()*3)|0));conts.push({name:d[0],kind:'prop',b,p,g,searched:false});});}
   objs.forEach((o,oi)=>{const d=OBJ_CONT[o.name];if(!d||!o.fp)return;const g=mkGrid(d[2],d[3],d[0]);rollLoot(g,d[1],1+((rnd()*3)|0));conts.push({name:d[0],kind:'obj',oi,g,searched:false});});
+  if(CUR!=='ulica')return;
+  const dr=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Wrak drona bojowego');
+  if(dr){dr.fixed='drone';if(WST.drone){dr.g.items=[];dr.searched=true;}else{for(const [id,q] of [['drone_core',1],['servos',1],['armor_plate',1],['target_mod',1],['energy_cell',6]])addItem(dr.g,id,q);}}
+  const rb=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Wrak robota');
+  if(rb){rb.fixed='robot';if(WST.robot){rb.g.items=[];rb.searched=true;}else{addItem(rb.g,'gas_filter',1);addItem(rb.g,'copper_wire',2);}}
+  // the gas mask: in a military crate in the far south-east corner, as far from the acid as the map allows
+  let mc=null,md=1e9;for(const c of conts){if(c.kind!=='obj'||objs[c.oi].name!=='Skrzynie')continue;const f=objs[c.oi].fp,d=Math.hypot((f[0]+f[2])/2-W,(f[1]+f[3])/2-D*.76);if(d<md){md=d;mc=c;}}
+  if(mc){mc.fixed='mask';mc.name='Skrzynia wojskowa';if(WST.mask){mc.g.items=[];mc.searched=true;}else{mc.g=mkGrid(6,4,'Skrzynia wojskowa');addItem(mc.g,'gasmask',1);addItem(mc.g,'gas_filter',1);addItem(mc.g,'ammo_762',8);}}
 }
 function contPos(c,o){
   if(c.kind==='prop'){const r=c.p.rect;o[0]=(r[0]+r[2])/2;o[1]=(r[1]+r[3])/2;o[2]=c.p.z0;return o;}
@@ -1096,7 +1114,7 @@ function playerKit(){
 function insulation(ch){let s=0;for(const k of ['head','body','outer','hands']){const e=ch.eq&&ch.eq[k];if(e)s+=IT[e.id].cloth.ins;}return Math.min(.82,s);}
 function rainProt(ch){const e=ch.eq&&ch.eq.outer;return e?IT[e.id].cloth.rain||0:0;}
 function useItem(g,it,ch){
-  ch=ch||player;const d=IT[it.id];if(it.id==='huba'&&ch===player)return craftAntidote();if(it.id==='rejestrator'&&ch===player){useRecorder();return false;}if(!d.use){if(ch===player&&MODS[it.id])return installMod(g,it);if(d.cloth||d.melee||d.light){equipFrom(g,it);return true;}return false;}
+  ch=ch||player;const d=IT[it.id];if(it.id==='huba'&&ch===player)return craftAntidote();if(it.id==='rejestrator'&&ch===player){useRecorder();return false;}if(it.id==='gas_filter'&&ch===player)return useFilter(g,it);if(!d.use){if(ch===player&&MODS[it.id])return installMod(g,it);if(d.cloth||d.melee||d.light){equipFrom(g,it);return true;}return false;}
   if(ch!==player&&d.c==='Medyczne')say(ch,'heal');
   const u=Object.assign({},d.use);
   if(d.c==='Medyczne'&&(u.heal||u.healAll)&&!u.cure&&!u.steady&&!u.poisonCut&&ch.T.defs.every((df,i)=>!ch.att[i]||ch.hp[i]>=df.hp0-.5)){if(ch===player)log(`${d.n}: nic ci nie jest — szkoda zużywać.`);return false;}
@@ -1118,7 +1136,7 @@ function equipFrom(g,it){
   const d=IT[it.id],slot=d.cloth?d.cloth.slot:d.light?'light':'melee';const old=player.eq[slot];if(slot==='light'){player.lightOn=false;player.lightFuel=0;}
   g.items.splice(g.items.indexOf(it),1);player.eq[slot]={id:it.id,q:1};
   if(old&&addItem(g,old.id,1)){addItem(player.inv,old.id,1);}
-  sfx(d.cloth?'ubranie':'podniesienie',player.x,player.y,player.z,.7);log(`Zakładasz: ${d.n}.`);
+  sfx(it.id==='gasmask'?'maska_zaloz':d.cloth?'ubranie':'podniesienie',player.x,player.y,player.z,.7);log(it.id==='gasmask'?`Zakładasz maskę gazową. Filtr: ${Math.round(player.filter||0)}%.`:`Zakładasz: ${d.n}.`);
 }
 function unequip(slot,g){const e=player.eq[slot];if(!e)return false;if(addItem(g||player.inv,e.id,1))return false;player.eq[slot]=null;if(IT[e.id].cloth)sfx('ubranie',player.x,player.y,player.z,.6);return true;}
 
@@ -1569,9 +1587,9 @@ function setPose(ch){
   }
   const rec=ch.recoil>0;
   if(ch.stance==='prone'){ch.pose=ch.moving?P['crawl'+(1+(Math.floor(ch.anim/STRIDE.crawl)%4))]:(rec?P.shootP:P.prone);return;}
-  if(ch.stance==='crouch'){ch.pose=ch.moving?P['sneak'+(1+(Math.floor(ch.anim/STRIDE.sneak)%4))]:(rec?P.shootC:P.crouch);return;}
-  if(ch.moving){const run=ch.gait==='run';ch.pose=P[(run?'run':'walk')+(1+(Math.floor(ch.anim/(run?STRIDE.run:STRIDE.walk))%4))];return;}
-  ch.pose=rec?P.shoot:P.idle;
+  if(ch.stance==='crouch'){if(ch.moving){const ph=Math.floor(ch.anim/STRIDE.sneak)%4;ch.pose=P['sneak'+(1+ph)];ch.legPose=ch.back?P['sneak'+(4-ph)]:null;}else{ch.legPose=null;ch.pose=rec?P.shootC:P.crouch;}return;}
+  if(ch.moving){const run=ch.gait==='run',ph=Math.floor(ch.anim/(run?STRIDE.run:STRIDE.walk))%4,nm=run?'run':'walk';ch.pose=P[nm+(1+ph)];ch.legPose=ch.back?P[nm+(4-ph)]:null;return;}
+  ch.legPose=null;ch.pose=rec?P.shoot:P.idle;
 }
 function canStand(ch){return ch.kind==='human'&&ch.legsLost===0;}
 function setStance(ch,s){if(s!=='prone'&&!canStand(ch))s='prone';if(ch.stance!==s){ch.stance=s;if(ch===player)log({stand:'Wstajesz.',crouch:'Kucasz. Skradanie jest ciche i trudniej cię trafić.',prone:'Padasz na ziemię. Czołgasz się.'}[s]);}}
@@ -1926,8 +1944,12 @@ function updChars(ts){
       ch.gait=g;const sp=SPEED[g]*(ch.legsLost&&g==='crawl'?.8:1)*coldSlow()*encSpeed(encumb())*(g==='run'?1+(ch.st.agi-4)*.03:1)*(ch.exh&&g!=='crawl'?.85:1)*(ch.webT>0?.3:1)*(ch.poison>0?.8:1);moveChar(ch,l?vx/l*sp:0,l?vy/l*sp:0,ts);
       if(ch.moving){const ph=Math.floor(ch.anim/(STRIDE[g]*2));if(ph!==ch.stepPh){ch.stepPh=ph;noise(ch.x,ch.y,ch.z,NOISE[g]*(wx.cur.snow>.5?.85:1)*(g==='run'||g==='crawl'?1:1-(ch.st.agi-4)*.05),ch);if(g==='walk'||g==='sneak')sfx(wx.cur.snow>.3&&!insideB(ch)?'kroki_snieg':'kroki',ch.x,ch.y,ch.z,g==='sneak'?.12:.28);}}
       if(ch.moving&&g==='run'){stepT-=ts;if(stepT<=0){stepT=24;sfx('kroki_bieg',ch.x,ch.y,ch.z,.55);if(wx.cur.snow>.3&&!insideB(ch))sfx('kroki_snieg',ch.x,ch.y,ch.z,.4);}}
-      if(mx>=0&&g!=='run'){const T=pickWorld(mx,my);if(T&&Math.hypot(T[0]-ch.x,T[1]-ch.y)>2)ch.dir=dirTo(T[0]-ch.x,T[1]-ch.y);}
-      else if(l)ch.dir=dirTo(vx,vy);
+      let aimD=null;if(mx>=0){const T=pickWorld(mx,my);if(T&&Math.hypot(T[0]-ch.x,T[1]-ch.y)>2)aimD=dirTo(T[0]-ch.x,T[1]-ch.y);}
+      ch.legDir=null;ch.back=false;
+      if(l&&ch.moving){const md=dirTo(vx,vy);
+        if(aimD===null||ch.stance==='prone')ch.dir=md;
+        else{ch.dir=aimD;let df=(md-aimD+8)%8;if(df>4)df=8-df;if(df>2){ch.legDir=(md+4)%8;ch.back=true;}else ch.legDir=md;if(ch.legDir===ch.dir)ch.legDir=null;}}
+      else if(aimD!==null)ch.dir=aimD;
       ch.aim=!ch.moving&&(WEAP[cur].gun||WEAP[cur].heavy)&&ch.canShoot&&mx>=0?1:0;
     }else if(ch.camp)campAI(ch,ts);else if(ch.friend)friendAI(ch,ts);else if(ch.kind==='spider')spiderAI(ch,ts);else{senseTick(ch,ts);if(ch.kind==='dog')dogAI(ch,ts);else humanAI(ch,ts);}
     setPose(ch);
@@ -1978,7 +2000,9 @@ function updFx(ts){
 let mbx0=1e9,mbx1=-1,mby0=1e9,mby1=-1;
 const RIM=[0,shp(rgb(150,255,135),1),shp(rgb(255,105,80),1),0],RING=[0,shp(rgb(110,230,90),1),shp(rgb(235,70,50),1)];
 function mbb(sx,sy){if(sx<mbx0)mbx0=sx;if(sx>mbx1)mbx1=sx;if(sy<mby0)mby0=sy;if(sy>mby1)mby1=sy;}
-function charIms(ch){const fr=frameOf(ch),L=[];for(let pi=0;pi<ch.T.np;pi++){if(!ch.att[pi])continue;const im=fr[pi];if(im)L.push([im,pi]);}
+function charIms(ch){const fr=frameOf(ch),L=[];let lf=null;
+  if(ch.legDir!=null&&ch.alive){const lp=ch.legPose!=null?ch.legPose:ch.pose;lf=(ch.aset?ch.T.sets[ch.aset]:ch.T.frames)[ch.legDir*ch.T.NP+lp];}
+  const LG=ch.T.pidx;for(let pi=0;pi<ch.T.np;pi++){if(!ch.att[pi])continue;const im=(lf&&(pi===LG.legL||pi===LG.legR))?lf[pi]:fr[pi];if(im)L.push([im,pi]);}
   const ov=ovlOf(ch);if(ov&&ch.ovlN)for(const n of ch.ovlN){const im=ov[n];if(!im)continue;const pi=ch.T.pidx[ch.T.baseOf[n]];if(pi===undefined||!ch.att[pi])continue;L.push([im,pi,n.startsWith('w_')?1.2:n.startsWith('a_')?1.4:.9]);}return L;}
 function charShadow(ch){
   for(const [im] of charIms(ch)){
@@ -2088,7 +2112,7 @@ function drawFx(){
   for(const t of tracers){ctx.strokeStyle=`rgba(255,226,150,${t.life/7})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(t.a[0],t.a[1]);ctx.lineTo(t.b[0],t.b[1]);ctx.stroke();}
   ctx.restore();
   ctx.save();ctx.globalAlpha=.022;ctx.translate((rnd()*128)|0,(rnd()*128)|0);ctx.fillStyle=grain;ctx.fillRect(-128,-128,BW+128,BH+128);ctx.restore();
-  drawRoofHole(false);drawWeather();applyLightmap();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawBubbles();drawInteract();
+  drawRoofHole(false);drawWeather();drawZone();applyLightmap();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawBubbles();drawInteract();
   drawAim();
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
@@ -2251,7 +2275,8 @@ function nearestInteract(){
   if(player.z<3)for(const p of plants){const d=Math.hypot(p.x-player.x,p.y-player.y)-3;if(d<bd){bd=d;best={t:'p',p};}}
   const dr=nearDoor(player,14);if(dr){const c=doorCenter(dr),d=Math.hypot(c[0]-player.x,c[1]-player.y)-5;if(d<bd){bd=d;best={t:'d',b:dr};}}
   for(const m of MOBJ){if(m.kind==='exit'&&!m.open)continue;const d=Math.hypot(m.x-player.x,m.y-player.y)-(m.kind==='exit'?8:6);if(d<bd){bd=d;best={t:m.kind,m};}}
-  if(CUR==='baza'){const d=Math.hypot(BP.gate[0]-player.x,BP.gate[1]-player.y)-8;if(d<bd){bd=d;best={t:'gate'};}}
+  if(CUR==='baza'){const d=Math.hypot(BP.gate[0]-player.x,BP.gate[1]-player.y)-8;if(d<bd){bd=d;best={t:'gate'};}
+    const gn=objs.find(o=>o.name==='Generator');if(gn&&gn.fp){const f=gn.fp,dx=Math.max(f[0]-player.x,0,player.x-f[2]),dy=Math.max(f[1]-player.y,0,player.y-f[3]),d2=Math.hypot(dx,dy)-1;if(d2<bd){bd=d2;best={t:'gen',o:gn};}}}
   if(CUR==='ulica'){const d=Math.hypot(CAMP.mouth[0]-player.x,CAMP.mouth[1]-player.y)-12;if(d<bd){bd=d;best={t:'cave'};}}
   {const ld=nearLadder();if(ld&&bd>1){bd=1;best={t:'ladder',dir:ld};}}
   for(const c of chars)if(c.friend&&c.alive){const d=Math.hypot(c.x-player.x,c.y-player.y)-6;if(d<bd){bd=d;best={t:'npc',ch:c};}}
@@ -2265,6 +2290,7 @@ function interact(){
   if(n.t==='drone'){searchDrone(n.m);return;}
   if(n.t==='exit'){log('Wchodzisz w pole bramy…');enterMap('baza');return;}
   if(n.t==='gate'){useGate();return;}
+  if(n.t==='gen'){useGenerator();return;}
   if(n.t==='cave'){sfx('piasek',player.x,player.y,player.z,.6);log(campQ.got?'Wejście do jaskini zasypane głazami i gruzem. Kreska mówiła: Zawias je odkopie, wróć później.':'Wejście do jaskini zasypane głazami. Ktoś postawił przed nim zasieki. Złomiarze przy ognisku coś o tym wiedzą.');return;}
   if(n.t==='npc'){talkNPC(n.ch);return;}
   if(n.t==='ladder'){startClimb(n.dir);return;}
@@ -2287,6 +2313,7 @@ function drawInteract(){
   else if(n.t==='exit'){P=proj(n.m.x,n.m.y,30);txt='F  Brama: powrót do bazy';}
   else if(n.t==='gate'){P=proj(BP.gate[0],BP.gate[1],44);txt=portalOn?'F  Wejdź w bramę: Ulica Kolejowa':'F  Uruchom bramę: wyjście na Ulicę Kolejową';}
   else if(n.t==='cave'){P=proj(CAMP.mouth[0],CAMP.mouth[1],22);txt='F  Jaskinia (wejście zasypane)';}
+  else if(n.t==='gen'){const f=n.o.fp;P=proj((f[0]+f[2])/2,(f[1]+f[3])/2,26);txt=BASE.core?'Generator (rdzeń drona zamontowany)':countItem(player.inv,'drone_core')?'F  Zamontuj rdzeń drona w generatorze':'F  Generator';}
   else if(n.t==='npc'){P=proj(n.ch.x,n.ch.y,26);txt=`F  Rozmawiaj: ${n.ch.name}`;}
   else if(n.t==='ladder'){P=proj(player.x,player.y,player.z+26);txt=n.dir==='up'?'F  Wejdź po drabinie na dach':'F  Zejdź po drabinie';}
   else{contPos(n.c,A3);P=proj(A3[0],A3[1],A3[2]+(n.c.kind==='corpse'?8:14));txt=`F  ${n.c.searched?'Otwórz':'Przeszukaj'}: ${n.c.name}`;}
@@ -2370,17 +2397,19 @@ addEventListener('resize',fit);new ResizeObserver(fit).observe(stage);
 
 let ready=false;
 function reset(keep){
+  if(!keep){WST={drone:false,robot:false,mask:false};BASE={core:false};conts=[];}
   if(!keep&&CUR!=='ulica'){CUR='ulica';UNDER=false;PRISTINE=MAPS.ulica;}
   np=0;chunks=[];frags=[];topples=[];sandLeaks=[];debMt.fill(0);detached=[];emitters=[];grenades=[];pending=[];tracers=[];flashes=[];smoke=[];fire=[];dHt.fill(0);pBlkAge=1e9;RH.clear();
   ROT=0;PADS=[];resetWorld();initGroundFuel();initContainers();
   if(CUR==='baza'){spawnBase(keep);baseContainers();baseWalls();}else spawnChars(keep);
-  if(!keep)initGunState();
+  if(!keep){initGunState();player.filter=60;}
+  zoneInit();
   if(CUR==='ulica')initSecrets();initLadder();if(player)player.climb=null;
   initLights();if(CUR==='ulica'){initPlants();initExtras();}else plants=[];webs=[];
   if(!keep)TIME.h=17.5;HOLE.snow=HOLE.wet=0;closeKeypad();searchSt=null;rings=[];drops=[];wx.snowN=0;wx.cur=Object.assign({},WXP.clear);wx.kind='clear';wx.blend=1;wx.timer=3600;updWxBtn();updAmmoUI();computeShadows();compose(0,0,BW-1,BH-1);zoomTgt=null;zoomBack=null;setZoom(CUR==='ulica'?zFor(.85):1);
   document.getElementById('dead').hidden=true;document.getElementById('talk').hidden=true;
   logEl.innerHTML='';
-  if(CUR==='baza'){MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:200}];radioQ=[];setEnergy(true);portalT=170;if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
+  if(CUR==='baza'){MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:200}];radioQ=[];setEnergy(true);portalT=BASE.core?420:170;boostBase();if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
     log('Ostatni Peron — baza w podziemiach stacji. Brama wypluwa cię przy torach.');log(MISSION.done?'Kwatermistrz czeka przy stole polowym. Skrytka (szafki pod ścianą) trzyma rzeczy między wyprawami.':'Kwatermistrz czeka przy stole polowym (F: rozmowa). Skrytka w szafkach pod ścianą trzyma rzeczy między wyprawami.');log('Brama w tunelu (F) wyrzuca na Ulicę Kolejową.');return;}
   log('Ulica Kolejowa. Brama wyrzuca cię między ruiny. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg, C kucanie, X czołganie. Klik strzał, 1–6 broń. F: drzwi, przeszukiwanie, rozmowa. I: plecak.');log('Latarka na szelce: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. Q/E obrót kamery, strzałki lub prawy przycisk myszy — rozglądanie się bez ruszania postacią (V wraca), N przewiń czas o 2 h.');log('Zadanie w prawym górnym rogu, skaner prowadzi do celu (pasek stanu).');
   initMission(keep);
@@ -2451,7 +2480,7 @@ function drawBubbles(){
 }
 // ================= HUD overlay (top left of the scene): body, stamina, load, noise, detection =================
 const ovl={};
-function initOverlay(){for(const k of ['oHp','oHpT','oLt','oLtT','oSta','oLoad','oT','oW','oN','oD','oState','oLoadT'])ovl[k]=document.getElementById(k);}
+function initOverlay(){for(const k of ['oFlRow','oFl','oFlT','oHp','oHpT','oLt','oLtT','oSta','oLoad','oT','oW','oN','oD','oState','oLoadT'])ovl[k]=document.getElementById(k);}
 let ovlTick=0;
 function updOverlay(){
   if(!player||player.tb===undefined||!ovl.oSta||(ovlTick++%4))return;
@@ -2581,10 +2610,17 @@ const ownLight=()=>playerLights().length?1:0;
 // ---- light map: ambient colour, darker inside, every light added, then multiplied over the scene ----
 const lmc=document.createElement('canvas');lmc.width=BW;lmc.height=BH;const lm=lmc.getContext('2d');
 function radial(x,y,r,col,a,sy){if(r<1)return;lm.save();lm.translate(x,y);lm.scale(1,sy||1);const g=lm.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${a})`);g.addColorStop(.55,`rgba(${col[0]},${col[1]},${col[2]},${a*.45})`);g.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},0)`);lm.fillStyle=g;lm.fillRect(-r,-r,r*2,r*2);lm.restore();}
-function cone(x,y,z,fx,fy,len,ang,col,a){
-  const P=proj(x,y,z),G=proj(x,y,0);const pts=[G];const n=10;for(let i=0;i<=n;i++){const t=-ang+2*ang*i/n,c=Math.cos(t),s=Math.sin(t),dx=fx*c-fy*s,dy=fx*s+fy*c;pts.push(proj(x+dx*len,y+dy*len,0));}
-  const g=lm.createRadialGradient(G[0],G[1],0,G[0],G[1],len*1.25);g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${a*.75})`);g.addColorStop(.45,`rgba(${col[0]},${col[1]},${col[2]},${a*.42})`);g.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},0)`);
-  lm.fillStyle=g;lm.save();lm.filter='blur(6px)';lm.beginPath();lm.moveTo(pts[0][0],pts[0][1]);for(const p of pts)lm.lineTo(p[0],p[1]);lm.closePath();lm.fill();lm.restore();radial(P[0],P[1],12,col,a*.6);radial(G[0],G[1],22,col,a*.35,.5);
+function cone(x,y,z,fx,fy,len,ang,col,a,gz){
+  // the lamp hangs at height z; tilted down, the beam meets the ground a few steps ahead and spreads from there
+  gz=gz||0;const h=Math.max(0,z-gz),near=Math.max(3,h*.55),P=proj(x,y,z),dir=t=>{const c=Math.cos(t),s=Math.sin(t);return [fx*c-fy*s,fx*s+fy*c];};
+  const n=12,pts=[],na=ang*.55;for(let i=0;i<=n;i++){const d=dir(-ang+2*ang*i/n);pts.push(proj(x+d[0]*len,y+d[1]*len,gz));}
+  const dl=dir(-na),dr=dir(na),NL=proj(x+dl[0]*near,y+dl[1]*near,gz),NR=proj(x+dr[0]*near,y+dr[1]*near,gz),N=proj(x+fx*near,y+fy*near,gz);
+  const g=lm.createRadialGradient(N[0],N[1],0,N[0],N[1],len*1.25);g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${a*.8})`);g.addColorStop(.45,`rgba(${col[0]},${col[1]},${col[2]},${a*.42})`);g.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},0)`);
+  lm.fillStyle=g;lm.save();lm.filter='blur(6px)';lm.beginPath();lm.moveTo(NR[0],NR[1]);for(const p of pts)lm.lineTo(p[0],p[1]);lm.lineTo(NL[0],NL[1]);lm.closePath();lm.fill();
+  // faint shaft of light from the lamp to where it hits the ground
+  const g2=lm.createLinearGradient(P[0],P[1],N[0],N[1]);g2.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${a*.45})`);g2.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},${a*.18})`);
+  lm.filter='none';lm.fillStyle=g2;lm.beginPath();lm.moveTo(P[0],P[1]);lm.lineTo(NL[0],NL[1]);lm.lineTo(N[0],N[1]);lm.lineTo(NR[0],NR[1]);lm.closePath();lm.fill();lm.restore();
+  radial(P[0],P[1],7,col,a*.7);radial(N[0],N[1],18,col,a*.3,.5);
 }
 let flick=1;
 function applyLightmap(){
@@ -2598,8 +2634,8 @@ function applyLightmap(){
   flick=.9+Math.sin(performance.now()*.019)*.05+rnd()*.06;
   for(const l of playerLights()){const H=charPoint(player,'handR',[0,0,0]);
     if(l.k==='torch'||l.k==='candle'){const G=proj(player.x,player.y,0),S=proj(H[0],H[1],H[2]+3);radial(G[0],G[1],l.rad*2*flick,l.col,.85*I,.5);radial(S[0],S[1],l.rad*.45,l.col,.7*I);}
-    else{const st=l.k==='strap',d=st?bodyDir(player):lightDir(),src=l.k==='head'?[player.x,player.y,player.z+EYE[player.stance]]:st?charPoint(player,'torsoC',[0,0,0]):H;if(st)src[2]+=2;cone(src[0],src[1],src[2],d[0],d[1],l.len,l.ang,l.col,.95*I*(l.str===undefined?1:l.str));}}
-  for(const ch of chars){if(ch===player||!enemyLit(ch)||charHidden(ch))continue;const a=ch.dir*Math.PI/4;cone(ch.x,ch.y,ch.z+14,-Math.sin(a),Math.cos(a),170,.32,[220,232,255],.85*I);}
+    else{const st=l.k==='strap',d=st?bodyDir(player):lightDir(),src=l.k==='head'?[player.x,player.y,player.z+EYE[player.stance]]:st?charPoint(player,'torsoC',[0,0,0]):H;if(st){src[2]+=3.5;src[0]+=d[0]*1.6;src[1]+=d[1]*1.6;}cone(src[0],src[1],src[2],d[0],d[1],l.len,l.ang,l.col,.95*I*(l.str===undefined?1:l.str),player.z);}}
+  for(const ch of chars){if(ch===player||!enemyLit(ch)||charHidden(ch))continue;const a=ch.dir*Math.PI/4;cone(ch.x,ch.y,ch.z+14,-Math.sin(a),Math.cos(a),170,.32,[220,232,255],.85*I,ch.z);}
   {const sc=1/Math.max(1,Math.sqrt(FCELLS.length/5)),fl=.88+rnd()*.24;for(const [x,y,n] of FCELLS){const k=Math.min(1,n/16)*sc;radial(x,y+10,(50+Math.sqrt(n)*8)*fl,[255,125,45],.36*k*I,.62);radial(x,y,(20+Math.sqrt(n)*3.5)*fl,[255,170,80],.28*k*I);}}
   for(let i=0;i<fire.length;i+=7){const s=fire[i];radial(s.x,s.y+8,s.r*5,[255,140,60],Math.max(0,s.a)*.32*I,.6);}
   for(const f of flashes)radial(f.x,f.y,f.r*5,[255,210,150],f.a*.9*I);
@@ -2607,7 +2643,7 @@ function applyLightmap(){
   ctx.save();ctx.globalCompositeOperation='multiply';ctx.drawImage(lmc,0,0);ctx.restore();
   if(laserOn())drawLaser();
 }
-function drawHandFlame(){if(!player||!player.alive||!player.lightOn||charHidden(player))return;const e=player.eq.light;if(!e)return;const d=IT[e.id].light,H=charPoint(player,d.k==='strap'?'torsoC':'handL',[0,0,0]);if(d.k==='strap'){const sl=playerLights().find(l=>l.k==='strap');if(!sl||sl.str<.2)return;const f=bodyDir(player);H[0]+=f[0]*1.6;H[1]+=f[1]*1.6;H[2]+=2;}const P=proj(H[0],H[1],H[2]+(d.k==='torch'?1.2:.4));
+function drawHandFlame(){if(!player||!player.alive||!player.lightOn||charHidden(player))return;const e=player.eq.light;if(!e)return;const d=IT[e.id].light,H=charPoint(player,d.k==='strap'?'torsoC':'handL',[0,0,0]);if(d.k==='strap'){const sl=playerLights().find(l=>l.k==='strap');if(!sl||sl.str<.2)return;const f=bodyDir(player);H[0]+=f[0]*1.6;H[1]+=f[1]*1.6;H[2]+=3.5;}const P=proj(H[0],H[1],H[2]+(d.k==='torch'?1.2:.4));
   ctx.save();ctx.globalCompositeOperation='lighter';
   if(d.k==='torch'||d.k==='candle'){const s=d.k==='torch'?1:.45;for(let i=0;i<4;i++){const r=(3+rnd()*2.5)*s,y=P[1]-i*2.2*s;ctx.fillStyle=`rgba(255,${150+i*25},${40+i*20},${.55-i*.1})`;ctx.beginPath();ctx.arc(P[0]+(rnd()-.5)*1.5*s,y,r,0,6.283);ctx.fill();}}
   else{ctx.fillStyle='rgba(235,242,255,.9)';ctx.fillRect(P[0]-1,P[1]-1,3,3);}
@@ -2866,12 +2902,18 @@ let CUR='ulica',UNDER=false,mapBusy=false;const MAPS={},MAP_DIR={ulica:ASSET,baz
 const MISSION={step:0,done:false,spider:false,gland:false,read:false,runs:0};let MOBJ=[],portalFx=[],radioQ=[];
 const STASH=mkGrid(9,6,'Skrytka'),BASE_G={};
 Object.assign(IT,{
+  gasmask:{n:'Maska gazowa',c:'Ubranie',d:'Stara gumowa maska z wkręcanym filtrem. Zakłada się ją na głowę (w miejsce czapki). Póki filtr działa, można oddychać w kwasowych oparach — przy wraku drona bojowego. Stan filtra widać w lewym górnym rogu.',cloth:{slot:'head',ins:.06}},
+  gas_filter:{n:'Filtr do maski',c:'Narzędzia',d:'Zapasowy pochłaniacz do maski gazowej. Użyj (dwuklik), żeby wkręcić świeży filtr — 100%.'},
+  drone_core:{n:'Rdzeń zasilający drona',c:'Materiały',d:'Wymontowany z wraku drona bojowego. Wciąż pulsuje energią. W bazie zamontuj go w generatorze (F przy generatorze) — brama rozpali się szybciej i dłużej utrzyma pole.'},
+  servos:{n:'Serwomotory',c:'Materiały',d:'Dwa sprawne serwa z przegubów drona. Przydadzą się w bazie do budowy wieżyczki strażniczej.'},
+  armor_plate:{n:'Płyta pancerna drona',c:'Materiały',d:'Wygięty pancerz z kadłuba drona, ciężki i twardy. Materiał do umocnień w bazie.'},
+  target_mod:{n:'Moduł celowniczy',c:'Materiały',d:'Czujnik namierzania z czerwonym okiem. Serce przyszłej wieżyczki w bazie.'},
   ogniwo:{n:'Ogniwo kwantowe',c:'Misja',d:'Ciężki pojemnik z pulsującym niebieskim rdzeniem. Zasila bramę w bazie — bez niego Ostatni Peron zostanie odcięty od świata. Oddaj je Kwatermistrzowi.'},
   skaner:{n:'Skaner sygnału',c:'Narzędzia',d:'Łapie sygnał nadajników i ogniw. Na górze ekranu pokazuje kierunek i odległość do celu zadania.'},
   rejestrator:{n:'Rejestrator lotu',c:'Misja',d:'Czarna skrzynka drona kurierskiego. Ostatni wpis: „Lądowanie awaryjne. Ładownia otwarta siłą. Odczyt RFID ogniwa: pawilon handlowy, ul. Kolejowa — sejf.” Użyj, żeby odczytać.'},
   gruczol:{n:'Gruczoł jadowy',c:'Misja',d:'Wycięty z martwego zmutowanego pająka. Kwatermistrz zrobi z niego surowicę i dobrze zapłaci.'},
 });
-Object.assign(WT,{ogniwo:3,skaner:.4,rejestrator:.3,gruczol:.2});
+Object.assign(WT,{gasmask:.7,gas_filter:.3,drone_core:4,servos:2.5,armor_plate:6,target_mod:1.2,ogniwo:3,skaner:.4,rejestrator:.3,gruczol:.2});
 Object.assign(OBJ_CONT,{'Szafka osobista':['Szafka osobista',['personal','clothes'],4,4],'Szafki':['Skrytka',[],9,6],'Skrzynie z zaopatrzeniem':['Zaopatrzenie',['military','med'],6,4],'Warsztat':['Warsztat',['tools'],5,3],'Prycza':['Prycza',['personal'],4,2]});
 async function loadMap(name){if(MAPS[name])return;const d=MAP_DIR[name];
   const [wj,ground,wc,wg,wm]=await Promise.all([fetch(d+'world.json').then(r=>r.json()),loadPix(d+'ground.png'),loadPix(d+'world_color.png'),loadPix(d+'world_geo.png'),loadPix(d+'world_mat.png')]);
@@ -3049,7 +3091,7 @@ function frame(now){
      if(mgSpin>=1){if(!mgLoop){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}mgLoop=loopStart('mg_loop',.95);}if(cool<=0&&mx>=0)playerFire(mx,my);}}
    else{if(mgSpin>.3){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}sfx('mg_spindown',player&&player.x,player&&player.y,player&&player.z,.8);}if(mgLoop){loopStop(mgLoop);mgLoop=null;}mgSpin=0;
      if(mgHeld&&player&&countItem(player.inv,'ammo_762')<=0){mgHeld=false;log('Działko puste. Brak nabojów 7,62.');}}}
-  if(!uiOpen&&!aimMode&&!paused&&!dlgOpen){campTick(ts);baseTick(ts);updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
+  if(!uiOpen&&!aimMode&&!paused&&!dlgOpen){campTick(ts);baseTick(ts);zoneTick(ts);updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
   updOverlay();updBreath();updNightAudio();updDuck();
   flushDirty(ts);
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
@@ -3204,12 +3246,14 @@ const dlgEl=document.getElementById('dlg');
 function dlgVoice(snd){if(dlgVo){try{dlgVo.stop();}catch(e){}}dlgVo=null;if(snd&&!muted&&SFX[snd])dlgVo=sfx(snd,dlgCh.x,dlgCh.y,dlgCh.z,1);}
 const DLG={
   start:()=>({t:campQ.story?'Znowu ty. Czego trzeba?':'No proszę, ktoś żywy z tej waszej dziury pod peronem. Do mojego ogniska rzadko przychodzą goście, którzy nie strzelają od progu. Czego szukasz?',
-    o:[['Kim jesteś? Co tu robicie?','story'],['Co jest w tej jaskini? Mogę tam wejść?','cave'],[campQ.got?'Wracam do roboty.':'Nic. Idę dalej.','bye']]}),
+    o:[['Kim jesteś? Co tu robicie?','story'],['Co jest w tej jaskini? Mogę tam wejść?','cave'],['Co to za żółta mgła przy wraku drona?','fog'],[campQ.got?'Wracam do roboty.':'Nic. Idę dalej.','bye']]}),
   story:()=>({snd:'kr_historia',t:'Jestem Kreska. Razem z Zawiasem zbieramy złom w tej okolicy. Tydzień temu z jaskini zaczęło dochodzić buczenie, jak z transformatora. Potem zgasło światło w całej dolinie… a nasz trzeci, Bury, poszedł sprawdzić i już nie wrócił.\n\nZawias mówi, że w środku jest stary bunkier wojskowy, jeszcze sprzed wojny. Znajdź Burego… albo chociaż to, co z niego zostało. Zapłacę częściami, jakich w twoim metrze nie widzieli.',
     on:()=>{campQ.story=true;},o:campQ.got?[['Co z wejściem do jaskini?','cave'],['Wracam do roboty.','bye']]:[['Dobra. Poszukam Burego.','accept'],['Co jest w tej jaskini? Mogę tam wejść?','cave'],['Muszę to przemyśleć.','bye']]}),
   accept:()=>({t:'Dzięki. Tylko nie pchaj się tam na ślepo. Kiedy Zawias odkopie wejście, dam ci znać. Weź to na drogę.',on:()=>{if(campQ.got)return;campQ.got=true;addItem(player.inv,'bandage',2);gainXP('int',3);
       log('NOWE ZADANIE: Zaginiony w jaskini — odnajdź Burego. (Kreska dała ci 2 bandaże)','hit');sfx('misja_ok',player.x,player.y,player.z,.8);updQuest();},
     o:[['Co jest w tej jaskini? Mogę tam wejść?','cave'],['Na razie.','bye']]}),
+  fog:()=>({t:'Kwasówka. Jak ten dron bojowy spadł, pękły mu zbiorniki z paliwem i coś jeszcze — od tamtej pory nad wrakiem wisi żółta chmura. Zżera płuca w parę oddechów. Bury mówił, że w środku drona są części warte fortunę, ale bez maski gazowej nie podchodź.\n\nMaskę? Wojsko zostawiło skrzynie po drugiej stronie, w południowo-wschodnim rogu, przy beczkach. Może coś tam jeszcze leży.',
+    o:[['Kim jesteś? Co tu robicie?','story'],['Co jest w tej jaskini? Mogę tam wejść?','cave'],['Dzięki.','bye']]}),
   cave:()=>({snd:'kr_zamkniete',t:'Na razie tam nie wejdziesz. Wejście się zawaliło, a zasieki stawialiśmy nie bez powodu. Zawias kombinuje, jak to odkopać. Wróć później… i przygotuj się porządnie.',
     o:campQ.got?[['Wrócę.','bye']]:[['Kim jesteś? Co tu robicie?','story'],['Wrócę później.','bye']]})};
 function dlgNode(id){if(id==='bye'){closeDlg();return;}const n=DLG[id]();if(n.on)n.on();dlgVoice(n.snd);
@@ -3237,7 +3281,7 @@ function setEnergy(on){portalOn=on;const o=objs.find(o=>o.name==='Brama');if(!o)
 function baseTick(ts){if(CUR!=='baza')return;
   if(portalT>0){portalT-=ts;if(portalT<=0&&portalOn&&!gateGo){setEnergy(false);sfx('portal_gasnie',BP.fx[0],BP.fx[1],20,1);log('Brama gaśnie — Kwatermistrz oszczędza energię ogniwa.');}}
   if(gateGo>0){gateGo-=ts;if(gateGo<=0){gateGo=0;enterMap('ulica');}}}
-function useGate(){if(gateGo)return;if(!portalOn){setEnergy(true);sfx('portal_otwarcie',BP.fx[0],BP.fx[1],20,1);log('Brama buczy i rozjarza się…');gateGo=75;}else{log('Wchodzisz w pole bramy…');gateGo=20;}}
+function useGate(){if(gateGo)return;if(!portalOn){setEnergy(true);sfx('portal_otwarcie',BP.fx[0],BP.fx[1],20,1);log(BASE.core?'Brama z rdzeniem drona rozpala się w mgnieniu oka…':'Brama buczy i rozjarza się…');gateGo=BASE.core?30:75;}else{log('Wchodzisz w pole bramy…');gateGo=20;}}
 // the camera can turn in the base too: only the two walls at the back are drawn
 function baseWalls(){if(CUR!=='baza')return;for(const o of objs){if(!o.name||!o.name.startsWith('Ściana')||!o.fp)continue;const front=o.fp[0]>=W-1||o.fp[1]>=D-1;
   for(const ly of o.layers){ly.hide=front;ly.ghost=front;}}}
@@ -3245,6 +3289,65 @@ function rotBasePts(){if(CUR!=='baza')return;for(const k in BP)BP[k]=rp(BP[k][0]
   for(const p of PADS){const a=rp(p.r[0],p.r[1]),b=rp(p.r[2],p.r[3]);p.r=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];}}
 function rotCampPts(){if(CUR!=='ulica')return;for(const k in CAMP)CAMP[k]=rp(CAMP[k][0],CAMP[k][1]);}
 function padAt(x,y,z){for(const p of PADS)if(inR(p.r,x,y)&&Math.abs(p.h-z)<3.7)return p.h;return null;}
+
+// ================= the acid zone around the crashed combat drone =================
+// the drone's burst tanks keep a yellow corrosive cloud over the wreck and the robot next to it. Without a gas mask
+// (with a working filter) the lungs burn: coughing, damage to torso and head. The filter wears out inside the cloud.
+let BASE={core:false};
+const ZONE={on:false,c:[0,0],r:84,puffs:[],exp:0,warned:0,inWarn:0,coughT:0,dmgT:0,hiss:null,breath:null,k:0,shown:-1,mshown:-1,fw:0};
+let puffIm=null;
+function mkPuff(){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
+  for(let i=0;i<14;i++){const x=48+(rnd()-.5)*44,y=48+(rnd()-.5)*30,r=14+rnd()*22,G=g.createRadialGradient(x,y,0,x,y,r);
+    const k=rnd();G.addColorStop(0,`rgba(${196+k*30|0},${206+k*20|0},${96+k*40|0},.30)`);G.addColorStop(.6,`rgba(${186+k*20|0},${196+k*20|0},${80+k*30|0},.14)`);G.addColorStop(1,'rgba(170,190,70,0)');g.fillStyle=G;g.beginPath();g.arc(x,y,r,0,6.283);g.fill();}
+  return c;}
+function zoneCenter(){const a=objs.find(o=>o.name==='Wrak drona bojowego'),b=objs.find(o=>o.name==='Wrak robota');if(!a||!a.fp){ZONE.on=false;return;}
+  const ax=(a.fp[0]+a.fp[2])/2,ay=(a.fp[1]+a.fp[3])/2;if(b&&b.fp){const bx=(b.fp[0]+b.fp[2])/2,by=(b.fp[1]+b.fp[3])/2;ZONE.c=[(ax*2+bx)/3,(ay*2+by)/3];}else ZONE.c=[ax,ay];}
+function zoneInit(){ZONE.puffs.length=0;ZONE.exp=0;ZONE.on=CUR==='ulica';if(!ZONE.on)return;zoneCenter();if(!ZONE.on)return;if(!puffIm)puffIm=mkPuff();
+  for(let i=0;i<70;i++)ZONE.puffs.push({a:rnd()*6.283,d:Math.sqrt(rnd())*1.02,z:rnd()*26,s:.5+rnd()*1.2,ph:rnd()*6.283,sp:(rnd()-.5)*.0026,al:.45+rnd()*.55});}
+const hasMask=()=>!!(player&&player.eq&&player.eq.head&&player.eq.head.id==='gasmask');
+function zoneLoop(k,name,v){if(!AC)return;if(v>.01&&!ZONE[k])ZONE[k]=loopStart(name,0);if(ZONE[k])ZONE[k].g.gain.setTargetAtTime(muted?0:v,AC.currentTime,.35);}
+function zoneTick(ts){
+  if(!ZONE.on||CUR!=='ulica'||!player){zoneLoop('hiss','kwas_opary',0);zoneLoop('breath','maska_oddech',0);setTox(0);return;}
+  if(++ZONE.k%20===0)zoneCenter();
+  for(const p of ZONE.puffs){p.a+=p.sp*ts;p.ph+=.008*ts;}
+  const d=Math.hypot(player.x-ZONE.c[0],player.y-ZONE.c[1])/ZONE.r,inside=player.alive&&d<1,mask=hasMask(),masked=mask&&player.filter>0;
+  zoneLoop('hiss','kwas_opary',Math.max(0,Math.min(1,1.6-d))*.75);
+  zoneLoop('breath','maska_oddech',inside&&mask?.6:0);
+  if(!inside&&d<1.3&&!ZONE.warned&&!masked){ZONE.warned=1;log('Przed tobą żółtawa mgła znad wraku drona. Kwas szczypie w oczy już z daleka — bez maski gazowej ani kroku dalej.','hit');}
+  if(inside&&!masked){
+    ZONE.exp=Math.min(1,ZONE.exp+.01*ts);
+    if(!ZONE.inWarn){ZONE.inWarn=1;log(mask?'Filtr maski zużyty! Kwas pali płuca — wyjdź z mgły albo wkręć nowy filtr.':'Kwaśne opary palą płuca! Wyjdź z mgły albo załóż maskę gazową.','hit');}
+    ZONE.coughT-=ts;if(ZONE.coughT<=0){ZONE.coughT=100+rnd()*90;sfx(rnd()<.5?'kaszel':'kaszel2',player.x,player.y,player.z,.9);}
+    ZONE.dmgT-=ts;if(ZONE.dmgT<=0){ZONE.dmgT=48;const P=player,t=P.T.pidx.torso,h=P.T.pidx.head;
+      if(h!==undefined&&P.att[h]&&P.hp[h]>P.T.defs[h].hp0*.35)P.hp[h]-=.8;
+      if(t!==undefined&&P.att[t]){P.hp[t]-=2.2;shake=Math.max(shake,1.5);if(P.hp[t]<=0)kill(P,[0,0,1]);}}
+  }else{ZONE.exp=Math.max(0,ZONE.exp-.015*ts);if(!inside)ZONE.inWarn=0;ZONE.coughT=Math.min(ZONE.coughT,30);}
+  if(inside&&masked){const f0=player.filter;player.filter=Math.max(0,f0-.012*ts);
+    if(f0>25&&player.filter<=25)log('Filtr maski słabnie (25%). Masz zapasowy? Dwuklik w plecaku wkręca nowy.','hit');
+    if(player.filter<=0&&f0>0){ZONE.inWarn=0;}}
+  setTox(ZONE.exp,mask&&d<1.35);
+}
+function setTox(v,mv){const m=mv?1:0;
+  if(Math.abs(v-ZONE.shown)>.01){ZONE.shown=v;document.getElementById('tox').style.opacity=v.toFixed(2);}
+  if(m!==ZONE.mshown){ZONE.mshown=m;document.getElementById('maskV').style.opacity=m?.85:0;}}
+function useFilter(g,it){if(!hasMask()&&!countItem(player.inv,'gasmask')){log('Filtr bez maski na nic się nie zda.');return false;}
+  it.q--;if(it.q<=0)g.items.splice(g.items.indexOf(it),1);player.filter=100;ZONE.inWarn=0;sfx('maska_zaloz',player.x,player.y,player.z,.7);log('Wkręcasz świeży filtr do maski — 100%.');return true;}
+// drifting puffs of the cloud, drawn in the frame buffer before the light map so night darkens them too
+function drawZone(){if(!ZONE.on||CUR!=='ulica'||!puffIm)return;const t=performance.now()*.001;
+  const C=proj(ZONE.c[0],ZONE.c[1],0),R=ZONE.r*2.4;if(C[0]+R<VIS[0]||C[0]-R>VIS[2]||C[1]+R<VIS[1]||C[1]-R>VIS[3])return;
+  ctx.save();
+  const G=ctx.createRadialGradient(C[0],C[1],0,C[0],C[1],ZONE.r*1.9);G.addColorStop(0,'rgba(178,196,70,.09)');G.addColorStop(.7,'rgba(170,188,60,.05)');G.addColorStop(1,'rgba(160,180,50,0)');
+  ctx.fillStyle=G;ctx.beginPath();ctx.ellipse(C[0],C[1],ZONE.r*2,ZONE.r,0,0,6.283);ctx.fill();
+  for(const p of ZONE.puffs){const x=ZONE.c[0]+Math.cos(p.a)*p.d*ZONE.r,y=ZONE.c[1]+Math.sin(p.a)*p.d*ZONE.r,z=p.z+Math.sin(p.ph)*3,P=proj(x,y,z),w=60*p.s*(1+.12*Math.sin(p.ph*1.7));
+    ctx.globalAlpha=p.al*(.55+.25*Math.sin(t*.7+p.ph))*(1-p.d*.45);ctx.drawImage(puffIm,P[0]-w,P[1]-w*.55,w*2,w*1.1);}
+  ctx.restore();}
+function boostBase(){if(CUR!=='baza'||!BASE.core)return;for(const L of lights)if(L.kind!=='portal'&&!L.boost){L.boost=1;L.rad*=1.3;}}
+function useGenerator(){
+  if(BASE.core){log('Generator mruczy równo. Rdzeń drona daje bramie dość mocy, żeby rozpalała się od razu i dłużej trzymała pole.');return;}
+  if(!countItem(player.inv,'drone_core')){log('Generator stacji ledwo zipie. Przydałoby się mocniejsze źródło zasilania… może coś z wraku drona bojowego?');return;}
+  const it=player.inv.items.find(o=>o.id==='drone_core');player.inv.items.splice(player.inv.items.indexOf(it),1);BASE.core=true;boostBase();
+  sfx('montaz',player.x,player.y,player.z,.8);sfx('ogniwo',player.x,player.y,player.z,.7);shake=3;gainXP('int',6);
+  log('Montujesz rdzeń drona w generatorze. Lampy na peronie rozbłyskują — brama rozpali się teraz szybciej i dłużej utrzyma pole.','hit');}
 
 // ================= HUD: health and the light's charge =================
 function lightCharge(){const e=player.eq&&player.eq.light;if(!e)return null;const d=IT[e.id].light;if(!d)return null;
@@ -3254,6 +3357,7 @@ function lightCharge(){const e=player.eq&&player.eq.light;if(!e)return null;cons
 function updHealthBars(){const P=player;let hp=0,hp0=0;P.T.defs.forEach((d,i)=>{hp0+=d.hp0;if(P.att[i])hp+=Math.max(0,P.hp[i]);});const f=P.alive?hp/hp0:0;
   ovl.oHp.style.width=f*100+'%';ovl.oHp.style.background=f>.6?'#7fe06a':f>.3?'#e8c060':'#ff4a3a';
   const lost=P.T.defs.filter((d,i)=>!P.att[i]).length;ovl.oHpT.textContent=`${Math.round(f*100)}%${lost?' · brak '+lost+' cz.':''}${P.poison>0?' · jad':''}`;
+  {const m=player.eq&&player.eq.head&&player.eq.head.id==='gasmask',f=Math.max(0,player.filter||0);ovl.oFlRow.style.display=m?'contents':'none';if(m){ovl.oFl.style.width=f+'%';ovl.oFl.style.background=f>40?'#b8d850':f>15?'#e8a63a':'#ff4a3a';ovl.oFlT.textContent=f>0?Math.round(f)+'%':'zużyty';}}
   const lc=lightCharge();if(!lc){ovl.oLt.style.width='0%';ovl.oLtT.textContent='brak';return;}
   ovl.oLt.style.width=Math.min(100,lc[0]*100)+'%';ovl.oLt.style.background=lc[0]>.4?'#ffe58a':lc[0]>.15?'#e8a63a':'#ff4a3a';ovl.oLtT.textContent=`${Math.round(lc[0]*100)}%${player.lightOn?' · wł.':''}`;}
 
