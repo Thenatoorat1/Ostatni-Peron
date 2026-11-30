@@ -12,9 +12,25 @@ if not os.path.exists(SRC + 'world.json'):
     os.makedirs(SRC)
     for f in ('world.json', 'world_color.png', 'world_geo.png', 'world_mat.png', 'ground.png'): shutil.copy(OUT + f, SRC + f)
 rng = np.random.default_rng(5)
-NW = 480; DX, DY = 30, 120          # old map origin inside the new one
+NW = 680; DX, DY = 190, 190          # old block (house, shop, street) in the middle of the new map
 
 w = World.load(SRC)
+# detailed interiors: Magnific repaints of the cutaway storeys (assets/wnetrza/<b>_s<storey>_v<view>.png, same size as the layer)
+for bi, bn in ((0, 'kam'), (1, 'paw')):
+    o = w.objects[bi]
+    for li, f in enumerate(o.get('lflags') or []):
+        if not f or 'cut' not in f: continue
+        p = f"assets/wnetrza/{bn}_s{f['cut']}_v{f['v']}.png"
+        if not os.path.exists(p): continue
+        ly = o['layers'][li]; c = ly['col']; m = c[..., 3] > 0
+        im = np.asarray(Image.open(p).convert('RGB'))
+        c[m, :3] = im[m]
+# old trees that grow right against the house and the shop would cover the interiors when the camera zooms in
+_B = [o['bld']['fp'] for o in w.objects if o.get('bld')]
+def _near(f, r=24): return any(b[0] - r < (f[0] + f[2]) / 2 < b[2] + r and b[1] - r < (f[1] + f[3]) / 2 < b[3] + r for b in _B)
+_n0 = len(w.objects)
+w.objects = [o for o in w.objects if not (o['name'] in ('Sosna', 'Brzoza', 'Drzewo', 'Świerk') and o.get('fp') and _near(o['fp']))]
+print('trees removed near buildings', _n0 - len(w.objects))
 old_objs = list(w.objects)
 w.resize(NW, NW)
 for o in w.objects: w.translate(o, DX, DY)
@@ -40,42 +56,40 @@ def free(x, y, r):
     return True
 def reserve(f): occupied.append(f)
 
-ROAD = (240, 296)              # new y-range of the asphalt
-reserve([0, ROAD[0] - 6, NW, ROAD[1] + 6])          # keep the road clear
+ROAD = (DY + 120, DY + 176)          # y-range of the asphalt, it runs across the whole map
+EXIT = [NW - 34, (ROAD[0] + ROAD[1]) / 2]
+reserve([0, ROAD[0] - 6, NW, ROAD[1] + 6])
 reserve([DX + 180, DY + 236, DX + 250, DY + 300])   # player spawn
-reserve([DX + 270, DY + 130, NW, DY + 170])         # exit portal at the east end
-# ---------------- the cave and the scrappers' camp (north-east) ----------------
+reserve([EXIT[0] - 20, EXIT[1] - 30, NW, EXIT[1] + 30])
+# ---------------- the cave and the scrappers' camp (right side of the map) ----------------
 cave = key_bg(MAG + 'jaskinia.png')
-o = place_box(w, cave, None, 440, 'Skały z jaskinią', 4, 452, 134, grade=grade_dry,
+o = place_box(w, cave, None, 460, 'Skały z jaskinią', 4, NW - 18, 170, grade=grade_dry,
               mtfun=lambda r, m: np.full(m.shape, 4, np.uint8))
 CAVE_FP = o['fp']; reserve([CAVE_FP[0] - 4, CAVE_FP[1], CAVE_FP[2], CAVE_FP[3] + 4])
-# the cave mouth: darkest blob in the lower left half of the picture -> world point on the front (y=Y1) face
 col = o['layers'][0]['col']; m = col[..., 3] > 0; v = col[..., :3].mean(2)
 hh, ww = m.shape; dark = m & (v < 40); dark[:hh // 3] = False; dark[:, ww // 2:] = False
 ys, xs = np.nonzero(dark)
-msx = xs.mean() + o['x0'] + .5; msy = ys.max() + o['y0'] + .5
-Y1 = CAVE_FP[3]; x_ = ((msx - w.OX) / 2 + Y1); MOUTH = [round(x_, 1), Y1 + 2]
+msx = xs.mean() + o['x0'] + .5
+Y1 = CAVE_FP[3]; x_ = ((msx - w.OX) / 2 + Y1); MOUTH = [round(float(x_), 1), Y1 + 2]
 print('cave mouth', MOUTH, 'fp', CAVE_FP)
 
 wire = key_bg(MAG + 'zasieki.png')
 wb = comps(wire[1], 3, rowh=2000)
-def zasiek(i, X1, Y1, wpx, flip=False):
+def zasiek(i, X1, Y1, wpx):
     o = place_box(w, wire, wb[i], wpx, 'Zasieki', 8, X1, Y1, mtfun=lambda r, m: np.full(m.shape, 8, np.uint8))
-    if flip: w.mirror(o); w.translate(o, 0, 0)
     reserve(o['fp']); return o
 mx, my = MOUTH
-# a ring of barbed wire in front of the mouth with a gap for the path
 zasiek(0, mx - 14, my + 24, 70)
 zasiek(1, mx + 30, my + 30, 56)
 zasiek(2, mx + 40, my + 8, 74)
 zasiek(0, mx - 44, my + 10, 66)
+zasiek(1, mx - 70, my + 40, 56)
 
 props = key_bg(MAG + 'rekwizyty_pustkowie.png')
 pb = comps(props[1], 6, rowh=900)  # burn barrel, boulders, dead tree, tyres, concrete slab, dry bush
 burn = place_cyl(w, props, pb[0], 30, 'Beczka z ogniskiem', 8, mx + 4, my + 50, 3.2,
                  mtfun=lambda r, m: np.full(m.shape, 8, np.uint8))
 BURN = [mx + 4, my + 50]; reserve([BURN[0] - 6, BURN[1] - 6, BURN[0] + 6, BURN[1] + 6])
-# crates and barrels of the camp
 crates = w.find('Skrzynie'); barrel = w.find('Beczka'); sand = w.find('Worki z piaskiem')
 def put_clone(src, cx, cy):
     o = w.clone(src); f = o['fp']; ocx, ocy = (f[0] + f[2]) / 2, (f[1] + f[3]) / 2
@@ -83,16 +97,16 @@ def put_clone(src, cx, cy):
 put_clone(crates, mx - 34, my + 30); put_clone(crates, mx - 26, my + 40)
 put_clone(barrel, mx + 30, my + 52); put_clone(sand, mx + 34, my + 66)
 
-# ---------------- battle site (south-east): drone wreck and a robot ----------------
+# ---------------- battle site (left side): drone wreck and a robot ----------------
 drone = key_bg(MAG + 'wrak_drona.png', 'flood', tol=34)
-o = place_box(w, drone, None, 330, 'Wrak drona bojowego', 8, 468, 470,
+o = place_box(w, drone, None, 330, 'Wrak drona bojowego', 8, 150, 640,
               mtfun=lambda r, m: np.where((r[..., 1] > r[..., 0] + 8) & (r[..., 1] > r[..., 2] + 8), 10, 8).astype(np.uint8))
 DRONE = [(o['fp'][0] + o['fp'][2]) / 2, (o['fp'][1] + o['fp'][3]) / 2]; reserve(o['fp']); print('drone fp', o['fp'])
 robot = key_bg(MAG + 'wrak_robota.png', 'flood', tol=34)
-o = place_cyl(w, robot, None, 74, 'Wrak robota', 8, o['fp'][0] - 26, o['fp'][3] - 10, 9,
+o = place_cyl(w, robot, None, 74, 'Wrak robota', 8, o['fp'][2] + 30, o['fp'][1] + 20, 9,
               mtfun=lambda r, m: np.where((r[..., 1] > r[..., 0] + 8) & (r[..., 1] > r[..., 2] + 8), 10, 8).astype(np.uint8))
 reserve(o['fp']); print('robot fp', o['fp'])
-for (i, cx, cy, h) in [(3, DRONE[0] - 70, DRONE[1] - 40, 34), (4, DRONE[0] - 30, DRONE[1] - 70, 26), (1, DRONE[0] + 34, DRONE[1] - 76, 34)]:
+for (i, cx, cy, h) in [(3, DRONE[0] + 70, DRONE[1] - 40, 34), (4, DRONE[0] + 40, DRONE[1] - 80, 26), (1, DRONE[0] - 10, DRONE[1] - 90, 34)]:
     if free(cx, cy, 8): o = place_cyl(w, props, pb[i], h, ['', 'Głazy', 'Martwe drzewo', 'Opony', 'Płyta betonowa', 'Suchy krzak'][i], [0, 4, 6, 8, 2, 10][i], cx, cy, 7); reserve(o['fp'])
 
 # ---------------- vegetation, rocks, junk ----------------
@@ -105,15 +119,16 @@ def tree(cx, cy, kind, h):
     o['topple'] = True; return o
 def scatter(n, region, fn, r):
     x0, y0, x1, y1 = region; k = 0; tries = 0
-    while k < n and tries < 4000:
+    while k < n and tries < 5000:
         tries += 1; x = rng.uniform(x0, x1); y = rng.uniform(y0, y1)
         if not free(x, y, r): continue
         fn(x, y); k += 1
         reserve([x - r * .6, y - r * .6, x + r * .6, y + r * .6])
-# forest on the north edge (behind the houses) and the west edge
-scatter(16, (8, 8, 320, 100), lambda x, y: tree(x, y, 'pine' if rng.random() < .8 else 'birch', rng.uniform(230, 310)), 16)
-scatter(7, (6, 110, 28, 470), lambda x, y: tree(x, y, 'pine' if rng.random() < .6 else 'birch', rng.uniform(200, 290)), 14)
-# wasteland: dead trees, boulders, dry bushes, tyres, slabs
+# forest on the north and west edges, small groves in the wasteland
+scatter(24, (8, 8, NW - 140, 110), lambda x, y: tree(x, y, 'pine' if rng.random() < .8 else 'birch', rng.uniform(230, 320)), 16)
+scatter(12, (6, 110, 60, NW - 120), lambda x, y: tree(x, y, 'pine' if rng.random() < .6 else 'birch', rng.uniform(200, 300)), 14)
+scatter(6, (80, 130, 180, 290), lambda x, y: tree(x, y, 'pine' if rng.random() < .5 else 'birch', rng.uniform(200, 290)), 14)
+scatter(5, (500, 420, 660, 520), lambda x, y: tree(x, y, 'birch' if rng.random() < .6 else 'pine', rng.uniform(180, 260)), 14)
 def junk(i, h, R):
     def f(x, y):
         name = ['', 'Głazy', 'Martwe drzewo', 'Opony', 'Płyta betonowa', 'Suchy krzak'][i]
@@ -121,23 +136,31 @@ def junk(i, h, R):
         o = place_cyl(w, props, pb[i], h * rng.uniform(.85, 1.15), name, mt, x, y, R, flip=bool(rng.integers(2)), blocks=i not in (5,))
         if i == 2: o['topple'] = True
     return f
-EAST = (334, 8, 474, 474)
-scatter(5, (334, 140, 474, 236), junk(5, 22, 4), 8)
-scatter(4, (334, 300, 474, 420), junk(2, 120, 2), 12)
-scatter(5, EAST, junk(1, 30, 6), 10)
-scatter(4, (334, 296, 474, 474), junk(5, 22, 4), 8)
-scatter(4, (40, 426, 330, 474), junk(1, 26, 6), 10)
-scatter(5, (40, 426, 330, 474), junk(5, 22, 4), 8)
-scatter(3, (8, 104, 330, 118), junk(5, 20, 4), 8)
-for g in range(26):
+ALL = (10, 10, NW - 10, NW - 10)
+scatter(14, ALL, junk(5, 22, 4), 8)
+scatter(10, ALL, junk(2, 120, 2), 14)
+scatter(12, ALL, junk(1, 30, 6), 10)
+scatter(6, ALL, junk(3, 30, 6), 10)
+scatter(5, ALL, junk(4, 26, 7), 10)
+for g in range(60):
     src = grass[g % len(grass)] if g % 3 else bush[g % len(bush)]
-    x, y = rng.uniform(8, 472), rng.uniform(8, 472)
+    x, y = rng.uniform(8, NW - 8), rng.uniform(8, NW - 8)
     if DX < x < DX + 300 and DY < y < DY + 300: continue
     if not free(x, y, 4) or ROAD[0] - 4 < y < ROAD[1] + 4: continue
     o = w.clone(src); f = o['fp']; w.translate(o, x - (f[0] + f[2]) / 2, y - (f[1] + f[3]) / 2); w.objects.append(o)
-# barrels and crates near the edges of the old block
-for (src, x, y) in [(barrel, 340, 330), (barrel, 346, 338), (crates, 26, 236), (crates, 334, 222), (barrel, 20, 330), (sand, 40, 330), (crates, 300, 440), (barrel, 120, 112)]:
-    if free(x, y, 6): put_clone(src, x, y)
+# barrels and crates: small dumps around the wasteland
+dumps = 0
+for t in range(400):
+    if dumps >= 12: break
+    x, y = rng.uniform(30, NW - 30), rng.uniform(30, NW - 30)
+    if DX - 10 < x < DX + 310 and DY - 10 < y < DY + 310: continue
+    if not free(x, y, 16): continue
+    put_clone(crates, x, y)
+    if free(x + 10, y + 4, 4): put_clone(barrel, x + 10, y + 4)
+    if rng.random() < .5 and free(x - 4, y + 12, 4): put_clone(barrel, x - 4, y + 12)
+    dumps += 1
+_B = [o['bld']['fp'] for o in w.objects if o.get('bld')]
+w.objects = [o for o in w.objects if not (o['name'] in ('Sosna', 'Brzoza') and o.get('fp') and _near(o['fp'], 60))]
 w.save(OUT)
 
 # ---------------- ground ----------------
@@ -197,7 +220,7 @@ for side in range(1, 14):
     out[e, :3] = [shade + 10, shade, shade - 12]; out[e, 3] = 255
 out[out[..., 3] == 0] = 0
 Image.fromarray(out).save(OUT + 'ground.png', optimize=True)
-json.dump(dict(W=NW, off=[DX, DY], mouth=MOUTH, burn=BURN, caveFp=CAVE_FP, drone=DRONE), open(OUT + 'ulica_meta.json', 'w'))
+json.dump(dict(W=NW, off=[DX, DY], mouth=MOUTH, burn=BURN, camp=[BURN[0] + 1, BURN[1] - 8], exit=EXIT, caveFp=CAVE_FP, drone=DRONE), open(OUT + 'ulica_meta.json', 'w'), default=float)
 print('ground', BW, BH, 'meta', MOUTH, BURN)
 
 # quick composite preview (painter by depth)

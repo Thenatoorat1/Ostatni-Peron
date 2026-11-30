@@ -310,6 +310,8 @@ async function loadAssets(){
     fetch(ASSET+'world.json').then(r=>r.json()),fetch(ASSET+'chars.json').then(r=>r.json()),
     loadPix(ASSET+'ground.png'),loadPix(ASSET+'world_color.png'),loadPix(ASSET+'world_geo.png'),loadPix(ASSET+'chars_color.png'),loadPix(ASSET+'chars_geo.png'),loadPix(ASSET+'world_mat.png')]);
   PRISTINE=MAPS.ulica=makeWorld(wj,ground,wc,wg,wm);
+  // where things of the street map are (written by tools/expand_street.py)
+  try{const m=await fetch(ASSET+'ulica_meta.json').then(r=>r.json());UO=m.off;EXIT_PT=m.exit;DRONE_PT=U(44,160);CAMP0.mouth=m.mouth;CAMP0.burn=m.burn;CAMP0.c=m.camp;}catch(e){}
   await loadItems();await loadPlants();
   // characters
   const dec=e=>{
@@ -797,7 +799,9 @@ function placeCanvas(){
   const m=28;VIS[0]=Math.max(0,Math.floor(-left/s)-m);VIS[1]=Math.max(0,Math.floor(-top/s)-m);VIS[2]=Math.min(BW,Math.ceil((r.width-left)/s)+m);VIS[3]=Math.min(BH,Math.ceil((r.height-top)/s)+m);
 }
 const VIS=[0,0,1,1];
-function setZoom(z){zoom=Math.max(1,Math.min(4,z));if(zoom===1){camX=BW/2;camY=BH/2;}else if(player&&zoom>1){const P=proj(player.x,player.y,player.z);camX=P[0];camY=P[1]-30;}placeCanvas();}
+// zoom that gives a wanted size of a world pixel on screen (independent of the map size)
+function zFor(px){const r=stage.getBoundingClientRect();if(!r.width)return 1;return Math.max(1,Math.min(8,px/Math.min(r.width/BW,r.height/BH)));}
+function setZoom(z){zoom=Math.max(1,Math.min(8,z));if(zoom===1){camX=BW/2;camY=BH/2;}else if(player&&zoom>1){const P=proj(player.x,player.y,player.z);camX=P[0];camY=P[1]-30;}placeCanvas();}
 function followCam(){if(zoom<=1.001||!player)return;const P=proj(player.x,player.y,player.z);camX+=(P[0]-camX)*.12;camY+=(P[1]-30-camY)*.12;}
 let RCX=W/2,RCY=D/2;
 const rp=(x,y)=>[RCX-(y-RCY),RCY+(x-RCX)];
@@ -897,8 +901,10 @@ function walkAll(x,y,z,r){r=r||1.5;const h=walkH(x,y,z);if(h===null)return null;
 function storeyOf(b,z){let s=0;for(let i=0;i<b.floors.length;i++)if(z>=b.floors[i]-4)s=i;return s;}
 function insideB(ch){const b=bldAt(ch.x,ch.y);if(!b||!interiorOf(b,ch.x,ch.y)||ch.z>b.top-6)return null;return b;}
 // show the storey the player is on: facade, roof and upper storeys disappear
+let zoomTgt=null,zoomBack=null;
 function setView(b,s){
   if(b===viewB&&s===viewS)return;
+  if(b&&!viewB&&CUR==='ulica'){zoomBack=zoom;zoomTgt=Math.max(zoom,zFor(1.6));}else if(!b&&viewB&&zoomBack!==null){zoomTgt=zoomBack;zoomBack=null;}
   const touch=o=>dirty(o.x0,o.y0,o.x0+o.w,o.y0+o.h);
   if(viewB){const o=objs[viewB.oi];for(const ly of o.layers){ly.hide=!!ly.off||ly.cut!==undefined;ly.clip=undefined;}for(const d of viewB.doors)for(const oi of d.ois){const D=objs[oi];D.clipZ=undefined;touch(D);}touch(o);}
   viewB=b;viewS=s;
@@ -1074,7 +1080,7 @@ function enemyKit(ch){
 }
 // player inventory and equipment
 function playerKit(){
-  player.inv=mkGrid(9,6,'Plecak');player.eq={head:null,body:null,outer:null,hands:null,melee:{id:'kitchen_knife',q:1},light:{id:'strap_light',q:1}};
+  player.inv=mkGrid(14,9,'Plecak');player.eq={head:null,body:null,outer:null,hands:null,melee:{id:'kitchen_knife',q:1},light:{id:'strap_light',q:1}};
   for(const [id,q] of [['rifle',1],['shotgun',1],['ammo_762',30],['minigun',1],['bazooka',1],['gearrifle',1],['rocket',6],['energy_cell',12],['ammo_762',40],['ammo_shell',10],['grenade',2],['molotov',2],['charge',1],['bandage',2],['water_bottle',1],['canned_food',1]])addItem(player.inv,id,q);
   initStats(player);
   player.tb=37;player.wet=0;player.food=0;player.drunk=0;player.steady=0;player.warmT=0;
@@ -1114,7 +1120,7 @@ let voiceN=0;
 function mkChar(name,type,x,y,z,dir,team){const T=TYPES[type];return {voice:1+(voiceN++%2),name,T,kind:T.kind,x,y,z,dir,pose:0,anim:0,alive:true,dying:0,att:T.defs.map(()=>true),hp:T.defs.map(d=>d.hp0),wounds:[],canShoot:T.kind==='human',cool:90+rnd()*160,legsLost:0,vz:0,fallFrom:z,team,moving:false,ax:0,ay:0,dd:0,bb:null,tx:x,ty:y,hx:x,hy:y,wait:rnd()*60,bite:0,biteT:0,acc:.04,
   stance:'stand',gait:'walk',recoil:0,aim:0,ai:'idle',cover:null,think:0,phase:0,peeking:false,dig:0,burn:0,charr:0,deathSeq:'A',side:rnd()<.5?1:-1,roof:false,aware:0,rad:T.kind==='dog'?2.6:T.kind==='spider'?2.4:1.5,healT:0};}
 // the street map is 48 m: the old 30 m block sits at UO inside it, the scrappers' camp with the cave is in the north-east
-const UO=[30,120],U=(x,y)=>[x+UO[0],y+UO[1]];
+let UO=[190,190];const U=(x,y)=>[x+UO[0],y+UO[1]];
 function spawnChars(keep){
   const P0=U(214,268);
   if(keep){player=keep;Object.assign(player,{x:P0[0],y:P0[1],z:0,vx:0,vy:0,vz:0,dir:4,burn:0,webT:0,leap:null,moving:false});}else player=mkChar('Ty','ty',P0[0],P0[1],0,4,1);
@@ -2213,7 +2219,7 @@ addEventListener('pointerup',()=>{pend=null;if(drag)endDrag();});
 function openUI(cont){
   uiOpen=true;uiCont=cont||null;invEl.hidden=false;paneCont.hidden=!uiCont;
   if(uiCont)document.getElementById('contName').textContent=uiCont.name;
-  const avail=Math.min(stage.clientWidth-60,980);const cols=player.inv.w+(uiCont?uiCont.g.w:0)+5;CELLPX=Math.max(26,Math.min(44,Math.floor(avail/cols)));
+  const avail=Math.min(stage.clientWidth-60,980);const cols=player.inv.w+(uiCont?uiCont.g.w:0)+5;CELLPX=Math.max(24,Math.min(44,Math.floor(avail/cols),Math.floor((stage.clientHeight-330)/Math.max(player.inv.h,uiCont?uiCont.g.h:0))));
   for(const k in keys)keys[k]=false;refreshUI();infoEl.innerHTML='<p class="hint">Najedź na przedmiot, żeby zobaczyć opis.</p>';
 }
 function closeUI(){wmOpen=null;selIt=null;document.getElementById('wmPop').hidden=true;if(drag){drag.ghost.remove();drag=null;}uiOpen=false;uiCont=null;invEl.hidden=true;updAmmoUI();}
@@ -2355,7 +2361,7 @@ function reset(keep){
   if(!keep)initGunState();
   if(CUR==='ulica')initSecrets();initLadder();if(player)player.climb=null;
   initLights();if(CUR==='ulica'){initPlants();initExtras();}else plants=[];webs=[];
-  if(!keep)TIME.h=17.5;HOLE.snow=HOLE.wet=0;closeKeypad();searchSt=null;rings=[];drops=[];wx.snowN=0;wx.cur=Object.assign({},WXP.clear);wx.kind='clear';wx.blend=1;wx.timer=3600;updWxBtn();updAmmoUI();computeShadows();compose(0,0,BW-1,BH-1);setZoom(CUR==='ulica'?1.7:1);
+  if(!keep)TIME.h=17.5;HOLE.snow=HOLE.wet=0;closeKeypad();searchSt=null;rings=[];drops=[];wx.snowN=0;wx.cur=Object.assign({},WXP.clear);wx.kind='clear';wx.blend=1;wx.timer=3600;updWxBtn();updAmmoUI();computeShadows();compose(0,0,BW-1,BH-1);zoomTgt=null;zoomBack=null;setZoom(CUR==='ulica'?zFor(.85):1);
   document.getElementById('dead').hidden=true;document.getElementById('talk').hidden=true;
   logEl.innerHTML='';
   if(CUR==='baza'){MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:200}];radioQ=[];setEnergy(true);portalT=170;if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
@@ -2380,7 +2386,7 @@ function gainXP(k,a){
     if(k==='end'){const f=p.sta/p.staMax;p.staMax=70+p.st.end*8;p.sta=f*p.staMax;}if(uiOpen)refreshUI();}
 }
 function loadKg(ch){let s=0;if(ch.inv)for(const it of ch.inv.items)s+=wtOf(it.id)*it.q;if(ch.eq)for(const k in ch.eq){const e=ch.eq[k];if(e)s+=wtOf(e.id);}if(ch.wm)for(const w in ch.wm)for(const sl in ch.wm[w]){const id=ch.wm[w][sl];s+=wtOf(id)+((MODS[id]&&MODS[id].wt)||0);}if(ch.mag)s+=ch.mag.rifle*wtOf('ammo_762')+ch.mag.shotgun*wtOf('ammo_shell');return Math.max(0,s);}
-const capKg=ch=>10+ch.st.str*4;
+const capKg=ch=>ch===player?40+ch.st.str*6:10+ch.st.str*4;
 let loadCache=0,loadT=0;
 function encumb(){loadT--;if(loadT<=0){loadT=20;loadCache=loadKg(player)/capKg(player);}return loadCache;}
 function encSpeed(r){return r<=.5?1:r<=1?1-(r-.5)*.5:Math.max(.3,.75-(r-1)*1.2);}
@@ -2569,7 +2575,7 @@ function applyLightmap(){
   updAmbient();fireCells();const dk=darkness();if(LAMB[0]>250&&LAMB[1]>250&&LAMB[2]>250)return;
   lm.globalCompositeOperation='source-over';lm.fillStyle=`rgb(${LAMB[0]|0},${LAMB[1]|0},${LAMB[2]|0})`;lm.fillRect(0,0,BW,BH);
   if(viewB){const b=viewB,f=b.fp,z0=b.floors[viewS]||0,zt=z0+b.stub+4,P=[proj(f[0],f[1],z0),proj(f[2],f[1],z0),proj(f[2],f[3],z0),proj(f[0],f[3],z0),proj(f[2],f[1],zt),proj(f[2],f[3],zt),proj(f[0],f[3],zt)];
-    lm.fillStyle=`rgb(${LAMB[0]*.5|0},${LAMB[1]*.5|0},${LAMB[2]*.55|0})`;lm.beginPath();const H=[P[1],P[4],P[5],P[6],P[3],P[0]];lm.moveTo(H[0][0],H[0][1]);for(const p of H)lm.lineTo(p[0],p[1]);lm.closePath();lm.fill();}
+    lm.fillStyle=`rgb(${LAMB[0]*.74|0},${LAMB[1]*.72|0},${LAMB[2]*.7|0})`;lm.beginPath();const H=[P[1],P[4],P[5],P[6],P[3],P[0]];lm.moveTo(H[0][0],H[0][1]);for(const p of H)lm.lineTo(p[0],p[1]);lm.closePath();lm.fill();}
   lm.globalCompositeOperation='lighter';const I=Math.min(1,.25+dk);
   for(const L of lights){if(!L.on||L.broken)continue;const G=proj(L.x,L.y,L.kind==='lamp'?0:Math.max(0,L.z-14)),S=proj(L.x,L.y,L.z),r=L.kind==='lamp'?L.rad*1.9:L.rad*1.2;
     radial(G[0],G[1],r*2,L.col,.75*I,.5);radial(S[0],S[1],r*.5,L.col,.6*I);}
@@ -2889,7 +2895,7 @@ function talkNPC(ch){
 function showTalk(who,txt){const el=document.getElementById('talk');el.querySelector('b').textContent=who.toUpperCase();el.querySelector('p').textContent=txt;el.hidden=false;}
 document.getElementById('talkOk').addEventListener('click',()=>{document.getElementById('talk').hidden=true;});
 // ---- the street mission ----
-const EXIT_PT=[452,268],DRONE_PT=U(44,160);
+let EXIT_PT=[646,338],DRONE_PT=U(44,160);
 function radio(snd,txt,delay){radioQ.push({t:delay||0,snd,txt});}
 function updRadio(ts){for(let i=radioQ.length-1;i>=0;i--){const r=radioQ[i];r.t-=ts;if(r.t>0)continue;radioQ.splice(i,1);sfx('radio',player.x,player.y,player.z,.6);
   if(r.snd)setTimeout(()=>sfx(r.snd,player.x,player.y,player.z,1),450);log('📻 Radio: Kwatermistrz','radio');showTalk('📻 Radio — Kwatermistrz',r.txt);}}
@@ -3036,6 +3042,7 @@ function frame(now){
   fireFx();ctx.putImageData(img,0,0,VIS[0],VIS[1],VIS[2]-VIS[0],VIS[3]-VIS[1]);drawFx();drawBoom();
   if(fireGain){const v=muted?0:Math.min(.9,fireAmt/30);fireGain.gain.value+=(v-fireGain.gain.value)*.08;}
   {const sb=document.querySelectorAll('#stance button');sb.forEach(b=>b.classList.toggle('on',b.dataset.s===player.stance));}
+  if(zoomTgt!==null){zoom+=(zoomTgt-zoom)*.09;if(Math.abs(zoomTgt-zoom)<.01){zoom=zoomTgt;zoomTgt=null;}}
   if(zoom>1.001){followCam();placeCanvas();}
   if(shake>.05){cv.style.transform=`translate(${(rnd()-.5)*shake}px,${(rnd()-.5)*shake}px)`;shake*=.86;}else if(shake){shake=0;cv.style.transform='';}
   if(mx>=0){const p=fPick[my*BW+mx];
