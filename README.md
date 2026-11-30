@@ -9,11 +9,13 @@ Zagraj: https://thenatoorat1.github.io/Ostatni-Peron/
 - `index.html` – aktualne demo (prerenderowana grafika, realna skala, niszczenie i odstrzeliwanie kończyn).
 - `assets/` – sprite'y: świat (`world_*`, `ground.png`) i postacie (`chars_*`). Pliki `*_geo.png` to mapy głębokości i wysokości.
 - `demos/` – wcześniejsze wersje: `woksele.html` (świat z wokseli) i `sprite-proceduralne.html` (sprite'y generowane kodem).
-- `tools/` – skrypty: `render_char.py` (render postaci w Blenderze, bpy), `pack_chars.py` (atlas postaci), `build_world.py` (wycinanie i mapy głębokości dla obrazów świata).
+- `tools/` – skrypty: `render_char.py` (render postaci w Blenderze, bpy), `pack_chars.py` (atlas postaci), `build_world.py` (wycinanie i mapy głębokości dla obrazów świata), `worldkit.py` (edycja zbudowanego świata bez źródeł), `expand_street.py` (ulica 48 m: pustkowie, jaskinia, obóz złomiarzy, wrak drona), `edit_base.py` (układ bazy: sypialnia, generator, podest i pole bramy).
+- `mag/` – obrazy z Magnific użyte w wersji 48 m (jaskinia, zasieki, rekwizyty pustkowia, tekstura ziemi, wraki drona i robota, wybuch, portret Kreski).
+- `assets/ulica30/`, `assets/baza/zrodlo/` – stan przed rozbudową, z niego startują skrypty.
 
 ## Sterowanie
 
-WASD ruch, mysz celowanie i strzał, 1–4 broń, Q/E obrót kamery, kółko myszy lub +/− zoom, M dźwięk, Spacja zwolnione tempo, T atak wrogów, V podgląd sprite'ów, R od nowa.
+WASD ruch, mysz celowanie i strzał (działko: przytrzymaj), 1–9 broń, F użyj/rozmawiaj, Q/E obrót kamery (także w bazie), kółko myszy lub +/− zoom, Esc pauza i głośność (ogólna, muzyka, efekty, głosy), M dźwięk, Spacja zwolnione tempo, R od nowa.
 
 ## Licencje grafiki
 
