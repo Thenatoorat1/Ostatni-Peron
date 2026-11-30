@@ -243,6 +243,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
         <button id="bRotR" aria-label="Obróć kamerę w prawo"><kbd>E</kbd>⟳</button>
         <button id="bZoomIn" aria-label="Przybliż"><kbd>+</kbd>Zoom</button>
         <button id="bZoomOut" aria-label="Oddal"><kbd>−</kbd>Zoom</button>
+        <button id="bCenter" aria-label="Wróć kamerą do postaci" title="Strzałki / prawy przycisk myszy: rozglądanie się"><kbd>V</kbd>⌖</button>
         <button id="bMute"><kbd>M</kbd>Dźwięk</button>
       </div>
     </div>
@@ -801,8 +802,15 @@ function placeCanvas(){
 const VIS=[0,0,1,1];
 // zoom that gives a wanted size of a world pixel on screen (independent of the map size)
 function zFor(px){const r=stage.getBoundingClientRect();if(!r.width)return 1;return Math.max(1,Math.min(8,px/Math.min(r.width/BW,r.height/BH)));}
-function setZoom(z){zoom=Math.max(1,Math.min(8,z));if(zoom===1){camX=BW/2;camY=BH/2;}else if(player&&zoom>1){const P=proj(player.x,player.y,player.z);camX=P[0];camY=P[1]-30;}placeCanvas();}
-function followCam(){if(zoom<=1.001||!player)return;const P=proj(player.x,player.y,player.z);camX+=(P[0]-camX)*.12;camY+=(P[1]-30-camY)*.12;}
+function setZoom(z){zoom=Math.max(1,Math.min(8,z));if(zoom===1){camX=BW/2;camY=BH/2;freeCam=false;}else if(player&&zoom>1&&!freeCam){const P=proj(player.x,player.y,player.z);camX=P[0];camY=P[1]-30;}placeCanvas();}
+// free camera: arrows or dragging with the right/middle mouse button look around without moving the character;
+// V (or Home) brings the view back, and so does the character starting to walk
+let freeCam=false,panDrag=null;const PANK={arrowup:0,arrowdown:0,arrowleft:0,arrowright:0};
+function bufScale(){const r=stage.getBoundingClientRect();return Math.min(r.width/BW,r.height/BH)*zoom||1;}
+function panBy(dx,dy){if(zoom<=1.001)return;if(!freeCam)log('Wolna kamera: strzałki lub prawy przycisk myszy. V — wróć do postaci.');freeCam=true;camX=Math.max(0,Math.min(BW,camX+dx));camY=Math.max(0,Math.min(BH,camY+dy));}
+function recenter(){freeCam=false;}
+function panTick(){const kx=(PANK.arrowright-PANK.arrowleft),ky=(PANK.arrowdown-PANK.arrowup);if(kx||ky){const sp=15/bufScale();panBy(kx*sp,ky*sp);}}
+function followCam(){if(zoom<=1.001||!player)return;if(freeCam){if(player.moving&&!panDrag)freeCam=false;else return;}const P=proj(player.x,player.y,player.z);camX+=(P[0]-camX)*.12;camY+=(P[1]-30-camY)*.12;}
 let RCX=W/2,RCY=D/2;
 const rp=(x,y)=>[RCX-(y-RCY),RCY+(x-RCX)];
 function rotXY(o,kx,ky){const r=rp(o[kx],o[ky]);o[kx]=r[0];o[ky]=r[1];}
@@ -2310,6 +2318,8 @@ addEventListener('keydown',e=>{
   if(uiOpen){if(k==='r'&&drag){drag.r=drag.r?0:1;const gh=drag.ghost;drag.ghost=mkGhost(drag.it.id,drag.r);gh.remove();moveGhost({clientX:drag.cx,clientY:drag.cy});}
     else if(k==='i'||k==='escape'||k==='tab'||k==='f'){e.preventDefault();closeUI();}return;}
   if(k==='i'||k==='tab'){e.preventDefault();if(ready&&player.alive)openUI(null);return;}
+  if(k in PANK){PANK[k]=1;e.preventDefault();return;}
+  if(k==='v'||k==='home'){recenter();return;}
   if(k==='g'){cycleWeather();return;}
   if(k==='w'||k==='a'||k==='s'||k==='d'){keys[k]=true;e.preventDefault();return;}
   if(k==='k'){keys.k=true;e.preventDefault();return;}
@@ -2336,8 +2346,14 @@ document.getElementById('bRotL').addEventListener('click',()=>rotateView(-1));
 document.getElementById('bRotR').addEventListener('click',()=>rotateView(1));
 document.getElementById('bZoomIn').addEventListener('click',()=>setZoom(zoom*1.25));
 document.getElementById('bZoomOut').addEventListener('click',()=>setZoom(zoom/1.25));
+document.getElementById('bCenter').addEventListener('click',()=>recenter());
 document.getElementById('bMute').addEventListener('click',()=>{muted=!muted;applyMute();initAudio();});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k in keys)keys[k]=false;});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k in keys)keys[k]=false;if(k in PANK)PANK[k]=0;});
+addEventListener('blur',()=>{for(const k in PANK)PANK[k]=0;panDrag=null;});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||(e.button!==2&&e.button!==1))return;e.preventDefault();panDrag={x:e.clientX,y:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+addEventListener('pointermove',e=>{if(!panDrag)return;const dx=e.clientX-panDrag.x,dy=e.clientY-panDrag.y;if(!panDrag.moved&&Math.hypot(dx,dy)<4)return;panDrag.moved=true;const s=bufScale();panBy(-dx/s,-dy/s);panDrag.x=e.clientX;panDrag.y=e.clientY;});
+addEventListener('pointerup',e=>{if(panDrag&&(e.button===2||e.button===1))panDrag=null;});
 document.querySelectorAll('#stance button').forEach(b=>b.addEventListener('click',()=>{if(ready&&player.alive)setStance(player,b.dataset.s);}));
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function toBuf(e){const r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*BW),Math.floor((e.clientY-r.top)/r.height*BH)];}
@@ -2366,7 +2382,7 @@ function reset(keep){
   logEl.innerHTML='';
   if(CUR==='baza'){MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:200}];radioQ=[];setEnergy(true);portalT=170;if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
     log('Ostatni Peron — baza w podziemiach stacji. Brama wypluwa cię przy torach.');log(MISSION.done?'Kwatermistrz czeka przy stole polowym. Skrytka (szafki pod ścianą) trzyma rzeczy między wyprawami.':'Kwatermistrz czeka przy stole polowym (F: rozmowa). Skrytka w szafkach pod ścianą trzyma rzeczy między wyprawami.');log('Brama w tunelu (F) wyrzuca na Ulicę Kolejową.');return;}
-  log('Ulica Kolejowa. Brama wyrzuca cię między ruiny. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg, C kucanie, X czołganie. Klik strzał, 1–6 broń. F: drzwi, przeszukiwanie, rozmowa. I: plecak.');log('Latarka na szelce: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. Q/E obrót kamery, N przewiń czas o 2 h.');log('Zadanie w prawym górnym rogu, skaner prowadzi do celu (pasek stanu).');
+  log('Ulica Kolejowa. Brama wyrzuca cię między ruiny. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg, C kucanie, X czołganie. Klik strzał, 1–6 broń. F: drzwi, przeszukiwanie, rozmowa. I: plecak.');log('Latarka na szelce: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. Q/E obrót kamery, strzałki lub prawy przycisk myszy — rozglądanie się bez ruszania postacią (V wraca), N przewiń czas o 2 h.');log('Zadanie w prawym górnym rogu, skaner prowadzi do celu (pasek stanu).');
   initMission(keep);
 }
 
@@ -3043,7 +3059,7 @@ function frame(now){
   if(fireGain){const v=muted?0:Math.min(.9,fireAmt/30);fireGain.gain.value+=(v-fireGain.gain.value)*.08;}
   {const sb=document.querySelectorAll('#stance button');sb.forEach(b=>b.classList.toggle('on',b.dataset.s===player.stance));}
   if(zoomTgt!==null){zoom+=(zoomTgt-zoom)*.09;if(Math.abs(zoomTgt-zoom)<.01){zoom=zoomTgt;zoomTgt=null;}}
-  if(zoom>1.001){followCam();placeCanvas();}
+  panTick();if(zoom>1.001){followCam();placeCanvas();}
   if(shake>.05){cv.style.transform=`translate(${(rnd()-.5)*shake}px,${(rnd()-.5)*shake}px)`;shake*=.86;}else if(shake){shake=0;cv.style.transform='';}
   if(mx>=0){const p=fPick[my*BW+mx];
     if(p<=-2){const r=refs[-p-2];if(r&&r.ch){tip.textContent=`${r.ch.name} · ${r.ch.T.defs[r.pi].label} · PŻ ${Math.max(0,Math.round(r.ch.hp[r.pi]))}`;}else if(r){tip.textContent=`${r.dp.label} (${r.dp.owner})`;}tip.hidden=false;}

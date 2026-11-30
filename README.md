@@ -15,7 +15,7 @@ Zagraj: https://thenatoorat1.github.io/Ostatni-Peron/
 
 ## Sterowanie
 
-WASD ruch, mysz celowanie i strzał (działko: przytrzymaj), 1–9 broń, F użyj/rozmawiaj, Q/E obrót kamery (także w bazie), kółko myszy lub +/− zoom, Esc pauza i głośność (ogólna, muzyka, efekty, głosy), M dźwięk, Spacja zwolnione tempo, R od nowa.
+WASD ruch, mysz celowanie i strzał (działko: przytrzymaj), 1–9 broń, F użyj/rozmawiaj, Q/E obrót kamery (także w bazie), kółko myszy lub +/− zoom, strzałki lub przeciąganie prawym (środkowym) przyciskiem myszy — rozglądanie się po mapie bez ruszania postacią (V lub ⌖ wraca do postaci), Esc pauza i głośność (ogólna, muzyka, efekty, głosy), M dźwięk, Spacja zwolnione tempo, R od nowa.
 
 ## Licencje grafiki
 
