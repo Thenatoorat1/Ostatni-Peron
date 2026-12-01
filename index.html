@@ -295,6 +295,7 @@ function cut(A,r){const [x,y,w,h]=r,o=new Uint32Array(w*h);for(let v=0;v<h;v++)o
 let WORLD=null,PRISTINE=null,blocked=new Uint8Array(W*D);
 const HUMAN_DEFS={legL:['lewa noga','lewą nogę','leg',55,true],legR:['prawa noga','prawą nogę','leg',55,true],torso:['tułów','tułów','torso',110,false],armL:['lewa ręka','lewą rękę','arm',45,true],armR:['prawa ręka','prawą rękę','arm',45,true],head:['głowa','głowę','head',40,true]};
 const DOG_DEFS={body:['tułów','tułów','torso',70,false],head:['łeb','łeb','head',35,true],legFL:['przednia łapa','przednią łapę','leg',25,true],legFR:['przednia łapa','przednią łapę','leg',25,true],legBL:['tylna łapa','tylną łapę','leg',25,true],legBR:['tylna łapa','tylną łapę','leg',25,true],tail:['ogon','ogon','tail',15,true]};
+const TIK_DEFS={body:['pancerz','pancerz','torso',150,false],legL:['lewe odnóża','lewe odnóża','leg',70,true],legR:['prawe odnóża','prawe odnóża','leg',70,true]};
 const SPIDER_DEFS={body:['głowotułów','głowotułów','torso',55,false],head:['głowa','głowę','head',25,true],abd:['odwłok','odwłok','torso',45,false],legL:['lewe odnóża','lewe odnóża','leg',30,true],legR:['prawe odnóża','prawe odnóża','leg',30,true]};
 const TYPES={};
 function makeWorld(wj,ground,wc,wg,wm){
@@ -325,12 +326,12 @@ async function loadAssets(){
       let su=0,sv=0,sd=0,sz=0,c=0;
       for(let k=0;k<n;k++){if(!col[k])continue;const v=g[k];dep[k]=(v&255)/2-64;zh[k]=((v>>8)&255)/4;su+=k%r[2];sv+=(k/r[2])|0;sd+=dep[k];sz+=zh[k];c++;}
       return {ox:e[1],oy:e[2],w:r[2],h:r[3],col,dep,zh,cu:su/c,cv:sv/c,md:sd/c,mz:sz/c};};
-  for(const key of ['ty','zlom','pies','pajak']){
-    const t=cj.types[key],defsSrc=key==='pies'?DOG_DEFS:key==='pajak'?SPIDER_DEFS:HUMAN_DEFS;
+  for(const key of ['ty','zlom','pies','pajak','tik']){
+    const t=cj.types[key];if(!t)continue;const defsSrc=key==='pies'?DOG_DEFS:key==='pajak'?SPIDER_DEFS:key==='tik'?TIK_DEFS:HUMAN_DEFS;
     const defs=t.parts.map(p=>{const a=defsSrc[p];return {name:p,label:a[0],acc:a[1],kind:a[2],hp0:a[3],sever:a[4]};});
     const pidx={};defs.forEach((d,i)=>pidx[d.name]=i);
     const P={};t.poseNames.forEach((n,i)=>P[n]=i);const NP=t.poseNames.length;
-    const T={key,name:{ty:'Ty',zlom:'Złomiarz',pies:'Zdziczały pies',pajak:'Zmutowany pająk'}[key],kind:key==='pies'?'dog':key==='pajak'?'spider':'human',defs,np:defs.length,pidx,P,NP,poseNames:t.poseNames};
+    const T={key,name:{ty:'Ty',zlom:'Złomiarz',pies:'Zdziczały pies',pajak:'Zmutowany pająk',tik:'Mechaniczny kleszcz'}[key],kind:key==='pies'?'dog':key==='pajak'?'spider':key==='tik'?'tick':'human',defs,np:defs.length,pidx,P,NP,poseNames:t.poseNames};
     if(t.sets){ // detailed player: legs, torso and head from the rifle set, arms from the set that matches what is in hand
       const S=t.sets,R=S.rifle,D={};for(const st in S)D[st]=S[st].frames.map(fr=>fr?fr.map(dec):null);
       T.sets={};T.ovl={};T.setJ={};T.baseOf={};
@@ -736,7 +737,7 @@ function scorchGround(x,y,r){const g=objs[0],P=proj(x,y,0),rx=r*2.6+2,ry=r*1.4+2
 
 
 // ================= audio (sounds and music generated in Magnific) =================
-const SFX_FILES=['kwas_opary','maska_oddech','kaszel','kaszel2','maska_zaloz','portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
+const SFX_FILES=['tik_cios','tik_cios2','tik_kroki','tik_pisk','tik_pisk2','tik_skok','tik_smierc','kwas_opary','maska_oddech','kaszel','kaszel2','maska_zaloz','portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
 let fireGain=null,AC=null,SFX={},musicEl=null,sfxGain=null,musicGain=null,voiceGain=null,masterGain=null,muted=false,audioStarting=false;
 // volume settings (pause menu), kept between sessions
 const VOL={master:1,music:.6,sfx:.85,voice:1};try{Object.assign(VOL,JSON.parse(localStorage.getItem('op_vol')||'{}'));}catch(e){}
@@ -939,7 +940,7 @@ function applyVariant(){
   if(viewB){const b=viewB,s=viewS;viewB=null;viewS=-1;setView(b,s);}
 }
 function updView(){const b=player?insideB(player):null;setView(b||null,b?storeyOf(b,player.z):-1);}
-function charHidden(ch){if(!viewB||ch===player)return false;const b=bldAt(ch.x,ch.y);if(b!==viewB)return false;return storeyOf(b,ch.z)>viewS||ch.z>b.top-6;}
+function charHidden(ch){if(ch.tk==='hide')return true;if(!viewB||ch===player)return false;const b=bldAt(ch.x,ch.y);if(b!==viewB)return false;return storeyOf(b,ch.z)>viewS||ch.z>b.top-6;}
 // doors
 function doorCenter(d){const r=d.rect;return [(r[0]+r[2])/2,(r[1]+r[3])/2];}
 function nearDoor(ch,r){let best=null,bd=r||10;for(const b of blds)for(const d of b.doors){if(!d.ois.length)continue;const c=doorCenter(d),dd=Math.hypot(c[0]-ch.x,c[1]-ch.y);if(dd<bd&&Math.abs(ch.z)<4){bd=dd;best=d;}}return best;}
@@ -1144,7 +1145,7 @@ function unequip(slot,g){const e=player.eq[slot];if(!e)return false;if(addItem(g
 let chars=[],player=null,detached=[],emitters=[],refs=[];
 let voiceN=0;
 function mkChar(name,type,x,y,z,dir,team){const T=TYPES[type];return {voice:1+(voiceN++%2),name,T,kind:T.kind,x,y,z,dir,pose:0,anim:0,alive:true,dying:0,att:T.defs.map(()=>true),hp:T.defs.map(d=>d.hp0),wounds:[],canShoot:T.kind==='human',cool:90+rnd()*160,legsLost:0,vz:0,fallFrom:z,team,moving:false,ax:0,ay:0,dd:0,bb:null,tx:x,ty:y,hx:x,hy:y,wait:rnd()*60,bite:0,biteT:0,acc:.04,
-  stance:'stand',gait:'walk',recoil:0,aim:0,ai:'idle',cover:null,think:0,phase:0,peeking:false,dig:0,burn:0,charr:0,deathSeq:'A',side:rnd()<.5?1:-1,roof:false,aware:0,rad:T.kind==='dog'?2.6:T.kind==='spider'?2.4:1.5,healT:0};}
+  stance:'stand',gait:'walk',recoil:0,aim:0,ai:'idle',cover:null,think:0,phase:0,peeking:false,dig:0,burn:0,charr:0,deathSeq:'A',side:rnd()<.5?1:-1,roof:false,aware:0,rad:T.kind==='dog'?2.6:T.kind==='spider'?2.4:T.kind==='tick'?2.8:1.5,healT:0};}
 // the street map is 48 m: the old 30 m block sits at UO inside it, the scrappers' camp with the cave is in the north-east
 let UO=[190,190];const U=(x,y)=>[x+UO[0],y+UO[1]];
 function spawnChars(keep){
@@ -1188,10 +1189,12 @@ function kill(ch,dir){
     else{const a=ch.dir*Math.PI/4,fx=-Math.sin(a),fy=Math.cos(a);ch.deathSeq=dir&&(dir[0]*fx+dir[1]*fy)<-.2?'B':'A';}
     if(ch.dir===3||ch.dir===7)ch.dir=(ch.dir+(rnd()<.5?1:7))%8;
     sfx('krzyk',ch.x,ch.y,ch.z,.6);if(ch!==player)sayMandown(ch);
-  }else if(ch.kind==='spider'){sfx('pajak_smierc',ch.x,ch.y,ch.z,1);ch.cling=null;ch.leap=null;ch.webT=0;}else{sfxR('pies_smierc',2,ch.x,ch.y,ch.z,1);setTimeout(()=>sfxR('pies_jek',4,ch.x,ch.y,ch.z,.7),700);}
+  }else if(ch.kind==='spider'){sfx('pajak_smierc',ch.x,ch.y,ch.z,1);ch.cling=null;ch.leap=null;ch.webT=0;}
+  else if(ch.kind==='tick'){sfx('tik_smierc',ch.x,ch.y,ch.z,1);ch.leap=null;TIK.dead=true;tickSparks(ch.x,ch.y,ch.z+4,[0,0,1],40);const S=proj(ch.x,ch.y,ch.z+4);for(let k=0;k<5;k++)smoke.push({x:S[0]+(rnd()-.5)*8,y:S[1],r:4+rnd()*3,vr:.12,a:.5,vx:(rnd()-.5)*.2,vy:-.2,c:'60,60,62'});}
+  else{sfxR('pies_smierc',2,ch.x,ch.y,ch.z,1);setTimeout(()=>sfxR('pies_jek',4,ch.x,ch.y,ch.z,.7),700);}
   setPose(ch);
   noise(ch.x,ch.y,ch.z,NOISE.fall,ch);sfx('cialo_upadek',ch.x,ch.y,ch.z,.5);
-  if(ch.inv&&ch!==player&&(ch.kind==='human'||ch.kind==='spider'))conts.push({name:`${ch.name} (ciało)`,kind:'corpse',ch,g:ch.inv,searched:false});
+  if(ch.inv&&ch!==player&&(ch.kind==='human'||ch.kind==='spider'||ch.kind==='tick'))conts.push({name:`${ch.name} (ciało)`,kind:'corpse',ch,g:ch.inv,searched:false});
   if(ch===player){log('Nie żyjesz.','hit');document.getElementById('dead').hidden=false;closeUI();}else log(`${ch.name} nie żyje.`,'hit');
 }
 const A3=[0,0,0],B3=[0,0,0];
@@ -1203,17 +1206,18 @@ function sever(ch,pi,dir,pow){
       vx:dir[0]*pow*(.6+rnd()*.5)+(rnd()-.5)*.3,vy:dir[1]*pow*(.6+rnd()*.5)+(rnd()-.5)*.3,vz:Math.abs(dir[2])*pow*.5+.45+rnd()*.6,ang:0,av:(rnd()<.5?-1:1)*(.08+rnd()*.2),rest:0};
     detached.push(dp);emitters.push({k:'limb',p:dp,life:150,max:150,acc:0,t:0});
   }
-  if(def.sever){charPoint(ch,def.name,B3);burstBlood(B3[0],B3[1],B3[2],dir,55,1.3);ch.wounds.push(def.name);emitters.push({k:'stump',ch,j:def.name,life:230,max:230,acc:0,t:rnd()*6});}
+  if(def.sever){charPoint(ch,def.name,B3);if(ch.kind==='tick')tickSparks(B3[0],B3[1],B3[2],dir,40);else burstBlood(B3[0],B3[1],B3[2],dir,55,1.3);ch.wounds.push(def.name);if(ch.kind!=='tick')emitters.push({k:'stump',ch,j:def.name,life:230,max:230,acc:0,t:rnd()*6});}
   log(ch===player?`Tracisz ${def.acc}!`:`${ch.name} traci ${def.acc}!`,'hit');shake+=1.5;if(ch.kind==='human')sfx('krzyk',ch.x,ch.y,ch.z,.9);
   if(def.kind==='head')kill(ch,dir);
   else if(def.kind==='leg'){ch.legsLost++;if(ch.kind==='dog'?ch.legsLost>=3:ch.legsLost>=2)kill(ch,dir);else if(ch.kind==='human'){setStance(ch,'prone');if(ch!==player)alert(ch);}}
   if((def.name==='armR'||def.name==='armL')&&ch.kind==='human'){ch.canShoot=false;ch.cover=null;if(ch===player){log('Jedną ręką nie utrzymasz karabinu ani strzelby. Druga ręka: nóż, granat, mołotow, ładunek.');if(WEAP[cur].gun)setW(5);}}
 }
 function damagePart(ch,pi,hp,dir,dmg,sev){
-  const def=ch.T.defs[pi];burstBlood(hp[0],hp[1],hp[2],dir,16+dmg*.5,1.1);burstBlood(hp[0],hp[1],hp[2],[-dir[0]*.5,-dir[1]*.5,.5],6,.6);
-  if(ch.friend){if(!dmgQuiet)log('Kwatermistrz: Hej! Nie strzelaj do swoich!','hit');return;}ch.hp[pi]-=dmg;if(ch.kind==='spider'){ch.tgt=dmgSrc||player;ch.aggro=600;ch.think=0;}else if(ch!==player&&!dmgQuiet)alert(ch);if(ch.kind==='human'&&ch.alive){if(ch!==player&&rnd()<.45&&say(ch,'hurt',true)){}else if(rnd()<.5)sfx('krzyk',ch.x,ch.y,ch.z,.7);}
+  const def=ch.T.defs[pi];if(ch.kind==='tick')tickSparks(hp[0],hp[1],hp[2],dir,10+dmg*.4);else{burstBlood(hp[0],hp[1],hp[2],dir,16+dmg*.5,1.1);burstBlood(hp[0],hp[1],hp[2],[-dir[0]*.5,-dir[1]*.5,.5],6,.6);}
+  if(ch.friend){if(!dmgQuiet)log('Kwatermistrz: Hej! Nie strzelaj do swoich!','hit');return;}ch.hp[pi]-=dmg;if(ch.kind==='spider'){ch.tgt=dmgSrc||player;ch.aggro=600;ch.think=0;}else if(ch.kind==='tick'){if(ch.tk==='hide')ch.tk='wake';}else if(ch!==player&&!dmgQuiet)alert(ch);if(ch.kind==='human'&&ch.alive){if(ch!==player&&rnd()<.45&&say(ch,'hurt',true)){}else if(rnd()<.5)sfx('krzyk',ch.x,ch.y,ch.z,.7);}
   if(ch.kind==='dog'&&ch.alive)sfxR(rnd()<.5?'pies_trafiony':'pies_jek',4,ch.x,ch.y,ch.z,.9);
   if(ch.kind==='spider'&&ch.alive)sfx('pajak_syk',ch.x,ch.y,ch.z,.8);
+  if(ch.kind==='tick'&&ch.alive&&rnd()<.35)sfx(rnd()<.5?'tik_pisk':'tik_pisk2',ch.x,ch.y,ch.z,.7);
   if(def.sever&&(ch.hp[pi]<=0||rnd()<sev))sever(ch,pi,dir,1.7);
   else if(def.kind==='torso'&&ch.hp[pi]<=0)kill(ch,dir);
   else if(ch.alive&&ch!==player&&!dmgQuiet)log(`Trafiasz: ${ch.name}, ${def.label}.`);
@@ -1240,7 +1244,7 @@ function fireBullet(sh,M,T,spread,dmg,rad,sev){
   const Tt=[T[0]+(rnd()-.5)*2*spread*40,T[1]+(rnd()-.5)*2*spread*40,T[2]+(rnd()-.5)*2*spread*40];
   const h=cast(M,Tt,sh);let dir=[Tt[0]-M[0],Tt[1]-M[1],Tt[2]-M[2]];const l=Math.hypot(...dir)||1;dir=dir.map(a=>a/l);
   let E;
-  if(h.t==='char'){damagePart(h.ch,h.pi,h.P,dir,dmg,sev);E=h.P;}
+  if(h.t==='char'){if(h.ch.kind==='tick'&&!(sh===player&&WEAP[cur].id==='gearrifle')){dmg*=.3;sev*=.25;sfx('metal',h.P[0],h.P[1],h.P[2],.55);}damagePart(h.ch,h.pi,h.P,dir,dmg,sev);E=h.P;}
   else if(h.t==='det'){const dp=h.dp;burstBlood(h.P[0],h.P[1],h.P[2],dir,14,1);dp.vx+=dir[0]*.5;dp.vy+=dir[1]*.5;dp.vz+=.3;dp.av+=(rnd()-.5)*.3;dp.rest=0;E=h.P;}
   else if(h.t==='static'){hitStatic(h.oi,h.P,dir,rad);E=h.P;}
   else E=[h.x,h.y,h.z];
@@ -1441,7 +1445,7 @@ function updFire(ts){
   fireAmt=nb*.012+gBurn.length*.12+pools.length*3+bc*4;
 }
 function heatAt(ch){const c=gCell(ch.x,ch.y);if(c<0)return false;if(gFire[c]&&ch.z<3)return true;return heatT[c]>0&&heatT[c]>=fireTick-1&&Math.abs(heatZ[c]-ch.z-6)<12;}
-function setAlight(ch){if(ch.burn>0)return;ch.burn=260+rnd()*140;if(ch!==player)alert(ch);if(ch.alive){if(ch.kind==='human')say(ch,'fire',true);else if(ch.kind==='spider')sfx('pajak_syk',ch.x,ch.y,ch.z,1);else sfxR('pies_jek',4,ch.x,ch.y,ch.z,1);}if(ch.alive){log(ch===player?'Płoniesz! Padnij (X), żeby ugasić.':`${ch.name} płonie!`,'hit');sfx(ch.kind==='dog'?'pies_szczek':ch.kind==='spider'?'pajak_syk':'krzyk',ch.x,ch.y,ch.z,1);}}
+function setAlight(ch){if(ch.burn>0)return;ch.burn=260+rnd()*140;if(ch!==player)alert(ch);if(ch.alive){if(ch.kind==='human')say(ch,'fire',true);else if(ch.kind==='spider')sfx('pajak_syk',ch.x,ch.y,ch.z,1);else if(ch.kind==='tick')sfx('tik_pisk2',ch.x,ch.y,ch.z,1);else sfxR('pies_jek',4,ch.x,ch.y,ch.z,1);}if(ch.alive){log(ch===player?'Płoniesz! Padnij (X), żeby ugasić.':`${ch.name} płonie!`,'hit');sfx(ch.kind==='dog'?'pies_szczek':ch.kind==='spider'?'pajak_syk':ch.kind==='tick'?'tik_pisk':'krzyk',ch.x,ch.y,ch.z,1);}}
 function moloBurst(x,y,z,dir){
   sfx('molotow',x,y,z,1);shake+=2;noise(x,y,z,NOISE.molotov,null);
   for(let k=0;k<30;k++)spawnP(x,y,z+.5,(rnd()-.5)*.9-dir[0]*.2,(rnd()-.5)*.9-dir[1]*.2,.2+rnd()*.5,rnd()<.5?rgb(96,120,72):rgb(150,170,120),4,M_GLASS);
@@ -1503,7 +1507,7 @@ function moveChar(ch,vx,vy,ts){
   if(!vx&&!vy){ch.moving=false;return;}
   const nx=ch.x+vx*ts,ny=ch.y+vy*ts;let moved=false;
   let h=walkAll(nx,ch.y,ch.z,ch.rad);if(h!==null){ch.x=nx;ch.z=h;moved=true;}h=walkAll(ch.x,ny,ch.z,ch.rad);if(h!==null){ch.y=ny;ch.z=h;moved=true;}
-  if(!moved&&ch!==player&&ch.alive&&ch.kind!=='spider'){const b=nearDoor(ch,9);if(b&&!b.open)setDoor(b,true,ch);}
+  if(!moved&&ch!==player&&ch.alive&&ch.kind!=='spider'&&ch.kind!=='tick'){const b=nearDoor(ch,9);if(b&&!b.open)setDoor(b,true,ch);}
   ch.moving=moved;if(moved)ch.anim+=Math.hypot(vx,vy)*ts;
 }
 // ================= character movement, stances and animation =================
@@ -1572,6 +1576,14 @@ function setPose(ch){
     if(ch.spitT>0){ch.pose=P.spit;return;}
     if(ch.moving){ch.pose=P['walk'+(1+(Math.floor(ch.anim/2.2)%4))];return;}
     ch.pose=P[(Math.floor(performance.now()/900)%2)?'idle1':'idle2'];return;
+  }
+  if(ch.kind==='tick'){
+    if(!ch.alive){ch.pose=seq(['d1','d2','d3'],ch.dying/6);return;}
+    if(ch.tk==='hide'){ch.pose=P.hide;return;}
+    if(ch.leap){ch.pose=P[ch.leap.t/ch.leap.dur<.2?'jump1':'jump2'];return;}
+    if(ch.biteT>0){ch.pose=P[ch.biteT>7?'bite1':'bite2'];return;}
+    if(ch.moving){ch.pose=P['walk'+(1+(Math.floor(ch.anim/1.8)%4))];return;}
+    ch.pose=P[(Math.floor(performance.now()/420)%2)?'idle1':'idle2'];return;
   }
   if(ch.kind==='dog'){
     if(!ch.alive){ch.pose=seq(['d1','d2','d3'],ch.dying/7);return;}
@@ -1770,7 +1782,7 @@ function drawRings(){
     ctx.beginPath();ctx.ellipse(P[0],P[1],rad*2.83,rad*1.41,0,0,6.2832);ctx.stroke();}
   // awareness meters above heads
   ctx.font="bold 13px Arial";ctx.textAlign="center";
-  for(const ch of chars){if(ch===player||!ch.alive||charHidden(ch)||ch.kind==='spider')continue;if(ch.aware<2&&ch.ai==='idle')continue;
+  for(const ch of chars){if(ch===player||!ch.alive||charHidden(ch)||ch.kind==='spider'||ch.kind==='tick')continue;if(ch.aware<2&&ch.ai==='idle')continue;
     const P=proj(ch.x,ch.y,ch.z+(ch.kind==='dog'?12:ch.stance==='prone'?7:ch.stance==='crouch'?18:24)),x=P[0],y=P[1]-4,f=Math.min(1,ch.aware/100);
     const col=ch.ai==='combat'?'#ff4a3a':f>.55?'#ffb040':'#f2e8c8';
     ctx.fillStyle="rgba(10,9,7,.78)";ctx.beginPath();ctx.arc(x,y-3,9,0,6.2832);ctx.fill();
@@ -1918,7 +1930,7 @@ function drawLights(){
 let stepT=0;
 function burnTick(ch,ts){
   if(ch.burn>0){ch.burn-=ts*(ch.alive&&ch.stance==='prone'?3:1);ch.charr=Math.min(1,(ch.charr||0)+.0025*ts);
-    if(ch.alive){ch.burnHurt=(ch.burnHurt||0)-ts;if(ch.burnHurt<=0){ch.burnHurt=22;const t=ch.T.pidx.torso!==undefined?ch.T.pidx.torso:ch.T.pidx.body;ch.hp[t]-=7;if(rnd()<.35)sfx(ch.kind==='dog'?'pies_szczek':ch.kind==='spider'?'pajak_syk':'krzyk',ch.x,ch.y,ch.z,.7);if(ch.hp[t]<=0)kill(ch,null);}}
+    if(ch.alive){ch.burnHurt=(ch.burnHurt||0)-ts;if(ch.burnHurt<=0){ch.burnHurt=22;const t=ch.T.pidx.torso!==undefined?ch.T.pidx.torso:ch.T.pidx.body;ch.hp[t]-=7;if(rnd()<.35)sfx(ch.kind==='dog'?'pies_szczek':ch.kind==='spider'?'pajak_syk':ch.kind==='tick'?'tik_pisk':'krzyk',ch.x,ch.y,ch.z,.7);if(ch.hp[t]<=0)kill(ch,null);}}
     if(rnd()<.03*ts)gIgnite(gCell(ch.x,ch.y),0);if(rnd()<.02*ts)igniteAt(ch.x+(rnd()-.5)*4,ch.y+(rnd()-.5)*4,ch.z+rnd()*10);
     if(ch.burn<=0&&ch.alive&&ch===player)log('Ogień zgaszony.');
   }else if(heatAt(ch)&&rnd()<(ch.alive?.06:.02)*ts)setAlight(ch);
@@ -1931,7 +1943,7 @@ function updChars(ts){
     else ch.fallFrom=ch.z;
     burnTick(ch,ts);
     if(ch.recoil>0)ch.recoil-=ts;
-    if(ch.alive&&ch.kind!=='spider')staTick(ch,ts);
+    if(ch.alive&&ch.kind!=='spider'&&ch.kind!=='tick')staTick(ch,ts);
     if(ch.alive)statusTick(ch,ts);
     if(!ch.alive){const was=ch.dying;ch.dying+=ts;if(ch.kind==='human'&&was<16&&ch.dying>=16)sfx('upadek',ch.x,ch.y,ch.z,.7);ch.moving=false;setPose(ch);continue;}
     if(ch===player&&ch.climb){climbTick(ch,ts);setPose(ch);continue;}
@@ -1951,7 +1963,7 @@ function updChars(ts){
         else{ch.dir=aimD;let df=(md-aimD+8)%8;if(df>4)df=8-df;if(df>2){ch.legDir=(md+4)%8;ch.back=true;}else ch.legDir=md;if(ch.legDir===ch.dir)ch.legDir=null;}}
       else if(aimD!==null)ch.dir=aimD;
       ch.aim=!ch.moving&&(WEAP[cur].gun||WEAP[cur].heavy)&&ch.canShoot&&mx>=0?1:0;
-    }else if(ch.camp)campAI(ch,ts);else if(ch.friend)friendAI(ch,ts);else if(ch.kind==='spider')spiderAI(ch,ts);else{senseTick(ch,ts);if(ch.kind==='dog')dogAI(ch,ts);else humanAI(ch,ts);}
+    }else if(ch.camp)campAI(ch,ts);else if(ch.friend)friendAI(ch,ts);else if(ch.kind==='spider')spiderAI(ch,ts);else if(ch.kind==='tick')tickAI(ch,ts);else{senseTick(ch,ts);if(ch.kind==='dog')dogAI(ch,ts);else humanAI(ch,ts);}
     setPose(ch);
   }
 }
@@ -2036,7 +2048,7 @@ function drawDetached(dp){
   }
 }
 function ring(ch){
-  if(!ch.alive||ch.cling==='wall'||ch.climb)return;const r=ch.kind==='dog'?9:ch.kind==='spider'?8:5.5,col=RING[ch.team],gz=ch.z;
+  if(!ch.alive||ch.cling==='wall'||ch.climb)return;const r=ch.kind==='dog'?9:ch.kind==='spider'?8:ch.kind==='tick'?9:5.5,col=RING[ch.team],gz=ch.z;
   for(let k=0;k<120;k++){const a=k/120*6.2832,wx=ch.x+Math.cos(a)*r,wy=ch.y+Math.sin(a)*r;const sx=Math.round((wx-wy)*2+OX),sy=Math.round(wx+wy-2*gz+OY);if(sx<0||sy<0||sx>=BW-2||sy>=BH)continue;const lim=wx+wy+gz+1;
     for(let dx=0;dx<2;dx++){const q=sy*BW+sx+dx;if(fDep[q]<=lim)fCol[q]=blendP(fCol[q],col,.8);}}
 }
@@ -2897,6 +2909,45 @@ function spiderAI(ch,ts){
   skitter(ch,ts);
 }
 
+// ---- the mechanical tick: hides behind the courier drone wreck, jumps onto it when someone comes close, then leaps
+// at them and hammers with its legs. Its shell shrugs off ordinary bullets (30%); fire, explosions, blades and the
+// gear rifle hurt it fully.
+const TIK={dead:false};
+function tickSparks(x,y,z,dir,n){for(let k=0;k<n;k++){const v=rnd();spawnP(x,y,z,dir[0]*(.3+rnd())*.9+(rnd()-.5)*.9,dir[1]*(.3+rnd())*.9+(rnd()-.5)*.9,.3+rnd()*.9,
+  v<.55?rgb(255,200+v*90,90+v*80):v<.8?rgb(60,58,54):rgb(28,26,22),1,v<.55?6:14);}}
+function tickHome(){const m=MOBJ.find(o=>o.kind==='drone');const c=m?[m.x,m.y]:DRONE_PT.slice();return {c,hide:[c[0]-6,c[1]-6],top:m?9:0};}
+function spawnTick(){if(CUR!=='ulica'||TIK.dead||!TYPES.tik||chars.some(c=>c.kind==='tick'))return;
+  const H=tickHome(),t=mkChar('Mechaniczny kleszcz','tik',H.hide[0],H.hide[1],0,0,2);t.canShoot=false;t.tk='hide';t.dir=dirTo(1,1);
+  t.inv=mkGrid(4,3,'Kleszcz');addItem(t.inv,'servos',1);addItem(t.inv,'energy_cell',2);chars.push(t);}
+function tickLeap(ch,x,y,z,tg,h){const d=Math.hypot(x-ch.x,y-ch.y)||1;ch.leap={x0:ch.x,y0:ch.y,z0:ch.z,x1:x,y1:y,z1:z,t:0,dur:9+d*.28,h:h!==undefined?h:4+d*.13,tg};
+  ch.dir=dirTo(x-ch.x,y-ch.y);sfx('tik_skok',ch.x,ch.y,ch.z,.9);}
+function tickHit(ch,tg,hard){ch.biteT=14;ch.hitCd=hard?60:46;
+  const names=tg.kind==='human'?['legL','legR','armL','armR','torso','torso','head']:tg.T.defs.map(d=>d.name),cand=names.map(n=>tg.T.pidx[n]).filter(pi=>pi!==undefined&&tg.att[pi]);if(!cand.length)return;
+  const pi=cand[(rnd()*cand.length)|0];partCenter(tg,pi,A3);const dir=[tg.x-ch.x,tg.y-ch.y,.25],l=Math.hypot(...dir)||1;
+  sfx(rnd()<.5?'tik_cios':'tik_cios2',ch.x,ch.y,ch.z,1);dmgQuiet=tg!==player;dmgSrc=ch;damagePart(tg,pi,A3,dir.map(a=>a/l),hard?17:10,.05);dmgQuiet=false;dmgSrc=null;
+  if(tg===player){shake=Math.max(shake,hard?5:3);if(!ch.saidHit){ch.saidHit=1;log('Kleszcz wali stalowymi odnóżami! Zwykłe kule ledwo go drapią — ogień, wybuchy albo karabin zębaty.','hit');}}}
+function tickAI(ch,ts){
+  ch.biteT=Math.max(0,(ch.biteT||0)-ts);for(const k of ['hitCd','leapCd','chT','stepT','perch'])ch[k]=(ch[k]||0)-ts;
+  const tg=player&&player.alive?player:null,H=tickHome();
+  if(ch.leap){const L=ch.leap;L.t+=ts;const f=Math.min(1,L.t/L.dur);ch.x=L.x0+(L.x1-L.x0)*f;ch.y=L.y0+(L.y1-L.y0)*f;ch.z=Math.max(0,L.z0+(L.z1-L.z0)*f+Math.sin(f*Math.PI)*L.h);ch.moving=false;
+    if(f>=1){ch.leap=null;sfx('metal',ch.x,ch.y,ch.z,.35);const t=L.tg;if(t&&t.alive&&Math.hypot(t.x-ch.x,t.y-ch.y)<10&&Math.abs(t.z-ch.z)<8)tickHit(ch,t,true);}
+    return;}
+  if(ch.tk==='hide'){ch.moving=false;ch.x=H.hide[0];ch.y=H.hide[1];ch.z=0;ch.dir=dirTo(1,1);
+    if(tg&&Math.hypot(tg.x-H.c[0],tg.y-H.c[1])<46)ch.tk='wake';return;}
+  if(ch.tk==='wake'){ // out of hiding: up onto the wreck, screeching
+    ch.tk='perch';ch.perch=26;sfx('tik_pisk',ch.x,ch.y,ch.z,1);if(H.top>0)tickLeap(ch,H.c[0],H.c[1],H.top,null,5);
+    if(tg&&Math.hypot(tg.x-ch.x,tg.y-ch.y)<200)log('Zza wraku drona wyskakuje coś metalowego — piszczy jak zwierzę i zgrzyta jak maszyna!','hit');return;}
+  if(!tg){ch.moving=false;return;}
+  const dx=tg.x-ch.x,dy=tg.y-ch.y,d=Math.hypot(dx,dy)||1;
+  if(ch.tk==='perch'){ch.moving=false;ch.dir=dirTo(dx,dy);if(ch.perch<=0){ch.tk='fight';ch.leapCd=150;sfx('tik_pisk2',ch.x,ch.y,ch.z,1);tickLeap(ch,tg.x-dx/d*4,tg.y-dy/d*4,tg.z,tg);}return;}
+  if(ch.chT<=0){ch.chT=200+rnd()*220;sfx(rnd()<.5?'tik_pisk':'tik_pisk2',ch.x,ch.y,ch.z,.8);}
+  if(ch.biteT>0){ch.moving=false;ch.dir=dirTo(dx,dy);return;}
+  if(d<7.5&&Math.abs(tg.z-ch.z)<8){ch.moving=false;ch.dir=dirTo(dx,dy);if(ch.hitCd<=0)tickHit(ch,tg,false);return;}
+  if(ch.leapCd<=0&&d>12&&d<42&&Math.abs(tg.z-ch.z)<10&&los([ch.x,ch.y,ch.z+4],[tg.x,tg.y,tg.z+8])){ch.leapCd=140+rnd()*80;tickLeap(ch,tg.x-dx/d*4,tg.y-dy/d*4,tg.z,tg);return;}
+  spGo(ch,tg.x,tg.y,d<30?.62:.55,ts,true);
+  if(ch.moving&&ch.stepT<=0){ch.stepT=34;sfx('tik_kroki',ch.x,ch.y,ch.z,.45);}
+}
+
 // ================= maps, the base under the station, the first mission =================
 let CUR='ulica',UNDER=false,mapBusy=false;const MAPS={},MAP_DIR={ulica:ASSET,baza:ASSET+'baza/'};
 const MISSION={step:0,done:false,spider:false,gland:false,read:false,runs:0};let MOBJ=[],portalFx=[],radioQ=[];
@@ -2958,6 +3009,7 @@ function radio(snd,txt,delay){radioQ.push({t:delay||0,snd,txt});}
 function updRadio(ts){for(let i=radioQ.length-1;i>=0;i--){const r=radioQ[i];r.t-=ts;if(r.t>0)continue;radioQ.splice(i,1);sfx('radio',player.x,player.y,player.z,.6);
   if(r.snd)setTimeout(()=>sfx(r.snd,player.x,player.y,player.z,1),450);log('📻 Radio: Kwatermistrz','radio');showTalk('📻 Radio — Kwatermistrz',r.txt);}}
 function initMission(keep){
+  if(!keep)TIK.dead=false;
   MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:300}];radioQ=[];MISSION.runs++;
   sfx('portal_otwarcie',player.x,player.y,player.z,.9);setTimeout(()=>sfx('teleport',player.x,player.y,player.z,.8),250);
   if(!keep){Object.assign(MISSION,{step:0,done:false,spider:false,gland:false,read:false});}
@@ -2967,6 +3019,7 @@ function initMission(keep){
     const sc=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Sejf sklepowy');if(sc)addItem(sc.g,'ogniwo',1);
     radio('kw_brief','Tu Kwatermistrz, Ostatni Peron. Słyszysz mnie? Nasz dron kurierski spadł gdzieś przy Kolejowej. Wiózł ogniwo kwantowe — bez niego brama padnie, a my razem z nią. Znajdź wrak i przynieś ogniwo. Skaner prowadzi na sygnał drona.',140);
   }else{MISSION.step=5;openExit(240);radio(null,'Brama wypluła cię na Kolejowej. Zbierz, co się da, portal powrotny otwieram na wschodnim końcu ulicy.',140);}
+  spawnTick();
   updQuest();
 }
 function openExit(delay){MOBJ.push({kind:'exit',x:EXIT_PT[0],y:EXIT_PT[1],t:-(delay||0),open:false});}
@@ -3026,7 +3079,7 @@ function updMissionAudio(){if(baseGain)baseGain.gain.value+=((muted?0:UNDER?.55:
 // ================= ladder on the shop wall: up to the roof and back =================
 let LADDER=null;
 function initLadder(){LADDER=null;if(CUR!=='ulica')return;const B=blds.find(b=>b.name.startsWith('Pawilon'));if(!B)return;
-  const c=[(B.fp[0]+B.fp[2])/2,(B.fp[1]+B.fp[3])/2];LADDER={b:B,off:[B.fp[2]-c[0],60-c[1]],n:[1,0],t:[0,1]};}
+  const c=[(B.fp[0]+B.fp[2])/2,(B.fp[1]+B.fp[3])/2];LADDER={b:B,off:[B.fp[2]-c[0],B.fp[1]+21.5-c[1]],n:[1,0],t:[0,1]};}
 function ladderPt(out){const B=LADDER.b,c=[(B.fp[0]+B.fp[2])/2,(B.fp[1]+B.fp[3])/2];return [c[0]+LADDER.off[0]+LADDER.n[0]*out,c[1]+LADDER.off[1]+LADDER.n[1]*out];}
 function rotLadder(){if(!LADDER)return;for(const k of ['off','n','t']){const v=LADDER[k];LADDER[k]=[-v[1],v[0]];}}
 function drawLadder(){if(!LADDER)return;const top=LADDER.b.top+5,t=LADDER.t,b0=ladderPt(.7);

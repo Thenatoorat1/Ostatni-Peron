@@ -27,3 +27,6 @@ WASD ruch, mysz celowanie i strzał (działko: przytrzymaj), 1–9 broń, F uży
 Nad wrakiem drona bojowego i robota (lewa strona mapy) wisi kwasowa chmura. Bez maski gazowej z działającym filtrem kaszlesz i tracisz zdrowie (tułów i głowa). Maska leży w skrzyni wojskowej w południowo-wschodnim rogu mapy, zapasowy filtr jest m.in. we wraku robota (dwuklik w plecaku wkręca nowy filtr). Stan filtra widać w lewym górnym rogu. We wraku drona: rdzeń zasilający (montuje się go w generatorze w bazie: brama rozpala się szybciej i dłużej trzyma pole, lampy świecą jaśniej), serwomotory, płyta pancerna, moduł celowniczy i ogniwa energetyczne. Kreska opowiada o mgle w rozmowie.
 
 Postać: nogi idą w kierunku ruchu, tułów obraca się za kursorem (przy cofaniu się krok idzie do tyłu). Latarka na szelce świeci z wysokości ramienia.
+
+## Mechaniczny kleszcz
+Przy wraku drona kurierskiego czai się sześcionożny robot z okrągłą tarczą (model: `tools/render_tick.py` w Blenderze, pakowanie do atlasu: `tools/pack_tick.py`, atlas bez kleszcza zostaje w `assets/chars_base/`). Siedzi schowany za wrakiem; gdy podejdziesz, wskakuje na drona z piskiem, skacze na ciebie i bije odnóżami. Pancerz przyjmuje tylko 30% obrażeń od zwykłych kul — ogień, wybuchy, broń biała i karabin zębaty działają w pełni. Po śmierci zostawia serwomotory i ogniwa.
