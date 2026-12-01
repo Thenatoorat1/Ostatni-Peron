@@ -63,6 +63,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #status .st{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;background:rgba(12,11,9,.82);border:1px solid var(--sc);border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 0 8px rgba(0,0,0,.6);font-family:var(--f-ui);font-weight:700;font-size:14px;letter-spacing:.05em;color:var(--sc);text-transform:uppercase;animation:stIn .3s ease-out}
 #status .st svg{width:22px;height:22px;flex:none;filter:drop-shadow(0 0 3px var(--sc))}#status .st.hot{animation:stIn .3s ease-out,stPulse 1.1s ease-in-out infinite}
 @keyframes stIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@keyframes stPulse{50%{box-shadow:0 0 12px var(--sc),inset 0 0 8px rgba(0,0,0,.6)}}
+#qpause{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;text-align:center;padding:10px 26px;background:rgba(10,9,7,.72);border:2px solid #e8a63a;border-radius:8px;box-shadow:0 6px 24px #000}
+#qpause b{display:block;font-family:var(--f-term);font-weight:400;font-size:44px;letter-spacing:.35em;color:#ffb23a;padding-left:.35em}#qpause span{font-family:var(--f-term);font-size:18px;color:#c9b98e}
 #craft,#radioP{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:rgba(4,4,3,.55)}
 #craft .pbox,#radioP .pbox{background:linear-gradient(#3b3a35,#22211d);border:3px solid #6c6858;border-radius:10px;box-shadow:0 10px 40px #000,inset 0 0 12px #000;padding:12px 16px;color:#e7dcc0}
 .cbox{width:min(980px,calc(100% - 24px));max-height:calc(100% - 24px);display:flex;flex-direction:column}
@@ -257,6 +259,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div id="radioP" class="ovp" hidden><div class="pbox rbox"><div class="ch"><h2>TERMINAL RADIOWY</h2><button id="rClose"><kbd>Esc</kbd>Zamknij</button></div>
       <div class="rscr"><div class="rtop"><span>ODBIORNIK KF · ANTENA: SZYB WENT.</span><b id="rFreq">7.000 MHz</b></div><div class="rbar"><i id="rBar"></i></div><pre id="rLog"></pre></div>
       <div class="pbtn"><button id="rScan">📡 Wyszukaj sygnał</button></div></div></div>
+    <div id="qpause" hidden><b>PAUZA</b><span>Spacja — wznów</span></div>
     <div id="dead" hidden><div>NIE ŻYJESZ · R</div></div>
     <section id="inv" hidden aria-label="Ekwipunek">
       <div class="wrap">
@@ -301,7 +304,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div class="grp">
       <div class="lbl">SYMULACJA</div>
       <div id="side">
-        <button id="bSlow"><kbd>␣</kbd>Zwolnij</button>
+        <button id="bSlow"><kbd>B</kbd>Zwolnij</button>
         <button id="bDoor"><kbd>F</kbd>Użyj</button>
         <button id="bInv"><kbd>I</kbd>Plecak</button>
         <button id="bWx"><kbd>G</kbd> pogodnie</button>
@@ -388,7 +391,7 @@ function makeWorld(wj,ground,wc,wg,wm){
     const layers=m.layers.map(t=>{const r=wj.rects[t],col=cut(wc,r),g=cut(wg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
       const mm=cut(wm,r),mt=new Uint8Array(n);for(let k=0;k<n;k++){const v=g[k];dep[k]=(((v&255)<<8)|((v>>8)&255))/16;zh[k]=(v>>16)&255;mt[k]=mm[k]&255;}return {col,dep,zh,mt};});
     if(m.lflags)m.lflags.forEach((f,i)=>{if(!f)return;const ly=layers[i];if(f.cut!==undefined){ly.cut=f.cut;ly.hide=true;}if(f.door){ly.door=f.door;if(f.door==='open'){ly.hide=true;ly.ghost=true;}}if(f.sign){ly.sign=f.sign;if(f.sign==='unlit'){ly.hide=true;ly.ghost=true;}}if(f.v!==undefined){ly.v=f.v;if(f.v!==0){ly.off=true;ly.hide=true;ly.ghost=true;}}if(f.fac)ly.fac=1;if(f.energy){ly.energy=1;ly.ghost=true;}if(f.safe){ly.safe=f.safe;if(f.safe==='open'){ly.hide=true;ly.ghost=true;}}});
-    list.push({name:m.name,mat:m.mat,ex:m.ex,x0:m.x0,y0:m.y0,w:m.w,h:m.h,layers,thick:m.thick,c:m.c,fp:m.fp,blocks:m.blocks&&!m.bld,topple:m.topple,bld:m.bld,parent:m.parent,light:m.light,dref:m.dref,v:m.v,off:m.v!==undefined&&m.v!==0});
+    list.push({rotShow:m.rotShow,name:m.name,mat:m.mat,ex:m.ex,x0:m.x0,y0:m.y0,w:m.w,h:m.h,layers,thick:m.thick,c:m.c,fp:m.fp,blocks:m.blocks&&!m.bld,topple:m.topple,bld:m.bld,parent:m.parent,light:m.light,dref:m.dref,v:m.v,off:m.v!==undefined&&m.v!==0});
   }
   list.W=wj.W;list.D=wj.D;list.meta=wj.meta||null;
   return list;
@@ -819,11 +822,11 @@ function scorchGround(x,y,r){const g=objs[0],P=proj(x,y,0),rx=r*2.6+2,ry=r*1.4+2
 
 
 // ================= audio (sounds and music generated in Magnific) =================
-const SFX_FILES=['tankowanie','warsztat','radio_szukaj','pochodnia_rzut','tik_cios','tik_cios2','tik_kroki','tik_pisk','tik_pisk2','tik_skok','tik_smierc','kwas_opary','maska_oddech','kaszel','kaszel2','maska_zaloz','portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
+const SFX_FILES=['my_hej','my_historia','my_dzieki','tankowanie','warsztat','radio_szukaj','pochodnia_rzut','tik_cios','tik_cios2','tik_kroki','tik_pisk','tik_pisk2','tik_skok','tik_smierc','kwas_opary','maska_oddech','kaszel','kaszel2','maska_zaloz','portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
 let fireGain=null,AC=null,SFX={},musicEl=null,sfxGain=null,musicGain=null,voiceGain=null,masterGain=null,muted=false,audioStarting=false;
 // volume settings (pause menu), kept between sessions
 const VOL={master:1,music:.6,sfx:.85,voice:1};try{Object.assign(VOL,JSON.parse(localStorage.getItem('op_vol')||'{}'));}catch(e){}
-const isVoice=n=>/^(v[12]_|kw_|kr_|rozm_)/.test(n);let voiceUntil=0;
+const isVoice=n=>/^(v[12]_|kw_|kr_|rozm_|my_)/.test(n);let voiceUntil=0;
 async function initAudio(){
   if(AC||audioStarting)return;audioStarting=true;
   try{
@@ -945,7 +948,7 @@ function rot1(){
   {const o=dHt.slice();for(let cy=0;cy<DDH;cy++)for(let cx=0;cx<DW;cx++)dHt[cx*DW+(DW-1-cy)]=o[cy*DW+cx];}
   {const o=blocked.slice();for(let y=0;y<D;y++)for(let x=0;x<W;x++)blocked[x*W+(W-1-y)]=o[y*W+x];}
   // moving things
-  chars.forEach((ch,i)=>{const r=chB[i];if(r){const p=reflB(r.b,r.oc,r.nc,[ch.x,ch.y]);ch.x=p[0];ch.y=p[1];}else rotXY(ch,'x','y');rotXY(ch,'tx','ty');rotXY(ch,'hx','hy');ch.cover=null;ch.think=0;ch.path=null;ch.dir=(ch.dir+2)%8;ch.legDir=null;});
+  chars.forEach((ch,i)=>{const r=chB[i];if(r){const p=reflB(r.b,r.oc,r.nc,[ch.x,ch.y]);ch.x=p[0];ch.y=p[1];}else rotXY(ch,'x','y');rotXY(ch,'tx','ty');rotXY(ch,'hx','hy');if(ch.gx!==undefined)rotXY(ch,'gx','gy');if(ch.wp)ch.wp=ch.wp.map(p=>rp(p[0],p[1]));ch.cover=null;ch.think=0;ch.path=null;ch.dir=(ch.dir+2)%8;ch.legDir=null;});
   for(const r of RB)rotBuilding(r.b,r.oc,r.nc);pBlkAge=1e9;rings=[];splashes=[];
   rotFire();
   for(let i=0;i<np;i++){const r=rp(px[i],py[i]);px[i]=r[0];py[i]=r[1];const a=pvx[i];pvx[i]=-pvy[i];pvy[i]=a;}
@@ -958,11 +961,13 @@ function rot1(){
   for(const t of topples){for(let i=0;i<t.n;i++){const r=rp(t.wx[i],t.wy[i]);t.wx[i]=r[0];t.wy[i]=r[1];}rotXY(t,'px','py');rotV(t,'fx','fy');}
   if(lastHitDir){lastHitDir=[-lastHitDir[1],lastHitDir[0],lastHitDir[2]||0];}
   smoke=[];fire=[];tracers=[];flashes=[];
-  ROT=(ROT+1)%4;
+  ROT=(ROT+1)%4;rotShowApply();
   applyVariant();baseWalls();
   computeShadows();compose(0,0,BW-1,BH-1);dx0=dy0=1e9;dx1=dy1=-1e9;shadowDirty=false;
   for(const L of lights)lightPos(L);
 }
+// objects drawn only from some camera turns (a desk's front or its back)
+function rotShowApply(){for(const o of objs){if(!o||!o.rotShow)continue;const on=o.rotShow.includes(ROT);for(const ly of o.layers){ly.hide=!on;ly.ghost=!on;}if(o.w)dirty(o.x0,o.y0,o.x0+o.w,o.y0+o.h);}}
 function rotateView(dir){if(!ready||paused)return;const n=dir>0?1:3;for(let i=0;i<n;i++)rot1();log(`Kamera: ${['północ','zachód','południe','wschód'][ROT]}.`);}
 
 
@@ -1117,7 +1122,7 @@ const NEWIC={gearrifle:ASSET+'bronie/gearrifle.png',minigun:ASSET+'bronie/minigu
 // icons that live in their own files: id -> size in grid cells
 const NEWIC_SZ={gasmask:[2,2],gas_filter:[1,1],drone_core:[1,2],servos:[3,2],armor_plate:[3,2],target_mod:[2,2]};
 for(const k in NEWIC_SZ)NEWIC[k]=ASSET+'przedmioty/'+k+'.png';
-async function loadItems(){const j=await fetch(ASSET+'items.json').then(r=>r.json());ICONS=j;for(const k in NEWIC){const z=NEWIC_SZ[k]||[3,2];j.rects[k]=[0,0,z[0]*j.cell,z[1]*j.cell,z[0],z[1]];}j.rects.rocket=j.rects.ammo_762;j.rects.energy_cell=j.rects.batteries||j.rects.ammo_762;for(const id in IT){const r=j.rects[id];if(r){IT[id].w=r[4];IT[id].h=r[5];}else{IT[id].w=IT[id].h=1;}}}
+async function loadItems(){const j=await fetch(ASSET+'items.json').then(r=>r.json());ICONS=j;for(const k in NEWIC){const z=NEWIC_SZ[k]||[3,2];j.rects[k]=[0,0,z[0]*j.cell,z[1]*j.cell,z[0],z[1]];}if(j.rects.map)j.rects.hunter_map=j.rects.map;j.rects.rocket=j.rects.ammo_762;j.rects.energy_cell=j.rects.batteries||j.rects.ammo_762;for(const id in IT){const r=j.rects[id];if(r){IT[id].w=r[4];IT[id].h=r[5];}else{IT[id].w=IT[id].h=1;}}}
 const mkGrid=(w,h,name)=>({w,h,items:[],name});
 const iw=it=>it.r?IT[it.id].h:IT[it.id].w, ih=it=>it.r?IT[it.id].w:IT[it.id].h;
 function fits(g,id,x,y,r,ignore){
@@ -1162,6 +1167,7 @@ function initContainers(){
   conts=[];
   for(const b of blds){const names=PROP_NAMES[b.name]||[];b.props.forEach((p,i)=>{const d=names[i];if(!d)return;const g=mkGrid(d[2],d[3],d[0]);rollLoot(g,d[1],2+((rnd()*3)|0));conts.push({name:d[0],kind:'prop',b,p,g,searched:false});});}
   objs.forEach((o,oi)=>{const d=OBJ_CONT[o.name];if(!d||!o.fp)return;const g=mkGrid(d[2],d[3],d[0]);rollLoot(g,d[1],1+((rnd()*3)|0));conts.push({name:d[0],kind:'obj',oi,g,searched:false});});
+  if(CUR==='baza'&&!HUNT.mapTaken&&!HUNT.done){const lk=conts.filter(c=>c.kind==='obj'&&objs[c.oi].name==='Szafka osobista');if(lk.length){const c=lk[2%lk.length];addItem(c.g,'hunter_map',1);}}
   if(CUR==='baza'){const st=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Składzik paliwa');if(st){st.g.items=[];st.searched=true;for(let i=0;i<(BASE.store===undefined?1:BASE.store);i++)addItem(st.g,'fuel_can',1);}return;}
   if(CUR!=='ulica')return;
   {const cands=conts.filter(c=>c.kind==='obj'&&['Beczka','Wrak samochodu','Kontener na śmieci'].includes(objs[c.oi].name));for(let i=0;i<3&&cands.length;i++){const c=cands.splice((rnd()*cands.length)|0,1)[0];addItem(c.g,'fuel_can',1);}}
@@ -1247,7 +1253,7 @@ function spawnChars(keep){
   const d=mkChar('Zdziczały pies','pies',...U(140,206),0,7,2);d.canShoot=false;[d.tx,d.ty]=U(150,215);[d.hx,d.hy]=U(150,220);
   chars=[player,e1,e2,e3,d];
   for(const c of chars)if(c!==player)enemyKit(c);
-  spawnCamp();
+  spawnCamp();spawnHunter();
   if(!keep)playerKit();
   const K=blds.find(b=>b.name==='Kamienica');if(K)chars.push(mkSpider((K.fp[0]+K.fp[2])/2+4,(K.fp[1]+K.fp[3])/2,K.top,K));
 }
@@ -1282,6 +1288,7 @@ function kill(ch,dir){
     if(ch.dir===3||ch.dir===7)ch.dir=(ch.dir+(rnd()<.5?1:7))%8;
     sfx('krzyk',ch.x,ch.y,ch.z,.6);if(ch!==player)sayMandown(ch);
   }else if(ch.kind==='spider'){sfx('pajak_smierc',ch.x,ch.y,ch.z,1);ch.cling=null;ch.leap=null;ch.webT=0;}
+  if(ch.hunter){HUNT.dead=true;updQuest();}
   else if(ch.kind==='tick'){sfx('tik_smierc',ch.x,ch.y,ch.z,1);ch.leap=null;TIK.dead=true;tickSparks(ch.x,ch.y,ch.z+4,[0,0,1],40);const S=proj(ch.x,ch.y,ch.z+4);for(let k=0;k<5;k++)smoke.push({x:S[0]+(rnd()-.5)*8,y:S[1],r:4+rnd()*3,vr:.12,a:.5,vx:(rnd()-.5)*.2,vy:-.2,c:'60,60,62'});}
   else{sfxR('pies_smierc',2,ch.x,ch.y,ch.z,1);setTimeout(()=>sfxR('pies_jek',4,ch.x,ch.y,ch.z,.7),700);}
   setPose(ch);
@@ -1305,7 +1312,7 @@ function sever(ch,pi,dir,pow){
   if((def.name==='armR'||def.name==='armL')&&ch.kind==='human'){ch.canShoot=false;ch.cover=null;if(ch===player){log('Jedną ręką nie utrzymasz karabinu ani strzelby. Druga ręka: nóż, granat, mołotow, ładunek.');if(WEAP[cur].gun)setW(5);}}
 }
 function damagePart(ch,pi,hp,dir,dmg,sev){
-  const def=ch.T.defs[pi];if(ch===player&&dmg>=11&&!ch.friend&&rnd()<.6){if(!(player.bleed>0))log('Krwawisz! Opatrz ranę bandażem albo apteczką.','hit');player.bleed=Math.max(player.bleed||0,1400+dmg*30);}if(ch.kind==='tick')tickSparks(hp[0],hp[1],hp[2],dir,10+dmg*.4);else{burstBlood(hp[0],hp[1],hp[2],dir,16+dmg*.5,1.1);burstBlood(hp[0],hp[1],hp[2],[-dir[0]*.5,-dir[1]*.5,.5],6,.6);}
+  const def=ch.T.defs[pi];if(ch.hunter&&ch.alive){if(!ch.hostile&&(dmgSrc===player||!dmgSrc))hunterHostile(ch);if(ch.hostile){ch.dodge=26+rnd()*20;ch.dsd=0;ch.cover=null;ch.think=0;}}if(ch===player&&dmg>=11&&!ch.friend&&rnd()<.6){if(!(player.bleed>0))log('Krwawisz! Opatrz ranę bandażem albo apteczką.','hit');player.bleed=Math.max(player.bleed||0,1400+dmg*30);}if(ch.kind==='tick')tickSparks(hp[0],hp[1],hp[2],dir,10+dmg*.4);else{burstBlood(hp[0],hp[1],hp[2],dir,16+dmg*.5,1.1);burstBlood(hp[0],hp[1],hp[2],[-dir[0]*.5,-dir[1]*.5,.5],6,.6);}
   if(ch.friend){if(!dmgQuiet)log('Kwatermistrz: Hej! Nie strzelaj do swoich!','hit');return;}ch.hp[pi]-=dmg;if(ch.kind==='spider'){ch.tgt=dmgSrc||player;ch.aggro=600;ch.think=0;}else if(ch.kind==='tick'){if(ch.tk==='hide')ch.tk='wake';}else if(ch!==player&&!dmgQuiet)alert(ch);if(ch.kind==='human'&&ch.alive){if(ch!==player&&rnd()<.45&&say(ch,'hurt',true)){}else if(rnd()<.5)sfx('krzyk',ch.x,ch.y,ch.z,.7);}
   if(ch.kind==='dog'&&ch.alive)sfxR(rnd()<.5?'pies_trafiony':'pies_jek',4,ch.x,ch.y,ch.z,.9);
   if(ch.kind==='spider'&&ch.alive)sfx('pajak_syk',ch.x,ch.y,ch.z,.8);
@@ -1630,7 +1637,7 @@ function findPath(x0,y0,x1,y1){
       if(k>3&&(pBlk[cy*PN+X]||pBlk[Y*PN+cx]))continue;pPar[n]=c;q[t++]=n;}}
   let c=found>=0?found:best;if(c<0||c===s)return null;const out=[];while(c!==s){out.push([(c%PN)*PG+1.5,((c/PN)|0)*PG+1.5]);c=pPar[c];}out.reverse();return out;
 }
-function goTo(ch,tx,ty,sp,ts){
+function goTo(ch,tx,ty,sp,ts){if(ch.fast)sp*=ch.fast;
   if(ch.webT>0)sp*=.3;if(ch.poison>0)sp*=.8;
   if(ch.exh&&sp>.3){sp=ch.kind==='dog'?.22:SPEED.walk;if(ch.gait==='run')ch.gait='walk';}
   ch.pathT=(ch.pathT||0)-ts;
@@ -1842,7 +1849,8 @@ function senseTick(ch,ts){
     const indoorDark=insideB(player)&&!insideB(ch)?.75:1,burning=player.burn>0?2:1,lit=nearLight(player)?1.35:1;
     const stateF={idle:1,suspicious:1.25,investigate:1.35,combat:2.2}[ch.ai]||1;
     const lv=Math.min(1,lightLevel(player.x,player.y,player.z)),own=ownLight()?(ch.kind==='dog'?1.1:1.35):1;
-    const range=(ch.kind==='dog'?70:96)*wx.cur.vis*st*indoorDark*burning*lit*stateF*(ch.roof?1.4:1)*(ch.kind==='dog'?.6+.4*lv:.3+.7*lv)*own;
+    const camo=(player.eq&&player.eq.outer&&IT[player.eq.outer.id].cloth&&IT[player.eq.outer.id].cloth.camo)||1;
+    const range=camo*(ch.kind==='dog'?70:96)*wx.cur.vis*st*indoorDark*burning*lit*stateF*(ch.roof?1.4:1)*(ch.kind==='dog'?.6+.4*lv:.3+.7*lv)*own;
     const cone=ch.ai==='combat'?-1:Math.cos(1.2);
     if(d<range&&(cosA>cone||d<10*st+4)){
       eyeOf(ch,SEE);SEE2[0]=player.x;SEE2[1]=player.y;SEE2[2]=player.z+EYE[player.stance]*.7;
@@ -2057,7 +2065,7 @@ function updChars(ts){
         else{ch.dir=aimD;let df=(md-aimD+8)%8;if(df>4)df=8-df;if(df>2){ch.legDir=(md+4)%8;ch.back=true;}else ch.legDir=md;if(ch.legDir===ch.dir)ch.legDir=null;}}
       else if(aimD!==null)ch.dir=aimD;
       ch.aim=!ch.moving&&(WEAP[cur].gun||WEAP[cur].heavy)&&ch.canShoot&&mx>=0?1:0;
-    }else if(ch.camp)campAI(ch,ts);else if(ch.friend)friendAI(ch,ts);else if(ch.kind==='spider')spiderAI(ch,ts);else if(ch.kind==='tick')tickAI(ch,ts);else{senseTick(ch,ts);if(ch.kind==='dog')dogAI(ch,ts);else humanAI(ch,ts);}
+    }else if(ch.hunter)hunterAI(ch,ts);else if(ch.camp)campAI(ch,ts);else if(ch.friend)friendAI(ch,ts);else if(ch.kind==='spider')spiderAI(ch,ts);else if(ch.kind==='tick')tickAI(ch,ts);else{senseTick(ch,ts);if(ch.kind==='dog')dogAI(ch,ts);else humanAI(ch,ts);}
     setPose(ch);
   }
 }
@@ -2119,7 +2127,7 @@ function drawChar(ch){
   const P=proj(ch.x,ch.y,ch.z),ax=Math.round(P[0]),ay=Math.round(P[1]),cd=ch.x+ch.y+ch.z,team=ch.alive?ch.team:3,cf=ch.charr>.02?1-.72*ch.charr:0;
   ch.ax=ax;ch.ay=ay;ch.dd=cd;let b0=1e9,b1=1e9,b2=-1e9,b3=-1e9;
   for(const [im,pi,bz] of charIms(ch)){
-    const pk=-(refs.length+2),bias=bz||0,tf=ch.camp?tintFor(ch,pi,im):null;refs.push({ch,pi});
+    const pk=-(refs.length+2),bias=bz||0,tf=ch.camp?tintFor(ch,pi,im):ch.hunter?tintHunter(ch.T.defs[pi].name):null;refs.push({ch,pi});
     const sx0=ax+im.ox,sy0=ay+im.oy;if(sx0<b0)b0=sx0;if(sy0<b1)b1=sy0;if(sx0+im.w>b2)b2=sx0+im.w;if(sy0+im.h>b3)b3=sy0+im.h;
     for(let v=0;v<im.h;v++){const sy=sy0+v;if(sy<1||sy>=BH-1)continue;let k=v*im.w,p=sy*BW+sx0;
       for(let u=0;u<im.w;u++,k++,p++){let c=im.col[k];if(!c)continue;const sx=sx0+u;if(sx<1||sx>=BW-1)continue;if(cf)c=darkP(c,cf);if(tf)c=tf(c,k);
@@ -2224,7 +2232,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -2388,7 +2396,7 @@ function nearestInteract(){
   for(const t of TORCHES){const d=Math.hypot(t.x-player.x,t.y-player.y)-3;if(d<bd){bd=d;best={t:'torch',tr:t};}}
   if(CUR==='ulica'){const d=Math.hypot(CAMP.mouth[0]-player.x,CAMP.mouth[1]-player.y)-12;if(d<bd){bd=d;best={t:'cave'};}}
   {const ld=nearLadder();if(ld&&bd>1){bd=1;best={t:'ladder',dir:ld};}}
-  for(const c of chars)if(c.friend&&c.alive){const d=Math.hypot(c.x-player.x,c.y-player.y)-6;if(d<bd){bd=d;best={t:'npc',ch:c};}}
+  for(const c of chars)if((c.friend||c.hunter&&!c.hostile)&&c.alive){const d=Math.hypot(c.x-player.x,c.y-player.y)-6;if(d<bd){bd=d;best={t:'npc',ch:c};}}
   return best;
 }
 function interact(){
@@ -2469,7 +2477,7 @@ addEventListener('keydown',e=>{
   if(e.key>='1'&&e.key<='9')setW(+e.key-1);
   else if(k==='c'&&ready&&player.alive)setStance(player,player.stance==='crouch'?'stand':'crouch');
   else if((k==='x'||k==='z')&&ready&&player.alive)setStance(player,player.stance==='prone'?'stand':'prone');
-  else if(e.key===' '){e.preventDefault();toggleSlow();}
+  else if(k==='b')toggleSlow();
   else if(k==='r')reset();
   else if(k==='f')interact();
   else if(k==='l')toggleLight();
@@ -2513,12 +2521,12 @@ addEventListener('resize',fit);new ResizeObserver(fit).observe(stage);
 
 let ready=false;
 function reset(keep){
-  if(!keep){WST={drone:false,robot:false,mask:false};BASE=newBase();conts=[];Object.assign(SIG,{found:0,done:false,on:false});}
+  if(!keep){Object.assign(HUNT,{met:false,story:false,got:false,done:false,dead:false,mapTaken:false});WST={drone:false,robot:false,mask:false};BASE=newBase();conts=[];Object.assign(SIG,{found:0,done:false,on:false});}
   TORCHES=[];if(craftOpen){closeCraft();closeRadio();}
   {const wp=document.getElementById('weapons');if(wp){wp.classList.toggle('stowed',CUR==='baza');wp.title=CUR==='baza'?'W bazie broń jest schowana':'';}}
   if(!keep&&CUR!=='ulica'){CUR='ulica';UNDER=false;PRISTINE=MAPS.ulica;}
   np=0;chunks=[];frags=[];topples=[];sandLeaks=[];debMt.fill(0);detached=[];emitters=[];grenades=[];pending=[];tracers=[];flashes=[];smoke=[];fire=[];dHt.fill(0);pBlkAge=1e9;RH.clear();
-  ROT=0;PADS=[];resetWorld();initGroundFuel();initContainers();
+  ROT=0;PADS=[];resetWorld();rotShowApply();initGroundFuel();initContainers();
   if(CUR==='baza'){spawnBase(keep);baseContainers();baseWalls();}else spawnChars(keep);
   if(!keep){initGunState();player.filter=60;}
   zoneInit();
@@ -2529,7 +2537,7 @@ function reset(keep){
   logEl.innerHTML='';
   if(CUR==='baza'){MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:200}];radioQ=[];if(!BASE.told){BASE.told=true;radio(null,'Dobrze, że jesteś. Generator ledwo zipie — paliwa na kilka godzin. Przynoś kanistry z Kolejowej, wlewaj do baku, a zapas odstawiaj do składziku obok. Filtr w beczce na deszczówkę przy słupie się zapchał — przy warsztacie zrobisz nowy wkład. I posiedź czasem przy terminalu, może ktoś nadaje.',260);}setEnergy(true);portalT=BASE.core?420:170;boostBase();if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
     log('Ostatni Peron — baza w podziemiach stacji. Brama wypluwa cię przy torach.');log(MISSION.done?'Kwatermistrz czeka przy stole polowym. Skrytka (szafki pod ścianą) trzyma rzeczy między wyprawami.':'Kwatermistrz czeka przy stole polowym (F: rozmowa). Skrytka w szafkach pod ścianą trzyma rzeczy między wyprawami.');log('Brama w tunelu (F) wyrzuca na Ulicę Kolejową.');return;}
-  log('Ulica Kolejowa. Brama wyrzuca cię między ruiny. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg, C kucanie, X czołganie. Klik strzał, 1–6 broń. F: drzwi, przeszukiwanie, rozmowa. I: plecak.');log('Latarka na szelce: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. H rzut pochodnią, Q/E obrót kamery, strzałki lub prawy przycisk myszy — rozglądanie się bez ruszania postacią (V wraca), N przewiń czas o 2 h.');log('Zadanie w prawym górnym rogu, skaner prowadzi do celu (pasek stanu).');
+  log('Ulica Kolejowa. Brama wyrzuca cię między ruiny. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg, C kucanie, X czołganie. Klik strzał, 1–6 broń. F: drzwi, przeszukiwanie, rozmowa. I: plecak.');log('Latarka na szelce: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. H rzut pochodnią, Q/E obrót kamery, strzałki lub prawy przycisk myszy — rozglądanie się bez ruszania postacią (V wraca), N przewiń czas o 2 h, Spacja pauza, B zwolnienie czasu.');log('Zadanie w prawym górnym rogu, skaner prowadzi do celu (pasek stanu).');
   initMission(keep);
 }
 
@@ -3104,6 +3112,7 @@ function baseContainers(){for(const c of conts){if(c.kind!=='obj')continue;const
   const k=o.name+'#'+c.oi;if(BASE_G[k]){c.g=BASE_G[k].g;c.searched=BASE_G[k].s;}else BASE_G[k]={g:c.g,s:false};c.base=k;}}
 function friendAI(ch,ts){ch.moving=false;const d=Math.hypot(player.x-ch.x,player.y-ch.y);if(d<60)ch.dir=dirTo(player.x-ch.x,player.y-ch.y);}
 function talkNPC(ch){
+  if(ch.hunter){openDlgH(ch);return;}
   if(ch.camp){talkCamp(ch);return;}
   const has=id=>countItem(player.inv,id)>0;let txt;
   if(has('ogniwo')&&!MISSION.done){takeItem(player.inv,'ogniwo',1);MISSION.done=true;MISSION.step=4;gainXP('int',25);gainXP('end',10);
@@ -3173,6 +3182,7 @@ function updQuest(){const el=document.getElementById('quest');if(!el)return;cons
    bb+=`<div class="${BASE.radioDone?'dn':''}">${ok2(BASE.radioDone)} Przeszukaj eter terminalem radiowym</div>`;
    if(BASE.told&&(!(BASE.fuelDone&&BASE.waterDone&&BASE.radioDone&&(BASE.store||0)>=2)||BASE.fuel<30))h+=questCard('kwb','Kwatermistrz','baza',ASSET+'portret_kwatermistrz.jpg','#d6b15a','SPRAWY BAZY',bb);}
   if(SIG.found)h+=questCard('sig','Terminal radiowy','sygnał 7,315 MHz',null,'#7fd6ff','SKRYTKA SZCZURA',`<div class="${SIG.done?'dn':''}">${SIG.done?'✔':'•'} Znajdź skrytkę na Kolejowej: północno-zachodni kraniec, skrzynie pod lasem</div><div class="opt">Amunicja, paliwo, filtry — skaner prowadzi na namiar</div>`);
+  if(HUNT.got||HUNT.dead&&HUNT.met){const ok3=b=>b?'✔':'•';h+=questCard('hu','Sęk','myśliwy',ASSET+'portret_mysliwy.jpg','#8fbf5a','MAPA MYŚLIWEGO',HUNT.dead&&!HUNT.done?'<div class="opt">✖ Sęk nie żyje — zadanie przepadło</div>':`<div class="${HUNT.mapTaken||HUNT.done?'dn':''}">${ok3(HUNT.mapTaken||HUNT.done)} Znajdź zgubioną mapę Sęka (ludzie z peronu mogli ją zabrać)</div><div class="${HUNT.done?'dn':''}">${ok3(HUNT.done)} Oddaj mapę Sękowi w lesie na północy i zachodzie</div>`);}
   if(campQ.got)h+=questCard('kr','Kreska','złomiarka',ASSET+'portret_kreska.jpg','#e8875a','ZAGINIONY BURY',`<div>• Odnajdź Burego w jaskini po prawej stronie mapy</div><div class="opt">• Wejście zasypane — wróć później</div>`);
   el.innerHTML=h;}
 document.getElementById('quest').addEventListener('click',e=>{const hd=e.target.closest('.qh');if(!hd)return;const id=hd.parentNode.dataset.q;QMIN[id]=!QMIN[id];try{localStorage.setItem('op_qmin',JSON.stringify(QMIN));}catch(_){}updQuest();});
@@ -3274,7 +3284,7 @@ function frame(now){
      if(mgSpin>=1){if(!mgLoop){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}mgLoop=loopStart('mg_loop',.95);}if(cool<=0&&mx>=0)playerFire(mx,my);}}
    else{if(mgSpin>.3){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}sfx('mg_spindown',player&&player.x,player&&player.y,player&&player.z,.8);}if(mgLoop){loopStop(mgLoop);mgLoop=null;}mgSpin=0;
      if(mgHeld&&player&&countItem(player.inv,'ammo_762')<=0){mgHeld=false;log('Działko puste. Brak nabojów 7,62.');}}}
-  radioTick(ts);if(!paused&&!dlgOpen&&!craftOpen&&!uiOpen)updStatus(ts);else if(player)updStatus(0);if(!uiOpen&&!aimMode&&!paused&&!dlgOpen&&!craftOpen){campTick(ts);baseTick(ts);zoneTick(ts);baseChores(ts);torchTick(ts);updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
+  radioTick(ts);if(!paused&&!dlgOpen&&!craftOpen&&!uiOpen)updStatus(ts);else if(player)updStatus(0);if(!uiOpen&&!aimMode&&!paused&&!dlgOpen&&!craftOpen){campTick(ts);baseTick(ts);zoneTick(ts);baseChores(ts);torchTick(ts);hunterTick();updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
   updOverlay();updBreath();updNightAudio();updDuck();
   flushDirty(ts);
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
@@ -3296,7 +3306,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.10.2';
+const GAME_VERSION='0.11.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -3321,7 +3331,9 @@ const pauseEl=document.getElementById('pause');
 const VOL_UI=[['vMaster','master'],['vMusic','music'],['vSfx','sfx'],['vVoice','voice']];
 function syncVolUI(){for(const [id,k] of VOL_UI){const el=document.getElementById(id);el.value=Math.round(VOL[k]*100);document.getElementById(id+'T').textContent=Math.round(VOL[k]*100)+'%';}
   document.getElementById('pMute').lastChild.textContent=muted?'Włącz dźwięk':'Wycisz wszystko';}
-function setPause(on){if(on&&!ready)return;paused=on;pauseEl.hidden=!on;for(const k in keys)keys[k]=false;mgHeld=false;if(on){syncVolUI();log('Pauza. Esc wraca do gry.');}}
+let qPaused=false;const qpEl=document.getElementById('qpause');
+function quickPause(on){if(!ready||titleOpen)return;qPaused=on;paused=on;qpEl.hidden=!on;for(const k in keys)keys[k]=false;mgHeld=false;}
+function setPause(on){if(on&&!ready)return;if(qPaused){qPaused=false;qpEl.hidden=true;}paused=on;pauseEl.hidden=!on;for(const k in keys)keys[k]=false;mgHeld=false;if(on){syncVolUI();log('Pauza. Esc wraca do gry.');}}
 for(const [id,k] of VOL_UI){const el=document.getElementById(id);
   el.addEventListener('input',()=>{VOL[k]=el.value/100;document.getElementById(id+'T').textContent=el.value+'%';try{localStorage.setItem('op_vol',JSON.stringify(VOL));}catch(e){}initAudio();applyMute();});
   el.addEventListener('change',()=>{if(!player)return;if(k==='voice')sfx('kr_ostrzezenie',player.x,player.y,player.z,1);else if(k==='sfx')sfx('karabin',player.x,player.y,player.z,.6);});}
@@ -3461,13 +3473,14 @@ const DLG={
     o:[['Kim jesteś? Co tu robicie?','story'],['Co jest w tej jaskini? Mogę tam wejść?','cave'],['Dzięki.','bye']]}),
   cave:()=>({snd:'kr_zamkniete',t:'Na razie tam nie wejdziesz. Wejście się zawaliło, a zasieki stawialiśmy nie bez powodu. Zawias kombinuje, jak to odkopać. Wróć później… i przygotuj się porządnie.',
     o:campQ.got?[['Wrócę.','bye']]:[['Kim jesteś? Co tu robicie?','story'],['Wrócę później.','bye']]})};
-function dlgNode(id){if(id==='bye'){closeDlg();return;}const n=DLG[id]();if(n.on)n.on();dlgVoice(n.snd);
+let DCUR=null;
+function dlgNode(id){if(id==='bye'){closeDlg();return;}const n=(DCUR||DLG)[id]();if(n.on)n.on();dlgVoice(n.snd);
   document.getElementById('dlgText').textContent=n.t;const ol=document.getElementById('dlgOpts');ol.innerHTML='';dlgOpts=n.o;
   n.o.forEach(([txt,to],i)=>{const li=document.createElement('li');li.textContent=txt;li.addEventListener('click',()=>dlgNode(to));ol.appendChild(li);});}
-function openDlg(ch){dlgOpen=true;dlgCh=ch;for(const k in keys)keys[k]=false;mgHeld=false;ch.greet=0;ch.talkTo=null;campQ.met=true;
+function openDlg(ch){DCUR=DLG;dlgOpen=true;dlgCh=ch;for(const k in keys)keys[k]=false;mgHeld=false;ch.greet=0;ch.talkTo=null;campQ.met=true;
   document.getElementById('dlgImg').src=ASSET+'portret_kreska.jpg';document.getElementById('dlgName').textContent='KRESKA';dlgEl.hidden=false;dlgNode('start');}
 function closeDlg(){dlgEl.hidden=true;dlgOpen=false;dlgVoice(null);const ch=dlgCh;
-  if(ch&&campQ.got&&!campQ.warned){campQ.warned=true;setTimeout(()=>{if(ch.alive&&CUR==='ulica')sayLine(ch,'kr_ostrzezenie','Nie kręć się tu za długo. Z tej jaskini czasem coś patrzy.');},400);}}
+  if(ch&&ch.camp==='kreska'&&campQ.got&&!campQ.warned){campQ.warned=true;setTimeout(()=>{if(ch.alive&&CUR==='ulica')sayLine(ch,'kr_ostrzezenie','Nie kręć się tu za długo. Z tej jaskini czasem coś patrzy.');},400);}}
 function talkCamp(ch){if(ch.camp==='kreska'){openDlg(ch);return;}
   const L=['Gadaj z Kreską. Ja tu liczę śrubki.','Noga? Własna robota. Druga też by się przydała.','Słyszysz to buczenie? Ja słyszę. W blasze.'];sayLine(ch,null,L[(rnd()*L.length)|0]);}
 addEventListener('keydown',e=>{
@@ -3475,6 +3488,8 @@ addEventListener('keydown',e=>{
   if(!kp.hidden)return;const k=e.key.toLowerCase();
   if(craftOpen){if(e.key==='Escape'){if(!document.getElementById('radioP').hidden)closeRadio();else closeCraft();}e.stopImmediatePropagation();e.preventDefault();return;}
   if(dlgOpen){if(e.key>='1'&&e.key<='9'){const o=dlgOpts[+e.key-1];if(o)dlgNode(o[1]);}else if(e.key==='Escape')closeDlg();e.stopImmediatePropagation();e.preventDefault();return;}
+  if(qPaused){if(e.key===' '){quickPause(false);}else if(e.key==='Escape'){setPause(true);}e.stopImmediatePropagation();e.preventDefault();return;}
+  if(e.key===' '&&!uiOpen&&!aimMode&&!paused&&!(e.target.closest&&e.target.closest('input'))){quickPause(true);e.stopImmediatePropagation();e.preventDefault();return;}
   if(paused){if(e.key==='Escape')setPause(false);else if(k==='m'){muted=!muted;applyMute();syncVolUI();}else if(k==='r'){setPause(false);reset();}e.stopImmediatePropagation();e.preventDefault();return;}
   if(e.key==='Escape'&&!uiOpen&&!aimMode){const t=document.getElementById('talk');if(!t.hidden)t.hidden=true;else setPause(true);e.stopImmediatePropagation();e.preventDefault();}
 },true);
@@ -3736,6 +3751,59 @@ function pickTorch(t){const i=TORCHES.indexOf(t);if(i<0)return;TORCHES.splice(i,
   if(!player.eq.light){player.eq.light={id:'torch',q:1};player.lightOn=true;player.lightFuel=t.fuel;log('Podnosisz płonącą pochodnię.');}
   else{if(addItem(player.inv,'torch',1)){log('Nie ma miejsca w plecaku.');TORCHES.push(t);lights.push(t.L);return;}log('Gasisz pochodnię i chowasz do plecaka.');}
   sfx('podniesienie',player.x,player.y,player.z,.6);if(uiOpen)refreshUI();}
+
+// ================= Sęk, the spider hunter in the forest =================
+// walks the forest on the north and west edges and shoots spiders. Friendly unless attacked; then he fights like a
+// hunter: fast, accurate, dodging sideways and diving for cover after every hit. Lost his map: it lies in one of the
+// lockers in the base; bringing it back earns his ghillie cloak.
+const HUNT={met:false,story:false,got:false,done:false,dead:false,mapTaken:false};
+Object.assign(IT,{
+  hunter_map:{n:'Mapa myśliwego',c:'Notatki',d:'Pomięta mapa lasu przy Kolejowej. Czerwone krzyżyki: gniazda pająków, kółka: wnyki, strzałki: ścieżki zwierzyny. Na rogu ktoś nabazgrał „Sęk”.'},
+  hunter_cloak:{n:'Płaszcz myśliwego',c:'Ubranie',d:'Ghillie z pasków płótna, juty i gałązek. Zakłada się na wierzch. Trudniej cię wypatrzyć (wrogowie widzą cię z bliższej odległości) i mniej przemakasz.',cloth:{slot:'outer',ins:.16,rain:.55,camo:.68}}});
+Object.assign(WT,{hunter_map:.05,hunter_cloak:1.6});
+NEWIC.hunter_cloak=ASSET+'przedmioty/hunter_cloak.png';NEWIC_SZ.hunter_cloak=[2,2];
+const HUNT_WP=[[70,55],[170,40],[280,70],[400,45],[500,80],[40,150],[30,260],[45,380],[25,480],[120,100]];
+function spawnHunter(){if(CUR!=='ulica'||HUNT.dead||chars.some(c=>c.hunter))return;
+  const wp=HUNT_WP.filter(p=>freeAt(p[0],p[1]));if(!wp.length)return;const s=wp[(rnd()*wp.length)|0];
+  const h=mkChar('Sęk (myśliwy)','zlom',s[0],s[1],0,(rnd()*8)|0,1);enemyKit(h);h.hunter=true;h.acc=.011;h.fast=1.25;h.voice=0;h.wp=wp.slice();h.wpi=0;h.canShoot=true;
+  addItem(h.inv,'ammo_762',40);addItem(h.inv,'antidote',2);addItem(h.inv,'hunter_cloak',1);chars.push(h);}
+function hunterHostile(h,why){if(h.hostile||!h.alive)return;h.hostile=true;h.team=2;h.ai='combat';h.cover=null;h.think=0;
+  sayLine(h,null,why||'Tak się odwdzięczasz?! Zobaczymy, kto tu na kogo poluje.');log('Sęk, myśliwy, chwyta za karabin i znika między drzewami!','hit');updQuest();}
+function hunterAI(ch,ts){
+  if(ch.hostile){ // sly: after a hit he dodges sideways at a run, then fights from cover
+    if(ch.dodge>0){ch.dodge-=ts;const dx=player.x-ch.x,dy=player.y-ch.y,l=Math.hypot(dx,dy)||1;if(!ch.dsd)ch.dsd=rnd()<.5?1:-1;
+      ch.gait='run';setStance(ch,'stand');if(!goTo(ch,ch.x-dy/l*ch.dsd*12-dx/l*4,ch.y+dx/l*ch.dsd*12-dy/l*4,SPEED.run,ts))ch.dsd=-ch.dsd;return;}
+    senseTick(ch,ts);humanAI(ch,ts);return;}
+  ch.moving=false;const dp=player?Math.hypot(player.x-ch.x,player.y-ch.y):1e9;
+  if(dlgOpen&&dlgCh===ch){ch.dir=dirTo(player.x-ch.x,player.y-ch.y);ch.aim=0;return;}
+  // spiders first: he is here for them
+  if(ch.inv&&countItem(ch.inv,'ammo_762')){const sp=spiderNear(ch,120,false);if(sp){ch.dir=dirTo(sp.x-ch.x,sp.y-ch.y);ch.aim=1;setStance(ch,'crouch');
+    ch.spCool=(ch.spCool===undefined?20:ch.spCool)-ts;if(ch.spCool<=0){ch.spCool=30+rnd()*30;npcShootAt(ch,sp);}return;}}
+  ch.aim=0;
+  if(!HUNT.met&&player.alive&&dp<70){HUNT.met=true;ch.dir=dirTo(player.x-ch.x,player.y-ch.y);sayLine(ch,'my_hej','Ciszej... spłoszysz mi zwierzynę. Nie celuj we mnie, przybyszu — poluję na pająki, nie na ludzi.');
+    log('W lesie stoi myśliwy w maskującym płaszczu. Możesz z nim porozmawiać (F).');ch.wait=240;}
+  if(dp<20&&player.alive){ch.dir=dirTo(player.x-ch.x,player.y-ch.y);if(canStand(ch))setStance(ch,'stand');return;}
+  if(ch.wait>0){ch.wait-=ts;if(rnd()<.008*ts)ch.dir=(ch.dir+(rnd()<.5?1:7))%8;setStance(ch,ch.wait%400<200?'crouch':'stand');return;}
+  const t=ch.wp[ch.wpi%ch.wp.length];if(Math.hypot(t[0]-ch.x,t[1]-ch.y)<3){ch.wpi=(ch.wpi+1+((rnd()*2)|0))%ch.wp.length;ch.wait=150+rnd()*260;return;}
+  ch.gait='walk';if(canStand(ch))setStance(ch,'stand');if(!goTo(ch,t[0],t[1],SPEED.walk*.75,ts)){ch.stuck=(ch.stuck||0)+ts;if(ch.stuck>120){ch.stuck=0;ch.wpi=(ch.wpi+1)%ch.wp.length;}}else ch.stuck=0;
+}
+const HDLG={
+  start:()=>({t:HUNT.done?'Dobrze cię widzieć. Las jest dziś spokojny — prawie.':HUNT.story?'Wróciłeś. Masz coś dla mnie?':'Mało kto zapuszcza się tak daleko między sosny. Albo jesteś odważny, albo głupi. Czego chcesz?',
+    o:[...(!HUNT.story?[['Kim jesteś?','story']]:[]),...(HUNT.got&&!HUNT.done&&countItem(player.inv,'hunter_map')?[['Mam twoją mapę.','give']]:[]),
+       ...(HUNT.got&&!HUNT.done&&!countItem(player.inv,'hunter_map')?[['Gdzie mogę szukać tej mapy?','where']]:[]),['Jak polować na pająki?','tips'],['Bywaj.','bye']]}),
+  story:()=>({snd:'my_historia',t:'Mówią na mnie Sęk. Siedem lat w tym lesie. Pająki zjadły mi brata, kiedy jeszcze myśleliśmy, że to tylko mutanty. Od tamtej pory znam każde ich gniazdo… a przynajmniej znałem. Zgubiłem mapę, na której je zaznaczałem. Przy wraku drona, kiedy uciekałem przed tą metalową bestią.\n\nTydzień temu przechodzili tędy ludzie z peronu. Jeśli któryś ją podniósł… przynieś mi ją. Nie zostanę dłużny.',
+    on:()=>{HUNT.story=true;if(!HUNT.got){HUNT.got=true;log('NOWE ZADANIE: Mapa myśliwego — odnajdź mapę Sęka.','hit');sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();}},
+    o:[['Rozejrzę się.','bye'],['Jak polować na pająki?','tips']]}),
+  where:()=>({t:'Ludzie z peronu zabierają wszystko, co leży. Popytaj u siebie — w szafkach, w skrytkach. Mapa jest pomięta, z czerwonymi krzyżykami. Nie pomylisz.',o:[['Poszukam.','bye']]}),
+  tips:()=>({t:'Pająki nie znoszą światła — latarka w oczy i zwiewają. W dzień siedzą na dachach i murach, nocą schodzą polować. Plują siecią, a gryzą z jadem: zawsze miej odtrutkę. I nigdy nie strzelaj do tego, czego nie widzisz.',o:[['Dzięki.','start']]}),
+  give:()=>({snd:'my_dzieki',t:'To ona! Moja mapa! Masz, weź mój płaszcz. W lesie nikt cię w nim nie wypatrzy. I trzymaj odtrutki — przydadzą się.',
+    on:()=>{if(HUNT.done||!takeItem(player.inv,'hunter_map',1))return;HUNT.done=true;const h=chars.find(c=>c.hunter);if(h&&h.inv)takeItem(h.inv,'hunter_cloak',1);
+      let left=addItem(player.inv,'hunter_cloak',1)+addItem(player.inv,'antidote',3);gainXP('int',8);gainXP('agi',6);sfx('misja_ok',player.x,player.y,player.z,.9);
+      log(`ZADANIE WYKONANE: Mapa myśliwego. Sęk daje ci Płaszcz myśliwego i 3 odtrutki.${left?' Część nie zmieściła się w plecaku.':''}`,'hit');updQuest();},o:[['Powodzenia na łowach.','bye']]})};
+function openDlgH(ch){DCUR=HDLG;dlgOpen=true;dlgCh=ch;for(const k in keys)keys[k]=false;mgHeld=false;
+  document.getElementById('dlgImg').src=ASSET+'portret_mysliwy.jpg';document.getElementById('dlgName').textContent='SĘK';dlgEl.hidden=false;dlgNode('start');}
+function hunterTick(){if(!HUNT.mapTaken&&player&&countItem(player.inv,'hunter_map')){HUNT.mapTaken=true;if(HUNT.got)log('To mapa myśliwego Sęka! Zanieś mu ją do lasu.','hit');updQuest();}}
+function tintHunter(n){if(n==='torso'||n==='armL'||n==='armR'||n==='legL'||n==='legR'||n==='head')return (c,k)=>{const h=((k*2654435761)>>>13)%7;return h<2?tintTo(c,74,84,48):h<4?tintTo(c,92,78,52):h<5?tintTo(c,56,64,40):tintTo(c,82,88,58);};return null;}
 
 loadAssets().then(()=>{reset();ready=true;document.getElementById('loading').hidden=true;if(titleOpen)titleReady();requestAnimationFrame(frame);}).catch(e=>{tStart.textContent='Błąd wczytywania';document.getElementById('loading').textContent='Nie udało się wczytać grafiki: '+e.message;});
 })();

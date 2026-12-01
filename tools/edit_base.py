@@ -150,6 +150,29 @@ for i in range(3):
     x0 = X0 + 1.0 + i * 4.3
     w.box_proc('Kanister (składzik)', x0, Y0 + 5.5, x0 + 3.3, Y0 + 7.4, 6.2, jerry(cols[(k + i) % 6]), mat=8, blocks=False, z0=1.4)
 
+# ---- the radio desk seen from behind (Magnific repaint, mag/baza_tyl/terminal_tyl.png): shown when the camera turns
+# so the desk's back faces us (rotations 2 and 3); the front stays for rotations 0 and 1. A flat billboard through the
+# desk's centre carries the depth.
+def back_of(name, src, show_front, show_back, scale_fix=1.0):
+    fo = w.find(name); fl = fo['layers'][0]
+    im = Image.open(src).convert('RGB').transpose(Image.FLIP_LEFT_RIGHT); a = np.asarray(im).astype(int)
+    bgm = (a.min(2) > 225) | ((a[..., 0] > 200) & (a[..., 2] > 200) & (a[..., 1] < 90))
+    lab, _ = ndimage.label(bgm); edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    al = ~np.isin(lab, list(edge)) & ~((a[..., 0] > 150) & (a[..., 2] > 150) & (a[..., 1] < 110)); ys, xs = np.nonzero(al)
+    crop = Image.fromarray(np.dstack([a, al * 255]).astype(np.uint8)).crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    m0 = fl['col'][..., 3] > 0; ys0, xs0 = np.nonzero(m0); bw = (xs0.max() - xs0.min() + 1) * scale_fix
+    k = bw / crop.width; crop = crop.resize((max(1, int(round(crop.width * k))), max(1, int(round(crop.height * k)))), Image.LANCZOS)
+    c = np.asarray(crop).astype(np.float32); c[..., :3] *= .62; c[..., 3] = np.where(c[..., 3] > 110, 255, 0)
+    H_, W_ = c.shape[:2]; x0 = int(fo['x0'] + xs0.min()); y0 = int(fo['y0'] + ys0.max() + 1 - H_)
+    f = fo['fp']; cx, cy = (f[0] + f[2]) / 2, (f[1] + f[3]) / 2
+    yy, xx = np.mgrid[0:H_, 0:W_]; sy = yy + y0 + .5
+    z = np.clip((cx + cy + w.OY - sy) / 2, 0, 200); dep = cx + cy + 3 * z
+    o = dict(name=name + ' (tył)', mat=8, ex=False, x0=x0, y0=y0, w=W_, h=H_, thick=5, fp=list(f), blocks=False, topple=False,
+             c=list(fo['c']), rotShow=show_back,
+             layers=[dict(col=c.astype(np.uint8), dep=dep, zh=z, mt=np.full((H_, W_), 8, np.uint8))])
+    fo['rotShow'] = show_front; w.objects.append(o)
+back_of('Terminal radiowy', 'mag/baza_tyl/terminal_tyl.png', [0, 1], [2, 3])
+
 # ---- the track bed is 3 units below the platform: everything standing on it goes down with it ----
 BED = [0, 0, 62, 300, -3.0]
 def zshift(o, dz):
