@@ -339,11 +339,25 @@ const DOG_DEFS={body:['tułów','tułów','torso',70,false],head:['łeb','łeb',
 const TIK_DEFS={body:['pancerz','pancerz','torso',150,false],legL:['lewe odnóża','lewe odnóża','leg',70,true],legR:['prawe odnóża','prawe odnóża','leg',70,true]};
 const SPIDER_DEFS={body:['głowotułów','głowotułów','torso',55,false],head:['głowa','głowę','head',25,true],abd:['odwłok','odwłok','torso',45,false],legL:['lewe odnóża','lewe odnóża','leg',30,true],legR:['prawe odnóża','prawe odnóża','leg',30,true]};
 const TYPES={};
+// a lowered strip of ground (the track bed in the station): the ground is drawn as a two-level height field.
+// rect=[x0,y0,x1,y1,h]; the walls of the step get painted where the camera can see them
+function inBed(r,x,y){return !!r&&x>=r[0]&&x<r[2]&&y>=r[1]&&y<r[3];}
+function reliefGround(L,old,bedN,bedO,toOld){const B=bedN[4];
+  for(let sy=0;sy<BH;sy++)for(let sx=0;sx<BW;sx++){const u0=((sx+.5-OX)/2+(sy+.5-OY))/2,v0=((sy+.5-OY)-(sx+.5-OX)/2)/2;if(u0<0||v0<0||u0>=W||v0>=D)continue;
+    const p=sy*BW+sx;let u=u0,v=v0,z=0,face=0;
+    if(inBed(bedN,u0,v0)){if(inBed(bedN,u0+B,v0+B)){u=u0+B;v=v0+B;z=B;}else{const tx=u0-bedN[0],ty=v0-bedN[1],t=Math.min(tx,ty);u=u0-t;v=v0-t;z=-t;face=tx<ty?1:2;}}
+    if(face){const k=-z/-B,rim=-z<.55,n=((sx*7+sy*13)%11)/11;let r,g,b;
+      if(rim){r=196;g=166;b=58;}else{const s=(face===1?.62:.78)*(1-.35*k)*(.9+.2*n);r=138*s;g=134*s;b=128*s;}
+      L.col[p]=(0xff000000|((b|0)<<16)|((g|0)<<8)|(r|0))>>>0;}
+    else{const q=toOld(u,v),hO=inBed(bedO,q[0],q[1])?bedO[4]:0,ox=Math.floor((q[0]-q[1])*2+OX),oy=Math.floor(q[0]+q[1]-2*hO+OY);
+      if(ox<0||oy<0||ox>=BW||oy>=BH)continue;L.col[p]=old[oy*BW+ox];}
+    L.dep[p]=u+v+z;L.zh[p]=z;}}
 function makeWorld(wj,ground,wc,wg,wm){
   // static objects
   const list=[];
   {const bw=(wj.W+wj.D)*2+8,bh=(wj.W+wj.D)+2*H+8,px=bw*bh,dep=new Float32Array(px),zh=new Float32Array(px);for(let y=0;y<bh;y++)dep.fill(y+.5-OY,y*bw,(y+1)*bw);
-   list.push({name:'Ziemia',mat:12,ex:false,x0:0,y0:0,w:bw,h:bh,layers:[{col:ground.d,dep,zh,mt:new Uint8Array(px).fill(1)}],thick:5,c:[0,0,0],fp:null,blocks:false});}
+   const L0={col:ground.d,dep,zh,mt:new Uint8Array(px).fill(1)};list.push({name:'Ziemia',mat:12,ex:false,x0:0,y0:0,w:bw,h:bh,layers:[L0],thick:5,c:[0,0,0],fp:null,blocks:false});
+   if(wj.bed){list.bed=wj.bed.slice();const ow=W,od=D,obw=BW,obh=BH,oox=OX,ooy=OY;W=wj.W;D=wj.D;BW=bw;BH=bh;OX=2*D;OY=2*H;const old=L0.col.slice();reliefGround(L0,old,list.bed,null,(u,v)=>[u,v]);W=ow;D=od;BW=obw;BH=obh;OX=oox;OY=ooy;}}
   for(const m of wj.objects){
     const layers=m.layers.map(t=>{const r=wj.rects[t],col=cut(wc,r),g=cut(wg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
       const mm=cut(wm,r),mt=new Uint8Array(n);for(let k=0;k<n;k++){const v=g[k];dep[k]=(((v&255)<<8)|((v>>8)&255))/16;zh[k]=(v>>16)&255;mt[k]=mm[k]&255;}return {col,dep,zh,mt};});
@@ -394,7 +408,8 @@ async function loadAssets(){
 }
 function resetWorld(){
   setDims(PRISTINE.W,PRISTINE.D);
-  objs=PRISTINE.map(o=>Object.assign({},o,{boom:false,layers:o.layers.map(l=>({col:l.col.slice(),dep:l.dep,zh:l.zh,mt:l.mt,cut:l.cut,hide:l.hide,ghost:l.ghost,door:l.door,sign:l.sign,v:l.v,off:l.off,fac:l.fac,safe:l.safe,energy:l.energy}))}));
+  objs=PRISTINE.map((o,i)=>Object.assign({},o,{boom:false,layers:o.layers.map(l=>({col:l.col.slice(),dep:i===0&&PRISTINE.bed?l.dep.slice():l.dep,zh:i===0&&PRISTINE.bed?l.zh.slice():l.zh,mt:l.mt,cut:l.cut,hide:l.hide,ghost:l.ghost,door:l.door,sign:l.sign,v:l.v,off:l.off,fac:l.fac,safe:l.safe,energy:l.energy}))}));
+  objs.bed=PRISTINE.bed?PRISTINE.bed.slice():null;
   DEB=objs.length;
   objs.push({name:'Gruz',mat:2,ex:false,x0:0,y0:0,w:BW,h:BH,layers:[{col:new Uint32Array(PIX),dep:new Float32Array(PIX).fill(-1e9),zh:new Float32Array(PIX)}],thick:1.5,c:[0,0,0]});
   blocked.fill(0);
@@ -848,8 +863,11 @@ function placeCanvas(){
 }
 const VIS=[0,0,1,1];
 // zoom that gives a wanted size of a world pixel on screen (independent of the map size)
-function zFor(px){const r=stage.getBoundingClientRect();if(!r.width)return 1;return Math.max(1,Math.min(8,px/Math.min(r.width/BW,r.height/BH)));}
-function setZoom(z){zoom=Math.max(1,Math.min(8,z));if(zoom===1){camX=BW/2;camY=BH/2;freeCam=false;}else if(player&&zoom>1&&!freeCam){const P=proj(player.x,player.y,player.z);camX=P[0];camY=P[1]-30;}placeCanvas();}
+// closest zoom: 2.6 screen pixels per sprite pixel (the player about 125 px tall)
+const ZOOM_PX_MAX=2.6;
+function zMax(){const r=stage.getBoundingClientRect();if(!r.width)return 8;return Math.max(1,ZOOM_PX_MAX/Math.min(r.width/BW,r.height/BH));}
+function zFor(px){const r=stage.getBoundingClientRect();if(!r.width)return 1;return Math.max(1,Math.min(zMax(),px/Math.min(r.width/BW,r.height/BH)));}
+function setZoom(z){zoom=Math.max(1,Math.min(zMax(),z));if(zoom===1){camX=BW/2;camY=BH/2;freeCam=false;}else if(player&&zoom>1&&!freeCam){const P=proj(player.x,player.y,player.z);camX=P[0];camY=P[1]-30;}placeCanvas();}
 // free camera: arrows or dragging with the right/middle mouse button look around without moving the character;
 // V (or Home) brings the view back, and so does the character starting to walk
 let freeCam=false,panDrag=null;const PANK={arrowup:0,arrowdown:0,arrowleft:0,arrowright:0};
@@ -889,7 +907,9 @@ function rot1(){
     const c=rp(o.cx,o.cy);o.cx=c[0];o.cy=c[1];}
   }
   // ground: re-sample the current ground (keeps scorch marks and blood)
-  {const L=objs[0].layers[0],old=L.col.slice();
+  if(objs.bed){const L=objs[0].layers[0],old=L.col.slice(),ob=objs.bed,a=rp(ob[0],ob[1]),b=rp(ob[2],ob[3]),nb=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1]),ob[4]];
+    reliefGround(L,old,nb,ob,(u,v)=>[RCX+(v-RCY),RCY-(u-RCX)]);objs.bed=nb;}
+  else{const L=objs[0].layers[0],old=L.col.slice();
     for(let sy=0;sy<BH;sy++)for(let sx=0;sx<BW;sx++){const u=((sx+.5-OX)/2+(sy+.5-OY))/2,v=((sy+.5-OY)-(sx+.5-OX)/2)/2;if(u<0||v<0||u>=W||v>=D)continue;
       const x=RCX+(v-RCY),y=RCY-(u-RCX),ox=Math.floor((x-y)*2+OX),oy=Math.floor(x+y+OY);if(ox<0||oy<0||ox>=BW||oy>=BH)continue;L.col[sy*BW+sx]=old[oy*BW+ox];}}
   // debris layer
@@ -3021,7 +3041,7 @@ async function enterMap(name){
 const BASE_GATE=[33,222];
 function spawnBase(keep){
   BP=JSON.parse(JSON.stringify(BP0));PADS=JSON.parse(JSON.stringify(PADS0));gateGo=0;
-  player=keep;Object.assign(player,{x:BP.spawn[0],y:BP.spawn[1],z:3,vx:0,vy:0,vz:0,dir:0,burn:0,webT:0,leap:null,moving:false,fallFrom:3});
+  player=keep;Object.assign(player,{x:BP.spawn[0],y:BP.spawn[1],z:0,vx:0,vy:0,vz:0,dir:0,burn:0,webT:0,leap:null,moving:false,fallFrom:0});
   const kw=mkChar('Kwatermistrz','zlom',126,166,0,5,1);kw.friend=true;kw.canShoot=false;kw.inv=null;
   chars=[player,kw];
 }
@@ -3397,7 +3417,7 @@ addEventListener('keydown',e=>{
 },true);
 
 // ================= the gate in the base: on only while somebody goes through =================
-const BP0={gate:[33,222],fx:[33,206],spawn:[33,219]},PADS0=[{r:[12,214.2,54,224],h:3},{r:[12,224,54,229],h:1.5}];
+const BP0={gate:[33,222],fx:[33,206],spawn:[33,219]},PADS0=[{r:[12,214.2,54,224],h:0},{r:[12,224,54,229],h:-1.5},{r:[0,0,62,300],h:-3}];
 let BP=JSON.parse(JSON.stringify(BP0)),PADS=[],portalOn=false,portalT=0,gateGo=0;
 function setEnergy(on){portalOn=on;const o=objs.find(o=>o.name==='Brama');if(!o)return;
   for(const ly of o.layers)if(ly.energy){ly.hide=!on;}dirty(o.x0,o.y0,o.x0+o.w,o.y0+o.h);

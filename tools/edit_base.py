@@ -94,5 +94,52 @@ def step_paint(face, a, b, z):
     return out
 w.box_proc('Podest bramy', 12, 214.2, 54, 224, 3, plate, mat=8, blocks=False)
 w.box_proc('Stopień podestu', 12, 224, 54, 229, 1.5, step_paint, mat=8, blocks=False)
+
+# ---- the track bed is 3 units below the platform: everything standing on it goes down with it ----
+BED = [0, 0, 62, 300, -3.0]
+def zshift(o, dz):
+    o['y0'] = int(o['y0'] - 2 * dz)
+    for ly in o['layers']:
+        ly['dep'] = ly['dep'] + dz; ly['zh'] = ly['zh'] + dz
+for nm in ('Wagon metra', 'Brama', 'Podest bramy', 'Stopień podestu'):
+    zshift(w.find(nm), BED[4])
+
+# ---- tunnel portal: the car comes out of a dark concrete mouth instead of being cut off by the wall ----
+car = w.find('Wagon metra'); LY = 14.0
+ly = car['layers'][0]; col = ly['col']; h_, w_ = col.shape[:2]
+yy, xx = np.mgrid[0:h_, 0:w_]; sx = xx + car['x0'] + .5
+d = ly['dep']; z = ly['zh']; wy = ((d - z) - (sx - w.OX) / 2) / 2
+cut = (col[..., 3] > 0) & (wy < LY)
+col[cut] = 0
+top = float(z[(col[..., 3] > 0)].max()); HT = top + 7
+print('car top after cut', top)
+X0, X1 = 10.0, 58.0; OP0, OP1 = 15.0, 53.0
+def portal(face, a, b, zz):
+    n = len(a); base = np.array([118, 114, 106], np.float32)
+    noise = (rng.random((n, 1)) - .5) * 14
+    if face == 't':
+        out = base[None] * .72 + noise; return out
+    if face == 'y':   # front: concrete frame around a black opening
+        inside = (a > OP0) & (a < OP1) & (zz < HT - 6)
+        out = base[None] * .85 + noise
+        seam = ((np.floor(zz / 9) % 2) == 0) & ~inside; out[seam] *= .93
+        edge = ((np.abs(a - OP0) < 1.2) | (np.abs(a - OP1) < 1.2) | (np.abs(zz - (HT - 6)) < 1.2)) & ~inside
+        out[edge] *= .7
+        dk = np.clip((zz + 3) / (HT - 3), 0, 1)
+        out[inside] = np.array([14, 13, 12])[None] * (0.8 + 0.6 * dk[inside, None])
+        return out
+    out = base[None] * .62 + noise                      # side
+    st = (np.abs(zz - (HT - 6)) < 1.0); out[st] *= .75
+    return out
+w.box_proc('Portal tunelu', X0, 0, X1, LY, HT, portal, mat=2, blocks=True, z0=-3.0)
 w.save(OUT)
-shutil.copy(SRC + 'ground.png', OUT + 'ground.png')
+import json
+j = json.load(open(OUT + 'world.json')); j['bed'] = BED; json.dump(j, open(OUT + 'world.json', 'w'), separators=(',', ':'))
+# ground: the strip next to the platform edge is now real track bed in shadow, not a painted drop
+G = np.asarray(Image.open(SRC + 'ground.png').convert('RGBA')).copy()
+gy_, gx_ = np.mgrid[0:G.shape[0], 0:G.shape[1]]
+u = ((gx_ + .5 - w.OX) / 2 + (gy_ + .5 - w.OY)) / 2
+band = (u >= 56) & (u < 62) & (G[..., 3] > 0)
+k = np.clip((u - 56) / 6, 0, 1)
+G[band, :3] = (G[band, :3] * 0.35 + np.array([74, 68, 60]) * 0.65 * (1 - .4 * k[band])[..., None]).astype(np.uint8)
+Image.fromarray(G).save(OUT + 'ground.png', optimize=True)
