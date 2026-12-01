@@ -3,7 +3,7 @@ North-east: rocks with a cave, barbed wire, a burn barrel (scrappers' camp). Sou
 Forest backdrop on the north and west edges, scattered dead trees, boulders, barrels and crates.
 Run from the repo root:  python3 tools/expand_street.py   (reads assets/ as built by build_world.py, writes assets/)
 Keep a copy of the 30 m build in assets/ulica30/ so this script can be re-run."""
-import os, shutil, sys
+import os, math, json, shutil, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from worldkit import *
 
@@ -24,7 +24,28 @@ for bi, bn in ((0, 'kam'), (1, 'paw')):
         if not os.path.exists(p): continue
         ly = o['layers'][li]; c = ly['col']; m = c[..., 3] > 0
         im = np.asarray(Image.open(p).convert('RGB'))
+        orig = c.copy()
         c[m, :3] = im[m]
+        # the repaint does not know about the stairwell: the game itself ray-marched every upper-storey pixel that looks into
+        # the stair hole (assets/wnetrza/kam_s1_schody.json: pixel, kind, height*10, riser) and here the steps are painted in
+        SP = 'assets/wnetrza/%s_s%d_schody.json' % (bn, f['cut'])
+        if os.path.exists(SP):
+            sd = json.load(open(SP)).get(str(f['v']))
+            if sd:
+                a = np.array(sd, np.int64).reshape(-1, 4); flat = c.reshape(-1, 4); FZ = 51.0
+                for kind, col_fn in ((1, None), (2, None), (3, None), (4, None)):
+                    sel = a[a[:, 1] == kind]
+                    if not len(sel): continue
+                    k_ = sel[:, 0]; hz = sel[:, 2] / 10.0; dk = np.clip(hz / FZ, 0, 1)[:, None]
+                    if kind == 1: flat[k_, :3] = (flat[k_, :3] * .45).astype(np.uint8)
+                    elif kind == 2:
+                        stp = ((np.floor(hz / (FZ / 12)) % 2) == 0)[:, None]
+                        flat[k_, :3] = np.clip(np.array([74, 64, 54]) * (.18 + .55 * dk ** 1.6) * np.where(stp, 1.0, .86), 0, 255).astype(np.uint8)
+                    elif kind == 3:
+                        riser = (sel[:, 3] == 1)[:, None]
+                        flat[k_, :3] = np.clip(np.where(riser, np.array([70, 48, 30]), np.array([124, 86, 54])) * (.45 + .55 * dk), 0, 255).astype(np.uint8)
+                    else: flat[k_, :3] = np.array([20, 18, 16], np.uint8)
+                print('stairwell', bn, f, len(a))
 # old trees that grow right against the house and the shop would cover the interiors when the camera zooms in
 _B = [o['bld']['fp'] for o in w.objects if o.get('bld')]
 def _near(f, r=24): return any(b[0] - r < (f[0] + f[2]) / 2 < b[2] + r and b[1] - r < (f[1] + f[3]) / 2 < b[3] + r for b in _B)

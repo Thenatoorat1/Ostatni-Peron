@@ -41,6 +41,7 @@ Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/
 - **Terminal radiowy:** „Wyszukaj sygnał” — pierwszy namiar daje zadanie „Skrytka Szczura” na Kolejowej.
 
 ## Historia wersji
+- **0.10.2** — poprawka: na piętrze kamienicy widać otwór klatki schodowej ze schodami i barierką (wcześniej było tam łóżko).
 - **0.10.1** — poprawka: klucz do sejfu w pawilonie ma zawsze jeden z wrogich złomiarzy (wcześniej mógł trafić do Kreski albo Zawiasa).
 - **0.10.0** — wytwarzanie i rozkładanie przy warsztacie, paliwo generatora i składzik kanistrów, beczka na deszczówkę z filtrem, terminal radiowy (Skrytka Szczura), rzut pochodnią, baza bez broni, tory obniżone i portal tunelu, mechaniczny kleszcz przy wraku drona bojowego, zadania w okienkach zleceniodawców, znacznik zwłok, ikony stanu postaci i krwawienie.
 - **0.9.0** — ekran startowy z logo, DEMO i ustawieniami.
