@@ -2232,7 +2232,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -3222,10 +3222,12 @@ function initLadder(){LADDER=null;if(CUR!=='ulica')return;const B=blds.find(b=>b
   const c=[(B.fp[0]+B.fp[2])/2,(B.fp[1]+B.fp[3])/2];LADDER={b:B,off:[B.fp[2]-c[0],B.fp[1]+21.5-c[1]],n:[1,0],t:[0,1]};}
 function ladderPt(out){const B=LADDER.b,c=[(B.fp[0]+B.fp[2])/2,(B.fp[1]+B.fp[3])/2];return [c[0]+LADDER.off[0]+LADDER.n[0]*out,c[1]+LADDER.off[1]+LADDER.n[1]*out];}
 function rotLadder(){if(!LADDER)return;for(const k of ['off','n','t']){const v=LADDER[k];LADDER[k]=[-v[1],v[0]];}}
-function drawLadder(){if(!LADDER)return;const top=LADDER.b.top+5,t=LADDER.t,b0=ladderPt(.7);
-  const put=(x,y,z,c)=>{const sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY);if(sx<1||sy<1||sx>=BW-1||sy>=BH-1)return;const q=sy*BW+sx,d=x+y+z+.4;if(d>fDep[q]){fDep[q]=d;fCol[q]=c;fPick[q]=-1;}};
-  for(const s of [-2.3,2.3]){for(let z=0;z<=top;z+=.35){const x=b0[0]+t[0]*s,y=b0[1]+t[1]*s,lit=s>0?1:.75;put(x,y,z,rgb(92*lit,76*lit,60*lit));put(x+t[0]*.35,y+t[1]*.35,z,rgb(58*lit,48*lit,40*lit));}}
-  for(let z=3;z<top;z+=4)for(let s=-2.2;s<=2.2;s+=.25)put(b0[0]+t[0]*s,b0[1]+t[1]*s,z,rgb(104,90,72));}
+function drawLadder(){if(!LADDER)return;const top=LADDER.b.top+8,t=LADDER.t,b0=ladderPt(.7);
+  // on a wall facing the camera the ladder sits in front of the facade (whose upper part is drawn with a depth bias); on a back wall it stays behind the building
+  const bias=.4;
+  const put=(x,y,z,c)=>{const sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY);if(sx<1||sy<1||sx>=BW-1||sy>=BH-1)return;const q=sy*BW+sx,d=x+y+z+bias;if(d>fDep[q]){fDep[q]=d;fCol[q]=c;fPick[q]=-1;}};
+  for(const s of [-2.3,2.3]){for(let z=0;z<=top;z+=.35){const x=b0[0]+t[0]*s,y=b0[1]+t[1]*s,lit=s>0?1:.75;put(x,y,z,rgbP(128*lit,108*lit,84*lit));put(x+t[0]*.35,y+t[1]*.35,z,rgbP(58*lit,48*lit,40*lit));}}
+  for(let z=3;z<top;z+=4)for(let s=-2.2;s<=2.2;s+=.25)put(b0[0]+t[0]*s,b0[1]+t[1]*s,z,rgbP(140,120,94));}
 function nearLadder(){if(!LADDER||!player||player.climb)return null;const B=LADDER.b,base=ladderPt(1.6),topP=ladderPt(-4);
   // only from outside: the ladder hangs on the outer wall, not reachable through it from inside the shop
   if(player.z<3&&!inR(B.fp,player.x,player.y)&&!insideB(player)&&Math.hypot(player.x-base[0],player.y-base[1])<9)return 'up';
@@ -3306,7 +3308,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.11.0';
+const GAME_VERSION='0.11.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
