@@ -2117,7 +2117,7 @@ function mbb(sx,sy){if(sx<mbx0)mbx0=sx;if(sx>mbx1)mbx1=sx;if(sy<mby0)mby0=sy;if(
 function charIms(ch){const fr=frameOf(ch),L=[];let lf=null;
   if(ch.legDir!=null&&ch.alive){const lp=ch.legPose!=null?ch.legPose:ch.pose;lf=(ch.aset?ch.T.sets[ch.aset]:ch.T.frames)[ch.legDir*ch.T.NP+lp];}
   const LG=ch.T.pidx;for(let pi=0;pi<ch.T.np;pi++){if(!ch.att[pi])continue;const im=(lf&&(pi===LG.legL||pi===LG.legR))?lf[pi]:fr[pi];if(im)L.push([im,pi]);}
-  const ov=ovlOf(ch);if(ov&&ch.ovlN)for(const n of ch.ovlN){const im=ov[n];if(!im)continue;const pi=ch.T.pidx[ch.T.baseOf[n]];if(pi===undefined||!ch.att[pi])continue;L.push([im,pi,n.startsWith('w_')?1.2:n.startsWith('a_')?1.4:.9]);}return L;}
+  const ov=ovlOf(ch);if(ov&&ch.ovlN)for(const n of ch.ovlN){const im=ov[n];if(!im)continue;const pi=ch.T.pidx[ch.T.baseOf[n]];if(pi===undefined||!ch.att[pi])continue;L.push([im,pi,n.startsWith('w_')?1.2:n.startsWith('a_')?1.4:.9,n]);}return L;}
 function charShadow(ch){
   for(const [im] of charIms(ch)){
     for(let v=0;v<im.h;v+=1)for(let u=(v&1);u<im.w;u+=2){const k=v*im.w+u;if(!im.col[k])continue;const z=ch.z+im.zh[k];const tx=Math.round(ch.ax+im.ox+u+1.8*z),ty=Math.round(ch.ay+im.oy+v+2.3*z);
@@ -2126,8 +2126,9 @@ function charShadow(ch){
 function drawChar(ch){
   const P=proj(ch.x,ch.y,ch.z),ax=Math.round(P[0]),ay=Math.round(P[1]),cd=ch.x+ch.y+ch.z,team=ch.alive?ch.team:3,cf=ch.charr>.02?1-.72*ch.charr:0;
   ch.ax=ax;ch.ay=ay;ch.dd=cd;let b0=1e9,b1=1e9,b2=-1e9,b3=-1e9;
-  for(const [im,pi,bz] of charIms(ch)){
-    const pk=-(refs.length+2),bias=bz||0,tf=ch.camp?tintFor(ch,pi,im):ch.hunter?tintHunter(ch.T.defs[pi].name):null;refs.push({ch,pi});
+  const camo=ch.eq&&ch.eq.outer&&ch.eq.outer.id==='hunter_cloak';
+  for(const [im,pi,bz,nm] of charIms(ch)){
+    const pk=-(refs.length+2),bias=bz||0,tf=camo&&nm&&nm.startsWith('rain')?tintHunter('torso'):ch.camp?tintFor(ch,pi,im):ch.hunter?tintHunter(ch.T.defs[pi].name):null;refs.push({ch,pi});
     const sx0=ax+im.ox,sy0=ay+im.oy;if(sx0<b0)b0=sx0;if(sy0<b1)b1=sy0;if(sx0+im.w>b2)b2=sx0+im.w;if(sy0+im.h>b3)b3=sy0+im.h;
     for(let v=0;v<im.h;v++){const sy=sy0+v;if(sy<1||sy>=BH-1)continue;let k=v*im.w,p=sy*BW+sx0;
       for(let u=0;u<im.w;u++,k++,p++){let c=im.col[k];if(!c)continue;const sx=sx0+u;if(sx<1||sx>=BW-1)continue;if(cf)c=darkP(c,cf);if(tf)c=tf(c,k);
@@ -2302,9 +2303,9 @@ function renderWm(){const pop=document.getElementById('wmPop');if(!wmOpen||!coun
 document.getElementById('wmClose').addEventListener('click',()=>{wmOpen=null;refreshUI();});
 // figure in the middle: the player's own sprite with what is worn and held
 // figure in the middle: painted portrait, clothing layers shown for what is worn
-const heroFig=document.getElementById('heroFig'),HERO_L=[['base',null],['jacket','body'],['rain','outer'],['gloves','hands'],['hat','head']];
+const heroFig=document.getElementById('heroFig'),HERO_L=[['base',null],['jacket','body'],['rain','outer','raincoat'],['cloak','outer','hunter_cloak'],['gloves','hands'],['hat','head']];
 for(const [n] of HERO_L){const im=new Image();im.src=`${ASSET}hero_${n}.webp`;im.alt='';im.dataset.l=n;heroFig.appendChild(im);}
-function drawHero(){for(const im of heroFig.children){const sl=HERO_L.find(h=>h[0]===im.dataset.l)[1];im.style.opacity=!sl||player.eq[sl]?1:0;}
+function drawHero(){for(const im of heroFig.children){const h=HERO_L.find(h=>h[0]===im.dataset.l),sl=h[1],e=sl&&player.eq[sl];im.style.opacity=!sl||(e&&(!h[2]||e.id===h[2]||(h[2]==='raincoat'&&e.id!=='hunter_cloak')))?1:0;}
   heroFig.style.filter=player.alive?'':'grayscale(1) brightness(.6)';}
 // backpack buttons work on the selected item
 let selIt=null;
@@ -3308,7 +3309,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.11.2';
+const GAME_VERSION='0.11.3';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
