@@ -59,6 +59,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #pause.fromTitle{position:fixed;z-index:110}
 @media (max-height:620px){#title .logo{width:min(560px,80vw,80vh)}#title button{min-height:42px;font-size:19px}}
 #weapons.stowed{opacity:.4;filter:grayscale(.7)}
+#status{position:absolute;top:210px;left:max(10px,env(safe-area-inset-left,0px));z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none}
+#status .st{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;background:rgba(12,11,9,.82);border:1px solid var(--sc);border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 0 8px rgba(0,0,0,.6);font-family:var(--f-ui);font-weight:700;font-size:14px;letter-spacing:.05em;color:var(--sc);text-transform:uppercase;animation:stIn .3s ease-out}
+#status .st svg{width:22px;height:22px;flex:none;filter:drop-shadow(0 0 3px var(--sc))}#status .st.hot{animation:stIn .3s ease-out,stPulse 1.1s ease-in-out infinite}
+@keyframes stIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@keyframes stPulse{50%{box-shadow:0 0 12px var(--sc),inset 0 0 8px rgba(0,0,0,.6)}}
 #craft,#radioP{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:rgba(4,4,3,.55)}
 #craft .pbox,#radioP .pbox{background:linear-gradient(#3b3a35,#22211d);border:3px solid #6c6858;border-radius:10px;box-shadow:0 10px 40px #000,inset 0 0 12px #000;padding:12px 16px;color:#e7dcc0}
 .cbox{width:min(980px,calc(100% - 24px));max-height:calc(100% - 24px);display:flex;flex-direction:column}
@@ -223,6 +227,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div id="vig"></div>
     <div id="tip" hidden></div>
     <div id="quest" aria-label="Zadanie"></div>
+    <div id="status" aria-live="polite"></div>
     <div id="talk" hidden><img class="tp" src="assets/portret_kwatermistrz.jpg" alt=""><b>KWATERMISTRZ</b><p></p><button id="talkOk">Dalej</button></div>
     <div id="fade"></div>
     <div id="aimPanel" hidden><div class="lbl" id="aimTitle">CEL</div><p class="ah">Czas stoi. Wybierz, w co strzelasz (klik na liście albo na ciele wroga). Esc: rezygnujesz.</p><div id="aimList"></div><button id="aimNo">Anuluj</button></div>
@@ -1196,7 +1201,7 @@ function playerKit(){
   player.inv=mkGrid(14,9,'Plecak');player.eq={head:null,body:null,outer:null,hands:null,melee:{id:'kitchen_knife',q:1},light:{id:'strap_light',q:1}};
   for(const [id,q] of [['rifle',1],['shotgun',1],['ammo_762',30],['minigun',1],['bazooka',1],['gearrifle',1],['rocket',6],['energy_cell',12],['ammo_762',40],['ammo_shell',10],['grenade',2],['molotov',2],['charge',1],['bandage',2],['water_bottle',1],['canned_food',1]])addItem(player.inv,id,q);
   initStats(player);
-  player.tb=37;player.wet=0;player.food=0;player.drunk=0;player.steady=0;player.warmT=0;
+  player.tb=37;player.bleed=0;player.wet=0;player.food=0;player.drunk=0;player.steady=0;player.warmT=0;
 }
 function insulation(ch){let s=0;for(const k of ['head','body','outer','hands']){const e=ch.eq&&ch.eq[k];if(e)s+=IT[e.id].cloth.ins;}return Math.min(.82,s);}
 function rainProt(ch){const e=ch.eq&&ch.eq.outer;return e?IT[e.id].cloth.rain||0:0;}
@@ -1204,7 +1209,8 @@ function useItem(g,it,ch){
   ch=ch||player;const d=IT[it.id];if(it.id==='huba'&&ch===player)return craftAntidote();if(it.id==='rejestrator'&&ch===player){useRecorder();return false;}if(it.id==='gas_filter'&&ch===player)return useFilter(g,it);if(!d.use){if(ch===player&&MODS[it.id])return installMod(g,it);if(d.cloth||d.melee||d.light){equipFrom(g,it);return true;}return false;}
   if(ch!==player&&d.c==='Medyczne')say(ch,'heal');
   const u=Object.assign({},d.use);
-  if(d.c==='Medyczne'&&(u.heal||u.healAll)&&!u.cure&&!u.steady&&!u.poisonCut&&ch.T.defs.every((df,i)=>!ch.att[i]||ch.hp[i]>=df.hp0-.5)){if(ch===player)log(`${d.n}: nic ci nie jest — szkoda zużywać.`);return false;}
+  if(ch===player&&player.bleed>0&&(it.id==='bandage'||it.id==='first_aid_kit'||it.id==='disinfectant')){player.bleed=0;log('Opatrujesz ranę — krwawienie ustało.');}
+  else if(d.c==='Medyczne'&&(u.heal||u.healAll)&&!u.cure&&!u.steady&&!u.poisonCut&&ch.T.defs.every((df,i)=>!ch.att[i]||ch.hp[i]>=df.hp0-.5)){if(ch===player)log(`${d.n}: nic ci nie jest — szkoda zużywać.`);return false;}
   if(ch===player&&ch.st&&d.c==='Medyczne'){const k=1+(ch.st.int-4)*.06;if(u.heal)u.heal*=k;if(u.healAll)u.healAll*=k;gainXP('int',3);}
   if(u.heal){let best=-1,bv=1;ch.T.defs.forEach((df,i)=>{if(!ch.att[i])return;const f=ch.hp[i]/df.hp0;if(f<bv){bv=f;best=i;}});if(best>=0)ch.hp[best]=Math.min(ch.T.defs[best].hp0,ch.hp[best]+u.heal);}
   if(u.healAll)ch.T.defs.forEach((df,i)=>{if(ch.att[i])ch.hp[i]=Math.min(df.hp0,ch.hp[i]+u.healAll);});
@@ -1299,7 +1305,7 @@ function sever(ch,pi,dir,pow){
   if((def.name==='armR'||def.name==='armL')&&ch.kind==='human'){ch.canShoot=false;ch.cover=null;if(ch===player){log('Jedną ręką nie utrzymasz karabinu ani strzelby. Druga ręka: nóż, granat, mołotow, ładunek.');if(WEAP[cur].gun)setW(5);}}
 }
 function damagePart(ch,pi,hp,dir,dmg,sev){
-  const def=ch.T.defs[pi];if(ch.kind==='tick')tickSparks(hp[0],hp[1],hp[2],dir,10+dmg*.4);else{burstBlood(hp[0],hp[1],hp[2],dir,16+dmg*.5,1.1);burstBlood(hp[0],hp[1],hp[2],[-dir[0]*.5,-dir[1]*.5,.5],6,.6);}
+  const def=ch.T.defs[pi];if(ch===player&&dmg>=11&&!ch.friend&&rnd()<.6){if(!(player.bleed>0))log('Krwawisz! Opatrz ranę bandażem albo apteczką.','hit');player.bleed=Math.max(player.bleed||0,1400+dmg*30);}if(ch.kind==='tick')tickSparks(hp[0],hp[1],hp[2],dir,10+dmg*.4);else{burstBlood(hp[0],hp[1],hp[2],dir,16+dmg*.5,1.1);burstBlood(hp[0],hp[1],hp[2],[-dir[0]*.5,-dir[1]*.5,.5],6,.6);}
   if(ch.friend){if(!dmgQuiet)log('Kwatermistrz: Hej! Nie strzelaj do swoich!','hit');return;}ch.hp[pi]-=dmg;if(ch.kind==='spider'){ch.tgt=dmgSrc||player;ch.aggro=600;ch.think=0;}else if(ch.kind==='tick'){if(ch.tk==='hide')ch.tk='wake';}else if(ch!==player&&!dmgQuiet)alert(ch);if(ch.kind==='human'&&ch.alive){if(ch!==player&&rnd()<.45&&say(ch,'hurt',true)){}else if(rnd()<.5)sfx('krzyk',ch.x,ch.y,ch.z,.7);}
   if(ch.kind==='dog'&&ch.alive)sfxR(rnd()<.5?'pies_trafiony':'pies_jek',4,ch.x,ch.y,ch.z,.9);
   if(ch.kind==='spider'&&ch.alive)sfx('pajak_syk',ch.x,ch.y,ch.z,.8);
@@ -2213,12 +2219,12 @@ function drawFx(){
   for(const t of tracers){ctx.strokeStyle=`rgba(255,226,150,${t.life/7})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(t.a[0],t.a[1]);ctx.lineTo(t.b[0],t.b[1]);ctx.stroke();}
   ctx.restore();
   ctx.save();ctx.globalAlpha=.022;ctx.translate((rnd()*128)|0,(rnd()*128)|0);ctx.fillStyle=grain;ctx.fillRect(-128,-128,BW+128,BH+128);ctx.restore();
-  drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawBubbles();drawInteract();
+  drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawCorpseMarks();drawBubbles();drawInteract();
   drawAim();
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={kill:(c,d)=>kill(c,d),get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -3266,7 +3272,7 @@ function frame(now){
      if(mgSpin>=1){if(!mgLoop){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}mgLoop=loopStart('mg_loop',.95);}if(cool<=0&&mx>=0)playerFire(mx,my);}}
    else{if(mgSpin>.3){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}sfx('mg_spindown',player&&player.x,player&&player.y,player&&player.z,.8);}if(mgLoop){loopStop(mgLoop);mgLoop=null;}mgSpin=0;
      if(mgHeld&&player&&countItem(player.inv,'ammo_762')<=0){mgHeld=false;log('Działko puste. Brak nabojów 7,62.');}}}
-  radioTick(ts);if(!uiOpen&&!aimMode&&!paused&&!dlgOpen&&!craftOpen){campTick(ts);baseTick(ts);zoneTick(ts);baseChores(ts);torchTick(ts);updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
+  radioTick(ts);if(!paused&&!dlgOpen&&!craftOpen&&!uiOpen)updStatus(ts);else if(player)updStatus(0);if(!uiOpen&&!aimMode&&!paused&&!dlgOpen&&!craftOpen){campTick(ts);baseTick(ts);zoneTick(ts);baseChores(ts);torchTick(ts);updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
   updOverlay();updBreath();updNightAudio();updDuck();
   flushDirty(ts);
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
@@ -3557,6 +3563,42 @@ function updHealthBars(){const P=player;let hp=0,hp0=0;P.T.defs.forEach((d,i)=>{
 
 fit();
 initOverlay();
+// ================= player status: icons on top of the screen =================
+const ST_IC={
+ poison:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c-4 0-7 2.9-7 6.6 0 2.3 1.1 4 2.8 5.1V16h8.4v-2.3C17.9 12.6 19 10.9 19 8.6 19 4.9 16 2 12 2zm-3 8.2a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2zm6 0a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2zM8.5 17.5h7V20a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/></svg>',
+ slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 6.5 16 9l-.6 5L12 17.4 8.6 14 8 9z M12 9.8l2 1.3-.3 2.4L12 15l-1.7-1.5-.3-2.4z"/></svg>',
+ acid:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 9.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM10.3 8.4 7.2 3.1A10 10 0 0 0 2 12h6.1a4 4 0 0 1 2.2-3.6zm3.4 0A4 4 0 0 1 15.9 12H22a10 10 0 0 0-5.2-8.9zM10 15.7a4 4 0 0 1-1.9-2.2L3 16.6a10 10 0 0 0 9 5.4 10 10 0 0 0 9-5.4l-5.1-3.1a4 4 0 0 1-1.9 2.2l1.6 3.4a6.5 6.5 0 0 1-5.2 0z"/></svg>',
+ bleed:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5s-6 6.8-6 11.1a6 6 0 0 0 12 0C18 9.3 12 2.5 12 2.5zm-2.3 15.3a3.6 3.6 0 0 1-1.6-3.3h1.6a2 2 0 0 0 .9 1.8z"/></svg>',
+ tired:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h6L3 11h6M12 9h5l-5 6h5M16 2.5h4l-4 4.5h4"/><path d="M4 20h16" stroke-width="2.4"/><path d="M5 20v-4h5" stroke-width="1.6"/></svg>',
+ cold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M4 10.6 7.3 10 6.2 6.8M17.8 17.2 16.7 14l3.3-.6M4 13.4l3.3.6-1.1 3.2M17.8 6.8 16.7 10l3.3.6"/></svg>',
+ wet:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 3s-3.5 4.1-3.5 6.6a3.5 3.5 0 0 0 7 0C10.5 7.1 7 3 7 3zm10 2s-3.5 4.1-3.5 6.6a3.5 3.5 0 0 0 7 0C20.5 9.1 17 5 17 5zm-5 7s-3.5 4.1-3.5 6.6a3.5 3.5 0 0 0 7 0c0-2.5-3.5-6.6-3.5-6.6z"/></svg>'};
+const ST_DEF=[
+ ['poison','Zatrucie!','#9fe04a',true,()=>player.poison>0],
+ ['acid','Skażenie!','#d8e040',true,()=>typeof ZONE!=='undefined'&&ZONE.exp>.04],
+ ['bleed','Krwawienie!','#ff4a3a',true,()=>player.bleed>0],
+ ['cold','Zimno!','#8fc8ff',true,()=>player.tb<35.8],
+ ['slow','Spowolnienie','#d8c9a4',false,()=>player.webT>0||player.legsLost>0||loadKg(player)>capKg(player)],
+ ['tired','Zmęczenie','#e8c060',false,()=>player.exh||player.sta<player.staMax*.22],
+ ['wet','Przemoczenie','#5aa0e0',false,()=>player.wet>45]];
+let stShown='';
+function updStatus(ts){if(!player||!player.alive)return;
+  if(player.bleed>0){player.bleed-=ts;const t=player.T.pidx.torso;if(t!==undefined&&player.att[t]){player.hp[t]-=.012*ts;if(player.hp[t]<=0)kill(player,[0,0,1]);}
+    player.bdrip=(player.bdrip||0)-ts;if(player.bdrip<=0){player.bdrip=22+rnd()*20;spawnP(player.x+(rnd()-.5)*2,player.y+(rnd()-.5)*2,player.z+8,(rnd()-.5)*.2,(rnd()-.5)*.2,0,bloodC(),1,12);}}
+  updStatus.k=(updStatus.k||0)+1;if(updStatus.k%8)return;const on=ST_DEF.filter(d=>{try{return d[4]();}catch(e){return false;}});const key=on.map(d=>d[0]).join(',');if(key===stShown)return;stShown=key;
+  {const o=document.getElementById('ovl'),el=document.getElementById('status');if(o&&o.offsetHeight)el.style.top=(o.offsetTop+o.offsetHeight+8)+'px';}
+  document.getElementById('status').innerHTML=on.map(([k,l,c,hot])=>`<div class="st${hot?' hot':''}" style="--sc:${c}" title="${l}">${ST_IC[k]}<span>${l}</span></div>`).join('');}
+// corpses (and what is left of them) that can still be searched get a bobbing marker, visible from afar
+function drawCorpseMarks(){const t=performance.now()*.004;ctx.save();
+  for(const c of conts){if(c.kind!=='corpse'||!c.g)continue;const has=c.g.items.length>0;if(c.searched&&!has)continue;contPos(c,A3);
+    const d=Math.hypot(A3[0]-player.x,A3[1]-player.y);if(d>260)continue;const P0=proj(A3[0],A3[1],A3[2]+14+Math.sin(t+A3[0])*1.2);
+    if(P0[0]<VIS[0]-10||P0[0]>VIS[2]+10||P0[1]<VIS[1]-10||P0[1]>VIS[3]+10)continue;const a=c.searched?.55:1;
+    ctx.save();ctx.translate(P0[0],P0[1]);ctx.scale(1.7,1.7);const P=[0,0];
+    ctx.globalAlpha=a*.35;ctx.fillStyle='#ffb23a';ctx.beginPath();ctx.arc(P[0],P[1]-3,6,0,6.283);ctx.fill();
+    ctx.globalAlpha=a;ctx.fillStyle='#1a1408';ctx.strokeStyle='#ffb23a';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(P[0]-4,P[1]-7);ctx.lineTo(P[0]+4,P[1]-7);ctx.lineTo(P[0]+4,P[1]-1);ctx.lineTo(P[0]+1.5,P[1]-1);ctx.lineTo(P[0],P[1]+2);ctx.lineTo(P[0]-1.5,P[1]-1);ctx.lineTo(P[0]-4,P[1]-1);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffb23a';ctx.fillRect(P[0]-2,P[1]-5,4,1);ctx.fillRect(P[0]-2,P[1]-3.5,3,1);ctx.restore();
+    const G=proj(A3[0],A3[1],A3[2]);ctx.globalAlpha=a*(.5+.3*Math.sin(t*1.5));ctx.strokeStyle='#ffb23a';ctx.beginPath();ctx.ellipse(G[0],G[1],7,3.5,0,0,6.283);ctx.stroke();}
+  ctx.restore();}
 // ================= crafting, dismantling, base chores, radio signals, thrown torches =================
 // recipes: out, q (how many), need [[id or 'a|b' alternatives, n]], field: can be done anywhere (else only at the workbench)
 const RECIPES=[
