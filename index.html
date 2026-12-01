@@ -77,13 +77,21 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #aimList{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 #aimList button,#aimNo{display:flex;justify-content:space-between;background:#24211b;color:inherit;border:1px solid #4a463c;border-radius:4px;padding:4px 8px;font:inherit;font-size:15px;cursor:pointer;width:100%}
 #aimList button:hover{border-color:#ffcf5a}#aimList button b{color:#ffcf5a;font-family:var(--f-term)}#aimList button:disabled{opacity:.45;cursor:default}#aimList button:disabled b{color:inherit}
-#quest{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:4;max-width:300px;padding:7px 10px;background:rgba(12,11,9,.72);border:1px solid #3a372f;border-radius:4px;font-size:13px;line-height:1.35;color:var(--text,#e8e0c8)}
-#quest b{display:block;color:#ffcf5a;letter-spacing:.06em;font-size:12px;margin-bottom:3px}#quest .dn{color:#7f9a6a;text-decoration:line-through}#quest .opt{color:#a8a08a;font-size:12px;margin-top:3px}#qscan{color:#8fd6ff;font-family:var(--f-term,monospace);margin-top:4px}#qscan:empty{display:none}
+#quest{position:absolute;right:max(10px,env(safe-area-inset-right,0px));top:10px;z-index:4;width:310px;max-width:calc(100% - 20px);display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35;color:var(--text,#e8e0c8)}
+#quest .qc{background:rgba(12,11,9,.78);border:1px solid #3a372f;border-left:3px solid var(--qc,#ffcf5a);border-radius:4px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+#quest .qh{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 5px;cursor:pointer;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,0));user-select:none}
+#quest .qh img{width:34px;height:34px;border-radius:3px;object-fit:cover;border:1px solid #57513f;flex:none}
+#quest .qh .qw{flex:1;min-width:0}#quest .qh .qf{display:block;font-family:var(--f-term);font-size:15px;color:#b9a77a;letter-spacing:.06em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quest .qh .qt{display:block;font-family:var(--f-term);color:var(--qc,#ffcf5a);letter-spacing:.1em;font-size:17px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quest .qh .qa{color:#8a8270;font-size:12px;flex:none}#quest .qb{padding:4px 10px 7px}#quest .qc.min .qb{display:none}
+#quest .qc.new{animation:qNew 1.6s ease-out 2}@keyframes qNew{0%{box-shadow:0 0 0 0 rgba(255,207,90,.8)}100%{box-shadow:0 0 0 10px rgba(255,207,90,0)}}
+#quest .dn{color:#7f9a6a;text-decoration:line-through}#quest .opt{color:#a8a08a;font-size:12px;margin-top:3px}#qscan{color:#8fd6ff;font-family:var(--f-term,monospace);margin-top:4px}#qscan:empty{display:none}
 #talk{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:7;width:min(560px,calc(100% - 32px));background:rgba(14,13,10,.95);border:1px solid #ffcf5a;border-radius:6px;padding:10px 14px;color:var(--text,#e8e0c8)}
+#talk .tp{float:left;width:64px;height:64px;border-radius:4px;border:1px solid #6c6858;object-fit:cover;margin:0 12px 6px 0}#talk button{clear:both}
 #talk b{color:#ffcf5a;letter-spacing:.06em;font-size:13px}#talk p{margin:6px 0 10px;white-space:pre-line;font-size:15px;line-height:1.4}#talk button{background:#24211b;color:inherit;border:1px solid #4a463c;border-radius:4px;padding:4px 14px;font:inherit;cursor:pointer}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .55s;z-index:8}#fade.on{opacity:1}
 #log .radio{color:#8fd6ff}
-@media (max-width:700px){#quest{font-size:11px;max-width:190px}}
+@media (max-width:700px){#quest{font-size:11px;width:210px}#quest .qh img{width:26px;height:26px}#quest .qh .qt{font-size:15px}}
 #keypad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:rgba(14,13,10,.96);border:1px solid var(--amber,#e8a63a);border-radius:6px;padding:12px 16px;color:var(--text,#e8e0c8);text-align:center;min-width:240px}
 #kpDials{display:flex;gap:10px;justify-content:center;margin:8px 0}
 #kpDials .dial{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -172,7 +180,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
 #hud button.on{background:linear-gradient(#7a1d12,#45100a);border-color:#ff6a4a;color:#fff;box-shadow:0 0 8px #ff3b1a99}
 #hud button:hover{border-color:#ffb23a}
 #hud kbd{color:#ff5a43;font-family:var(--f-term);margin-right:5px}
-#top h1,#ovl .lbl,#quest b{font-family:var(--f-term);letter-spacing:.14em}
+#top h1,#ovl .lbl{font-family:var(--f-term);letter-spacing:.14em}
 
 /* pause menu and dialogue window */
 #pause{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(4,4,3,.62);backdrop-filter:blur(2px)}
@@ -199,7 +207,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div id="vig"></div>
     <div id="tip" hidden></div>
     <div id="quest" aria-label="Zadanie"></div>
-    <div id="talk" hidden><b>KWATERMISTRZ</b><p></p><button id="talkOk">Dalej</button></div>
+    <div id="talk" hidden><img class="tp" src="assets/portret_kwatermistrz.jpg" alt=""><b>KWATERMISTRZ</b><p></p><button id="talkOk">Dalej</button></div>
     <div id="fade"></div>
     <div id="aimPanel" hidden><div class="lbl" id="aimTitle">CEL</div><p class="ah">Czas stoi. Wybierz, w co strzelasz (klik na liście albo na ciele wroga). Esc: rezygnujesz.</p><div id="aimList"></div><button id="aimNo">Anuluj</button></div>
     <div id="keypad" hidden><div class="lbl">SEJF · SZYFR</div><div id="kpDials"></div><p id="kpHint"></p><div class="kpb"><button id="kpOk">Otwórz</button><button id="kpNo">Odejdź</button></div></div>
@@ -3072,13 +3080,20 @@ function questTarget(){if(CUR==='baza'){if(MISSION.step===2||MISSION.step===3){c
   if(MISSION.step===0){const d=MOBJ.find(m=>m.kind==='drone');return d&&[d.x,d.y,'wrak drona'];}
   if(MISSION.step===1){const sc=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Sejf sklepowy');return sc&&[objs[sc.oi].cx,objs[sc.oi].cy,'sejf w pawilonie'];}
   const e=MOBJ.find(m=>m.kind==='exit'&&m.open);return e&&[e.x,e.y,'brama'];}
-function updQuest(){const el=document.getElementById('quest');if(!el)return;const s=MISSION.step,ok=b=>b?'✔':'•';let h='';
-  if(!MISSION.done){h=`<b>OGNIWO Z KURIERA</b><div class="${s>0?'dn':''}">${ok(s>0)} Znajdź wrak drona kurierskiego</div>`;
-    if(s>=1)h+=`<div class="${s>1?'dn':''}">${ok(s>1)} Zdobądź ogniwo z sejfu w pawilonie (klucz ma któryś złomiarz)</div>`;
-    if(s>=2)h+=`<div class="${s>3?'dn':''}">${ok(s>3)} ${CUR==='baza'?'Oddaj ogniwo Kwatermistrzowi':'Wróć przez bramę do bazy'}</div>`;}
-  else h=`<b>${CUR==='baza'?'BAZA: OSTATNI PERON':'WYPAD PO ZAPASY'}</b><div>${CUR==='baza'?'• Brama w tunelu: wyjście na Kolejową':'• Wróć przez bramę na wschodnim końcu ulicy'}</div>`;
-  if(campQ.got)h+=`<div class="opt">• Jaskinia: odnajdź Burego (wejście zasypane — wróć później)</div>`;
-  h+=`<div class="opt ${MISSION.gland?'dn':''}">${ok(MISSION.gland)} Dodatkowe: zabij pająka z dachu i przynieś gruczoł jadowy</div><div id="qscan"></div>`;el.innerHTML=h;}
+// quests: one window per person who gave them, with their portrait; click the header to fold a window
+const QMIN=(()=>{try{return JSON.parse(localStorage.getItem('op_qmin')||'{}');}catch(e){return {};}})(),QSEEN={};
+function questCard(id,who,role,img,col,title,body){const fresh=!QSEEN[id];QSEEN[id]=1;
+  return `<div class="qc${QMIN[id]?' min':''}${fresh&&ready?' new':''}" data-q="${id}" style="--qc:${col}"><div class="qh" title="Kliknij, żeby zwinąć lub rozwinąć">${img?`<img src="${img}" alt="">`:''}<span class="qw"><span class="qf">${who} · ${role}</span><span class="qt">${title}</span></span><span class="qa">${QMIN[id]?'▸':'▾'}</span></div><div class="qb">${body}</div></div>`;}
+function updQuest(){const el=document.getElementById('quest');if(!el)return;const s=MISSION.step,ok=b=>b?'✔':'•';let b='',t,h='';
+  if(!MISSION.done){t='OGNIWO Z KURIERA';b=`<div class="${s>0?'dn':''}">${ok(s>0)} Znajdź wrak drona kurierskiego</div>`;
+    if(s>=1)b+=`<div class="${s>1?'dn':''}">${ok(s>1)} Zdobądź ogniwo z sejfu w pawilonie (klucz ma któryś złomiarz)</div>`;
+    if(s>=2)b+=`<div class="${s>3?'dn':''}">${ok(s>3)} ${CUR==='baza'?'Oddaj ogniwo Kwatermistrzowi':'Wróć przez bramę do bazy'}</div>`;}
+  else{t=CUR==='baza'?'BAZA: OSTATNI PERON':'WYPAD PO ZAPASY';b=`<div>${CUR==='baza'?'• Brama w tunelu: wyjście na Kolejową':'• Wróć przez bramę na wschodnim końcu ulicy'}</div>`;}
+  b+=`<div class="opt ${MISSION.gland?'dn':''}">${ok(MISSION.gland)} Dodatkowe: zabij pająka z dachu i przynieś gruczoł jadowy</div><div id="qscan"></div>`;
+  h+=questCard('kw','Kwatermistrz','radio',ASSET+'portret_kwatermistrz.jpg','#ffcf5a',t,b);
+  if(campQ.got)h+=questCard('kr','Kreska','złomiarka',ASSET+'portret_kreska.jpg','#e8875a','ZAGINIONY BURY',`<div>• Odnajdź Burego w jaskini po prawej stronie mapy</div><div class="opt">• Wejście zasypane — wróć później</div>`);
+  el.innerHTML=h;}
+document.getElementById('quest').addEventListener('click',e=>{const hd=e.target.closest('.qh');if(!hd)return;const id=hd.parentNode.dataset.q;QMIN[id]=!QMIN[id];try{localStorage.setItem('op_qmin',JSON.stringify(QMIN));}catch(_){}updQuest();});
 let scanT=0;
 function scannerTxt(){const t=questTarget();if(!t||!(countItem(player.inv,'skaner')>0))return '';const dx=t[0]-player.x,dy=t[1]-player.y,d=Math.hypot(dx,dy);
   const sx=(dx-dy)*2,sy=dx+dy,a=Math.atan2(sy,sx),ar='→↘↓↙←↖↑↗'[((Math.round(a/(Math.PI/4))%8)+8)%8];return ` · ${t[2]}: ${Math.round(d/10)} m ${ar}`;}
