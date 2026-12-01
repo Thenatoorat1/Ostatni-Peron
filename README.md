@@ -39,3 +39,7 @@ Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/
 - **Rozkładanie i wytwarzanie:** w plecaku przyciski „⚒ Wytwarzanie” i „Rozłóż” (ubrania tniesz na szmaty w terenie). Przy warsztacie w bazie (F) wszystkie receptury i rozkładanie każdej rzeczy na części. Receptury: `RECIPES`, części: `DISM` w `index.html`.
 - **Baza:** generator zużywa paliwo (zatankuj F z kanistrem; zapas w składziku obok generatora, Kwatermistrz sam dolewa), beczka na deszczówkę przy słupie z rynną (wkład filtra robisz przy warsztacie), warsztat stoi przy terminalu, skrzynie przy stole Kwatermistrza. W bazie broń jest schowana.
 - **Terminal radiowy:** „Wyszukaj sygnał” — pierwszy namiar daje zadanie „Skrytka Szczura” na Kolejowej.
+
+## Historia wersji
+- **0.10.0** — wytwarzanie i rozkładanie przy warsztacie, paliwo generatora i składzik kanistrów, beczka na deszczówkę z filtrem, terminal radiowy (Skrytka Szczura), rzut pochodnią, baza bez broni, tory obniżone i portal tunelu, mechaniczny kleszcz przy wraku drona bojowego, zadania w okienkach zleceniodawców, znacznik zwłok, ikony stanu postaci i krwawienie.
+- **0.9.0** — ekran startowy z logo, DEMO i ustawieniami.
