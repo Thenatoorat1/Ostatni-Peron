@@ -2791,7 +2791,9 @@ function initSecrets(){
   SECRET.code=String(1000+((rnd()*9000)|0));
   for(const c of conts){if(c.kind==='obj'){const n=objs[c.oi].name;if(n==='Sejf'){c.lock='code';c.locked=true;}if(n==='Sejf sklepowy'){c.lock='key';c.locked=true;}}}
   const hide=conts.filter(c=>!c.lock&&c.kind!=='corpse');const h=hide[(rnd()*hide.length)|0];if(h){h.g.items.length=0;rollLoot(h.g,['personal'],1);addItem(h.g,'code_note',1);}
-  const hum=chars.filter(c=>c!==player&&c.kind==='human');const k=hum[(rnd()*hum.length)|0];if(k&&k.inv)addItem(k.inv,'safe_key',1);
+  // the key goes to one of the hostile scrappers (never to Kreska, Zawias or the Quartermaster), and it always fits in his pockets
+  const hum=chars.filter(c=>c!==player&&c.kind==='human'&&!c.friend&&!c.camp&&c.team!==1&&c.inv);const k=hum[(rnd()*hum.length)|0];
+  if(k){if(addItem(k.inv,'safe_key',1)){k.inv.items.pop();addItem(k.inv,'safe_key',1);}k.hasKey=true;}
 }
 function openSafe(c){c.locked=false;const o=objs[c.oi];for(const ly of o.layers){if(!ly.safe)continue;const on=ly.safe==='open';ly.hide=!on;ly.ghost=!on;}dirty(o.x0,o.y0,o.x0+o.w,o.y0+o.h);shadowDirty=true;sfx('sejf_otwarcie',o.cx,o.cy,4,.9);noise(o.cx,o.cy,0,30,player);}
 function trySafe(c){
@@ -3294,7 +3296,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.10.0';
+const GAME_VERSION='0.10.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
