@@ -2976,7 +2976,11 @@ function spiderAI(ch,ts){
 const TIK={dead:false};
 function tickSparks(x,y,z,dir,n){for(let k=0;k<n;k++){const v=rnd();spawnP(x,y,z,dir[0]*(.3+rnd())*.9+(rnd()-.5)*.9,dir[1]*(.3+rnd())*.9+(rnd()-.5)*.9,.3+rnd()*.9,
   v<.55?rgb(255,200+v*90,90+v*80):v<.8?rgb(60,58,54):rgb(28,26,22),1,v<.55?6:14);}}
-function tickHome(){const m=MOBJ.find(o=>o.kind==='drone');const c=m?[m.x,m.y]:DRONE_PT.slice();return {c,hide:[c[0]-6,c[1]-6],top:m?9:0};}
+// home: the big crashed combat drone in the acid fog; the tick lurks on the side away from the camera and guards the loot
+function tickHome(){const o=objs.find(q=>q.name==='Wrak drona bojowego');if(!o||!o.fp){const c=DRONE_PT.slice();return {c,hide:[c[0]-6,c[1]-6],top:0,r:40};}
+  const f=o.fp,c=[(f[0]+f[2])/2,(f[1]+f[3])/2],lx=f[2]-f[0],ly=f[1]-f[3];
+  // behind = the low x / low y side; the long side of the wreck hides it best
+  const hide=(f[2]-f[0])<(f[3]-f[1])?[f[0]-4,c[1]]:[c[0],f[1]-4];return {c,hide,top:20,r:62};}
 function spawnTick(){if(CUR!=='ulica'||TIK.dead||!TYPES.tik||chars.some(c=>c.kind==='tick'))return;
   const H=tickHome(),t=mkChar('Mechaniczny kleszcz','tik',H.hide[0],H.hide[1],0,0,2);t.canShoot=false;t.tk='hide';t.dir=dirTo(1,1);
   t.inv=mkGrid(4,3,'Kleszcz');addItem(t.inv,'servos',1);addItem(t.inv,'energy_cell',2);chars.push(t);}
@@ -2994,12 +2998,16 @@ function tickAI(ch,ts){
     if(f>=1){ch.leap=null;sfx('metal',ch.x,ch.y,ch.z,.35);const t=L.tg;if(t&&t.alive&&Math.hypot(t.x-ch.x,t.y-ch.y)<10&&Math.abs(t.z-ch.z)<8)tickHit(ch,t,true);}
     return;}
   if(ch.tk==='hide'){ch.moving=false;ch.x=H.hide[0];ch.y=H.hide[1];ch.z=0;ch.dir=dirTo(1,1);
-    if(tg&&Math.hypot(tg.x-H.c[0],tg.y-H.c[1])<46)ch.tk='wake';return;}
+    if(tg&&(Math.hypot(tg.x-H.c[0],tg.y-H.c[1])<H.r||(searchSt&&searchSt.c&&searchSt.c.fixed==='drone')))ch.tk='wake';return;}
   if(ch.tk==='wake'){ // out of hiding: up onto the wreck, screeching
     ch.tk='perch';ch.perch=26;sfx('tik_pisk',ch.x,ch.y,ch.z,1);if(H.top>0)tickLeap(ch,H.c[0],H.c[1],H.top,null,5);
-    if(tg&&Math.hypot(tg.x-ch.x,tg.y-ch.y)<200)log('Zza wraku drona wyskakuje coś metalowego — piszczy jak zwierzę i zgrzyta jak maszyna!','hit');return;}
+    if(tg&&Math.hypot(tg.x-ch.x,tg.y-ch.y)<200)log('Zza wraku drona bojowego wyskakuje coś metalowego — piszczy jak zwierzę i zgrzyta jak maszyna! Pilnuje wraku.','hit');return;}
+  if(ch.tk==='back'){ // the intruder ran off: back to its hiding place behind the wreck
+    const hx=H.hide[0]-ch.x,hy=H.hide[1]-ch.y;if(Math.hypot(hx,hy)<3){ch.tk='hide';ch.moving=false;return;}
+    if(tg&&Math.hypot(tg.x-H.c[0],tg.y-H.c[1])<H.r){ch.tk='fight';return;}spGo(ch,H.hide[0],H.hide[1],.45,ts,true);return;}
   if(!tg){ch.moving=false;return;}
   const dx=tg.x-ch.x,dy=tg.y-ch.y,d=Math.hypot(dx,dy)||1;
+  if(ch.tk==='fight'&&Math.hypot(tg.x-H.c[0],tg.y-H.c[1])>H.r*2.6&&d>40){ch.tk='back';sfx('tik_pisk2',ch.x,ch.y,ch.z,.6);return;}
   if(ch.tk==='perch'){ch.moving=false;ch.dir=dirTo(dx,dy);if(ch.perch<=0){ch.tk='fight';ch.leapCd=150;sfx('tik_pisk2',ch.x,ch.y,ch.z,1);tickLeap(ch,tg.x-dx/d*4,tg.y-dy/d*4,tg.z,tg);}return;}
   if(ch.chT<=0){ch.chT=200+rnd()*220;sfx(rnd()<.5?'tik_pisk':'tik_pisk2',ch.x,ch.y,ch.z,.8);}
   if(ch.biteT>0){ch.moving=false;ch.dir=dirTo(dx,dy);return;}
