@@ -58,6 +58,22 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #title .foot{position:absolute;z-index:2;bottom:12px;left:0;right:0;text-align:center;font-family:var(--f-term);font-size:17px;color:#8f8467;letter-spacing:.08em;padding:0 16px}
 #pause.fromTitle{position:fixed;z-index:110}
 @media (max-height:620px){#title .logo{width:min(560px,80vw,80vh)}#title button{min-height:42px;font-size:19px}}
+#weapons.stowed{opacity:.4;filter:grayscale(.7)}
+#craft,#radioP{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:rgba(4,4,3,.55)}
+#craft .pbox,#radioP .pbox{background:linear-gradient(#3b3a35,#22211d);border:3px solid #6c6858;border-radius:10px;box-shadow:0 10px 40px #000,inset 0 0 12px #000;padding:12px 16px;color:#e7dcc0}
+.cbox{width:min(980px,calc(100% - 24px));max-height:calc(100% - 24px);display:flex;flex-direction:column}
+.ovp .ch{display:flex;align-items:center;justify-content:space-between;gap:10px}.ovp h2{margin:0;font-family:var(--f-term);font-weight:400;font-size:30px;letter-spacing:.22em;color:var(--amber)}
+.ovp .ch button,.ovp .pbtn button,.crow button{background:linear-gradient(#4b493f,#2a2822);color:#e7dcc0;border:2px solid #6c6858;border-bottom-color:#15140f;border-radius:5px;font-family:var(--f-ui);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;cursor:pointer}
+.ovp button:hover:not(:disabled){border-color:#ffb23a}.ovp button:disabled{opacity:.45;cursor:default}.ovp kbd{color:#ff5a43;font-family:var(--f-term);margin-right:6px}
+#crHint{margin:4px 0 8px;font-size:14px;color:#a8a08a}.ccols{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;overflow:auto;min-height:0}
+.ccols h3{margin:0 0 6px;font-family:var(--f-term);font-weight:400;font-size:20px;letter-spacing:.14em;color:#b9a77a}
+.crow{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:6px 8px;margin-bottom:5px;background:rgba(0,0,0,.28);border:1px solid #4a463c;border-radius:5px}
+.crow.off{opacity:.55}.cic{display:block;margin:auto;background-repeat:no-repeat;image-rendering:auto}
+.cinfo{display:flex;flex-direction:column;gap:1px;min-width:0}.cinfo b{font-size:16px;color:#ffe2a8}.cinfo span{font-size:13px}.cinfo i{font-style:normal}.cinfo i.ok{color:#9fdc6a}.cinfo i.no{color:#d47a5c}.cinfo em{font-size:12px;color:#8f8770}
+.cemp{color:#8f8770;font-size:14px}@media (max-width:760px){.ccols{grid-template-columns:1fr}}
+.rbox{width:min(620px,calc(100% - 24px))}.rscr{margin:10px 0;background:#050d05;border:3px solid #5a574d;border-radius:8px;box-shadow:inset 0 0 16px #000;padding:10px 12px;font-family:var(--f-term);color:#7dff7a}
+.rtop{display:flex;justify-content:space-between;font-size:17px;color:#58c856}.rtop b{font-weight:400;color:#b6ff9a}.rbar{height:8px;background:#0e200e;border:1px solid #2c5a2a;margin:8px 0}.rbar i{display:block;height:100%;width:0;background:#6dff6a;box-shadow:0 0 8px #6dff6a}
+#rLog{margin:0;white-space:pre-wrap;font-family:var(--f-term);font-size:20px;line-height:1.2;min-height:120px;text-shadow:0 0 6px rgba(110,255,100,.45)}
 #loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-term);font-size:30px;color:var(--green);background:var(--bg)}
 #hud{flex:none;display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:linear-gradient(var(--metal-hi),var(--metal-lo));border-top:3px solid var(--edge)}
 #log{flex:1 1 300px;min-width:0;height:92px;box-sizing:border-box;background:var(--term);border:3px solid #191812;border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.9);padding:6px 12px;font-family:var(--f-term);font-size:19px;line-height:1.1;color:var(--green);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
@@ -231,11 +247,16 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
+    <div id="craft" class="ovp" hidden><div class="pbox cbox"><div class="ch"><h2 id="crTitle">WARSZTAT</h2><button id="crClose"><kbd>Esc</kbd>Zamknij</button></div><p id="crHint"></p>
+      <div class="ccols"><section><h3>Wytwarzanie</h3><div id="crMake"></div></section><section><h3>Rozkładanie na części</h3><div id="crDism"></div></section></div></div></div>
+    <div id="radioP" class="ovp" hidden><div class="pbox rbox"><div class="ch"><h2>TERMINAL RADIOWY</h2><button id="rClose"><kbd>Esc</kbd>Zamknij</button></div>
+      <div class="rscr"><div class="rtop"><span>ODBIORNIK KF · ANTENA: SZYB WENT.</span><b id="rFreq">7.000 MHz</b></div><div class="rbar"><i id="rBar"></i></div><pre id="rLog"></pre></div>
+      <div class="pbtn"><button id="rScan">📡 Wyszukaj sygnał</button></div></div></div>
     <div id="dead" hidden><div>NIE ŻYJESZ · R</div></div>
     <section id="inv" hidden aria-label="Ekwipunek">
       <div class="wrap">
         <div class="pane bag"><div class="ph"><h3>PLECAK</h3><span id="bagKg"></span></div><div class="grid" id="gPlayer"></div>
-          <div class="bagb"><button id="bUse">Użyj</button><button id="bCraft" title="Huba + piołun + krwawnik">⚗ Odtrutka</button><button id="bSplit">Podziel</button><button id="bTrash" title="Wyrzuć">✕ Wyrzuć</button></div></div>
+          <div class="bagb"><button id="bUse">Użyj</button><button id="bCraft" title="Bandaże, odtrutka, mołotow… (przy warsztacie w bazie więcej)">⚒ Wytwarzanie</button><button id="bDism" title="Rozłóż zaznaczony przedmiot na części">Rozłóż</button><button id="bSplit">Podziel</button><button id="bTrash" title="Wyrzuć">✕ Wyrzuć</button></div></div>
         <div class="pane hero"><div class="ph"><h3>TY</h3><span id="heroHp"></span></div><div class="hpbar"><i id="heroHpB"></i></div>
           <div id="slots"><div class="col" id="slotsL"></div><div class="fig"><div id="heroFig"></div></div><div class="col" id="slotsR"></div></div>
           <div id="invStats"></div></div>
@@ -793,7 +814,7 @@ function scorchGround(x,y,r){const g=objs[0],P=proj(x,y,0),rx=r*2.6+2,ry=r*1.4+2
 
 
 // ================= audio (sounds and music generated in Magnific) =================
-const SFX_FILES=['tik_cios','tik_cios2','tik_kroki','tik_pisk','tik_pisk2','tik_skok','tik_smierc','kwas_opary','maska_oddech','kaszel','kaszel2','maska_zaloz','portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
+const SFX_FILES=['tankowanie','warsztat','radio_szukaj','pochodnia_rzut','tik_cios','tik_cios2','tik_kroki','tik_pisk','tik_pisk2','tik_skok','tik_smierc','kwas_opary','maska_oddech','kaszel','kaszel2','maska_zaloz','portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
 let fireGain=null,AC=null,SFX={},musicEl=null,sfxGain=null,musicGain=null,voiceGain=null,masterGain=null,muted=false,audioStarting=false;
 // volume settings (pause menu), kept between sessions
 const VOL={master:1,music:.6,sfx:.85,voice:1};try{Object.assign(VOL,JSON.parse(localStorage.getItem('op_vol')||'{}'));}catch(e){}
@@ -1115,8 +1136,8 @@ const LOOT={
   military:[['ammo_762',3],['ammo_shell',2.5],['grenade',1],['molotov',1.2],['charge',.4],['mre',1.5],['dog_tags',1],['walkie_talkie',.6],['bandage',1.5]],
   clothes:[['jacket',1.2],['hat',1.5],['gloves',1.5],['raincoat',1],['rags',2]],
   shop:[['chocolate',2],['energy_bar',2],['soda_can',2],['canned_soup',1.5],['crackers',1.5],['batteries',1],['water_bottle',1.5],['vodka',1],['painkillers',.6]],
-  car:[['fuel_can',1],['rope',1],['duct_tape',1],['map',.8],['rags',1],['first_aid_kit',.5],['ammo_shell',1],['gloves',.6]],
-  barrel:[['scrap_metal',2],['rags',1.5],['nuts_bolts',1.5],['copper_wire',1],['ammo_762',.6],['molotov',.4]],
+  car:[['fuel_can',2.5],['rope',1],['duct_tape',1],['map',.8],['rags',1],['first_aid_kit',.5],['ammo_shell',1],['gloves',.6]],
+  barrel:[['fuel_can',.8],['scrap_metal',2],['rags',1.5],['nuts_bolts',1.5],['copper_wire',1],['ammo_762',.6],['molotov',.4]],
   trash:[['rags',3],['soda_can',2],['crackers',1],['scrap_metal',2],['batteries',1],['glue',.8],['copper_wire',1.2],['duct_tape',.8],['canned_food',.5],['water_bottle',.4],['family_photo',.3]],
   personal:[['family_photo',1],['locket',.8],['painkillers',1],['vodka',1],['hat',.8],['gloves',.6],['chocolate',1],['map',.5],['jacket',.5]],
 };
@@ -1136,7 +1157,11 @@ function initContainers(){
   conts=[];
   for(const b of blds){const names=PROP_NAMES[b.name]||[];b.props.forEach((p,i)=>{const d=names[i];if(!d)return;const g=mkGrid(d[2],d[3],d[0]);rollLoot(g,d[1],2+((rnd()*3)|0));conts.push({name:d[0],kind:'prop',b,p,g,searched:false});});}
   objs.forEach((o,oi)=>{const d=OBJ_CONT[o.name];if(!d||!o.fp)return;const g=mkGrid(d[2],d[3],d[0]);rollLoot(g,d[1],1+((rnd()*3)|0));conts.push({name:d[0],kind:'obj',oi,g,searched:false});});
+  if(CUR==='baza'){const st=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Składzik paliwa');if(st){st.g.items=[];st.searched=true;for(let i=0;i<(BASE.store===undefined?1:BASE.store);i++)addItem(st.g,'fuel_can',1);}return;}
   if(CUR!=='ulica')return;
+  {const cands=conts.filter(c=>c.kind==='obj'&&['Beczka','Wrak samochodu','Kontener na śmieci'].includes(objs[c.oi].name));for(let i=0;i<3&&cands.length;i++){const c=cands.splice((rnd()*cands.length)|0,1)[0];addItem(c.g,'fuel_can',1);}}
+  {let sc=null,sd=1e9;for(const c of conts){if(c.kind!=='obj'||objs[c.oi].name!=='Skrzynie'||c.fixed)continue;const f=objs[c.oi].fp,d=Math.hypot((f[0]+f[2])/2,(f[1]+f[3])/2);if(d<sd){sd=d;sc=c;}}
+   if(sc&&SIG.found&&!SIG.done){sc.fixed='stash';sc.name='Skrytka Szczura';sc.g=mkGrid(7,4,'Skrytka Szczura');sc.searched=false;for(const [id,q] of [['ammo_762',30],['fuel_can',2],['gas_filter',1],['first_aid_kit',1],['rocket',1],['water_filter',1]])addItem(sc.g,id,q);}}
   const dr=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Wrak drona bojowego');
   if(dr){dr.fixed='drone';if(WST.drone){dr.g.items=[];dr.searched=true;}else{for(const [id,q] of [['drone_core',1],['servos',1],['armor_plate',1],['target_mod',1],['energy_cell',6]])addItem(dr.g,id,q);}}
   const rb=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Wrak robota');
@@ -1320,6 +1345,7 @@ function pickWorld(bx,by){
   const df=(bx-OX)/2,s=by-OY;return [(s+df)/2,(s-df)/2,0];
 }
 function playerFire(bx,by){if(player&&player.climb)return;
+  if(CUR==='baza'){if(!uiOpen&&performance.now()-(playerFire.t||0)>4000){playerFire.t=performance.now();log('W bazie broń zostaje schowana. Tu się nie strzela — wyciągniesz ją za bramą.');}return;}
   if(uiOpen)return;if(searchSt){searchSt=null;}
   if(!player.alive){log('Nie żyjesz. Naciśnij R, żeby zacząć od nowa.');return;}
   if(cool>0)return;const T=forcedShot?forcedShot.T:pickWorld(bx,by);if(!T)return;const w=WEAP[cur];
@@ -1395,7 +1421,7 @@ function gStep(g,ts,real){
   let nz=g.z+g.vz*ts;if(!free(g.x,g.y,nz)){g.boom=1;if(g.vz<-.3&&!g.molo)bump();g.vz*=-.3;g.vx*=.7;g.vy*=.7;nz=g.z;}g.z=nz;
 }
 function simGrenade(L,molo){const g={x:L.M[0],y:L.M[1],z:L.M[2],vx:L.v[0],vy:L.v[1],vz:L.v[2],fuse:110,molo},pts=[];for(let s=0;s<(molo?300:110);s++){gStep(g,1,false);if(molo&&g.boom)break;if(g.x<0||g.y<0||g.x>=W||g.y>=D)break;if(s%2===0)pts.push(g.x,g.y,g.z);}return {pts,end:[g.x,g.y,g.z]};}
-function updGrenades(ts){for(let k=grenades.length-1;k>=0;k--){const g=grenades[k];gStep(g,ts,true);if(g.rocket){if(g.boom||g.fuse<=0){explode(g.x,g.y,g.z,40,3.4);boomFx(g.x,g.y,g.z,1.15);sfx('rakieta_wybuch',g.x,g.y,g.z,1);grenades.splice(k,1);continue;}const P=proj(g.x,g.y,g.z);smoke.push({x:P[0],y:P[1],r:1.5+rnd()*2,vr:.14,a:.4,vx:(rnd()-.5)*.2,vy:-.08,c:'150,146,138'});fire.push({x:P[0],y:P[1],r:1.2+rnd(),a:.8,vx:0,vy:0});continue;}if(g.molo){if(g.boom){moloBurst(g.x,g.y,g.z,[g.vx,g.vy,g.vz]);grenades.splice(k,1);}else if(g.x<0||g.y<0||g.x>=W||g.y>=D)grenades.splice(k,1);continue;}if(g.fuse<=0||g.x<0||g.y<0||g.x>=W||g.y>=D){if(g.fuse<=0)explode(g.x,g.y,g.z,20,2.4);grenades.splice(k,1);}}}
+function updGrenades(ts){for(let k=grenades.length-1;k>=0;k--){const g=grenades[k];gStep(g,ts,true);if(g.torch){const P=proj(g.x,g.y,g.z);fire.push({x:P[0],y:P[1],r:1+rnd()*1.4,a:.9,vx:0,vy:-.2});if(g.boom||(g.z<.6&&Math.hypot(g.vx,g.vy)<.05)){landTorch(g);grenades.splice(k,1);}else if(g.x<0||g.y<0||g.x>=W||g.y>=D)grenades.splice(k,1);continue;}if(g.rocket){if(g.boom||g.fuse<=0){explode(g.x,g.y,g.z,40,3.4);boomFx(g.x,g.y,g.z,1.15);sfx('rakieta_wybuch',g.x,g.y,g.z,1);grenades.splice(k,1);continue;}const P=proj(g.x,g.y,g.z);smoke.push({x:P[0],y:P[1],r:1.5+rnd()*2,vr:.14,a:.4,vx:(rnd()-.5)*.2,vy:-.08,c:'150,146,138'});fire.push({x:P[0],y:P[1],r:1.2+rnd(),a:.8,vx:0,vy:0});continue;}if(g.molo){if(g.boom){moloBurst(g.x,g.y,g.z,[g.vx,g.vy,g.vz]);grenades.splice(k,1);}else if(g.x<0||g.y<0||g.x>=W||g.y>=D)grenades.splice(k,1);continue;}if(g.fuse<=0||g.x<0||g.y<0||g.x>=W||g.y>=D){if(g.fuse<=0)explode(g.x,g.y,g.z,20,2.4);grenades.splice(k,1);}}}
 
 // ================= explosions =================
 function explode(x,y,z,r,pow){
@@ -1548,7 +1574,7 @@ function rotFire(){
   const rg=a=>{const o=a.slice();for(let cy=0;cy<GN;cy++)for(let cx=0;cx<GN;cx++)a[cx*GN+(GN-1-cy)]=o[cy*GN+cx];};
   rg(gFuel);rg(gFire);rg(gLiq);rg(heatT);rg(heatZ);gBurn=gBurn.map(c=>(c%GN)*GN+(GN-1-((c/GN)|0)));
   for(const p of pools)rotXY(p,'x','y');
-  rotLadder();for(const p of plants)rotXY(p,'x','y');for(const m of MOBJ)rotXY(m,'x','y');for(const p of portalFx)rotXY(p,'x','y');for(const w of webs){rotXY(w,'x','y');const a=w.vx;w.vx=-w.vy;w.vy=a;}
+  rotLadder();for(const p of plants)rotXY(p,'x','y');for(const t of TORCHES)rotXY(t,'x','y');for(const m of MOBJ)rotXY(m,'x','y');for(const p of portalFx)rotXY(p,'x','y');for(const w of webs){rotXY(w,'x','y');const a=w.vx;w.vx=-w.vy;w.vy=a;}
   RH.clear();for(const ch of chars){ch.leap=null;ch.wT=0;if(ch.cling==='wall')snapWall(ch);if(ch.cling==='roof')ch.rz=0;}
   for(let i=0;i<nb;i++){const ob=objs[bOi[i]],k=bK[i],x=k%ob.w;bK[i]=k-x+(ob.w-1-x);}
 }
@@ -1614,6 +1640,7 @@ function playerLook(ch){
   if(!ch.T.sets)return;
   const hi=handOf(ch),hand=hi===ch.T.pidx.armL?'L':'R',w=WEAP[cur].id;let st='one'+hand,wn=null;
   if(!ch.alive||hi<0)st='rifle';
+  else if(CUR==='baza'&&ch===player){}
   else if((w==='rifle'||w==='shotgun')&&ch.canShoot&&countItem(ch.inv,w)){st='rifle';wn=w==='rifle'?'w_rifle':'w_shotgun';}
   else if(HEAVY_W[w]&&ch.canShoot&&countItem(ch.inv,w)){st='rifle';wn=w==='minigun'&&mgSpin>0&&((performance.now()/(mgSpin>=1?35:70))|0)&1?'w_minigun2':HEAVY_W[w];}
   else if(w==='grenade'){if(countItem(ch.inv,'grenade'))wn='w_gren';}
@@ -1957,12 +1984,12 @@ function initLights(){
   for(const L of lights)lightPos(L);
 }
 function countMat(o,m,li){const ly=o.layers[li];let n=0;for(let k=0;k<ly.col.length;k++)if(ly.col[k]&&ly.mt&&ly.mt[k]===m)n++;return n;}
-function lightPos(L){const o=objs[L.oi];if(L.kind==='fire'){L.x=o.cx;L.y=o.cy;L.z=o.cz*2+1;return;}const el=L.kind==='portal'&&o.layers.find(l=>l.energy),ly=el||o.layers[0];let sx=0,sd=0,sz=0,n=0;L.px=[];
+function lightPos(L){if(L.kind==='torch')return;const o=objs[L.oi];if(L.kind==='fire'){L.x=o.cx;L.y=o.cy;L.z=o.cz*2+1;return;}const el=L.kind==='portal'&&o.layers.find(l=>l.energy),ly=el||o.layers[0];let sx=0,sd=0,sz=0,n=0;L.px=[];
   for(let k=0;k<ly.col.length;k++){if(!ly.col[k]||(!el&&ly.mt[k]!==M_GLASS))continue;const u=k%o.w,v=(k/o.w)|0;sx+=o.x0+u;sd+=ly.dep[k];sz+=ly.zh[k];n++;if(L.kind==='lamp')L.px.push(k);}
   if(!n){L.broken=true;return;}toWorld(sx/n,sd/n,sz/n,TW);L.x=TW[0];L.y=TW[1];L.z=TW[2];L.cnt=n;}
 function updLights(ts){
   for(const L of lights){
-    if(L.broken){if(L.on)setLight(L,false);continue;}if(L.kind==='portal'||L.kind==='fire')continue;
+    if(L.broken){if(L.on)setLight(L,false);continue;}if(L.kind==='portal'||L.kind==='fire'||L.kind==='torch'||L.dead)continue;
     L.chk=(L.chk||0)-ts;if(L.chk<=0){L.chk=20;const n=countMat(objs[L.oi],M_GLASS,0);if(n<L.n0*(L.kind==='lamp'?.55:.6)||objs[L.oi].gone){L.broken=true;setLight(L,false);
       for(let k=0;k<26;k++)spawnP(L.x,L.y,L.z,(rnd()-.5)*1.4,(rnd()-.5)*1.4,rnd()*.9,0,2);sfx('szklo',L.x,L.y,L.z,.6);log(L.kind==='lamp'?'Klosz latarni pęka. Światło gaśnie.':'Szyld STONKA gaśnie z trzaskiem.');continue;}}
     // broken wiring: mostly on, sometimes stutters or dies for a moment
@@ -2157,6 +2184,7 @@ function drawWorld(){
     if(sx<1||sy<1||sx>BW-4||sy>BH-4)continue;mbb(sx,sy);mbb(sx+2,sy+2);
     const blink=((g.fuse/6)|0)&1;
     if(g.rocket){for(let r=0;r<2;r++)for(let c=0;c<4;c++){const q=(sy+r)*BW+sx+c-1;fDep[q]=d;cMask[q]=4;fCol[q]=c===0?FLAME[(rnd()*5)|0]:(r?0xff2c4a3a:0xff3c6a50);}continue;}
+    if(g.torch){for(let r=0;r<4;r++){const q=(sy+r-1)*BW+sx;fDep[q]=d;cMask[q]=4;fCol[q]=r<2?FLAME[(rnd()*5)|0]:0xff1a2a3b;}continue;}
     if(g.molo){for(let r=0;r<4;r++)for(let c=0;c<2;c++){const q=(sy+r-1)*BW+sx+c;fDep[q]=d;cMask[q]=4;fCol[q]=r===0?FLAME[(rnd()*5)|0]:(c?0xff2c4a3a:0xff3c6a50);}continue;}
     for(let r=0;r<3;r++)for(let c=0;c<3;c++){const q=(sy+r)*BW+sx+c;fDep[q]=d;cMask[q]=4;fCol[q]=(r===0&&c===1&&blink)?0xff3030ff:(r===0?0xff4a5a40:c===2?0xff2c3826:0xff3c4a34);}
   }
@@ -2185,12 +2213,12 @@ function drawFx(){
   for(const t of tracers){ctx.strokeStyle=`rgba(255,226,150,${t.life/7})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(t.a[0],t.a[1]);ctx.lineTo(t.b[0],t.b[1]);ctx.stroke();}
   ctx.restore();
   ctx.save();ctx.globalAlpha=.022;ctx.translate((rnd()*128)|0,(rnd()*128)|0);ctx.fillStyle=grain;ctx.fillRect(-128,-128,BW+128,BH+128);ctx.restore();
-  drawRoofHole(false);drawWeather();drawZone();applyLightmap();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawBubbles();drawInteract();
+  drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawBubbles();drawInteract();
   drawAim();
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -2266,10 +2294,11 @@ function drawHero(){for(const im of heroFig.children){const sl=HERO_L.find(h=>h[
   heroFig.style.filter=player.alive?'':'grayscale(1) brightness(.6)';}
 // backpack buttons work on the selected item
 let selIt=null;
-function updBagButtons(){const ok=selIt&&player.inv.items.includes(selIt);if(!ok)selIt=null;document.getElementById('bUse').disabled=!ok;document.getElementById('bSplit').disabled=!(ok&&selIt.q>1);document.getElementById('bTrash').disabled=!ok;document.getElementById('bCraft').disabled=!canCraft();
+function updBagButtons(){const ok=selIt&&player.inv.items.includes(selIt);if(!ok)selIt=null;document.getElementById('bUse').disabled=!ok;document.getElementById('bSplit').disabled=!(ok&&selIt.q>1);document.getElementById('bTrash').disabled=!ok;document.getElementById('bCraft').disabled=false;document.getElementById('bDism').disabled=!(ok&&DISM[selIt.id]&&(DISM[selIt.id].field||nearBench()));
   for(const b of gPl.querySelectorAll('.itm'))b.style.outline=b._it===selIt?'2px solid var(--amber)':'';}
 document.getElementById('bUse').addEventListener('click',()=>{if(selIt)quickAct(player.inv,selIt);});
-document.getElementById('bCraft').addEventListener('click',()=>{if(craftAntidote())refreshUI();});
+document.getElementById('bCraft').addEventListener('click',()=>openCraft(nearBench()));
+document.getElementById('bDism').addEventListener('click',()=>{if(!selIt)return;craftBench=nearBench();dismantle(selIt.id);selIt=null;refreshUI();updBagButtons();});
 document.getElementById('bSplit').addEventListener('click',()=>{if(!selIt||selIt.q<2)return;const h=selIt.q>>1,g=player.inv;
   for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(fits(g,selIt.id,x,y,0)){selIt.q-=h;g.items.push({id:selIt.id,q:h,x,y,r:0});refreshUI();return;}log('Nie ma miejsca, żeby podzielić.');});
 document.getElementById('bTrash').addEventListener('click',()=>{if(!selIt)return;const g=player.inv;g.items.splice(g.items.indexOf(selIt),1);log(`Wyrzucasz: ${IT[selIt.id].n}.`);selIt=null;refreshUI();});
@@ -2349,7 +2378,8 @@ function nearestInteract(){
   const dr=nearDoor(player,14);if(dr){const c=doorCenter(dr),d=Math.hypot(c[0]-player.x,c[1]-player.y)-5;if(d<bd){bd=d;best={t:'d',b:dr};}}
   for(const m of MOBJ){if(m.kind==='exit'&&!m.open)continue;const d=Math.hypot(m.x-player.x,m.y-player.y)-(m.kind==='exit'?8:6);if(d<bd){bd=d;best={t:m.kind,m};}}
   if(CUR==='baza'){const d=Math.hypot(BP.gate[0]-player.x,BP.gate[1]-player.y)-8;if(d<bd){bd=d;best={t:'gate'};}
-    const gn=objs.find(o=>o.name==='Generator');if(gn&&gn.fp){const f=gn.fp,dx=Math.max(f[0]-player.x,0,player.x-f[2]),dy=Math.max(f[1]-player.y,0,player.y-f[3]),d2=Math.hypot(dx,dy)-1;if(d2<bd){bd=d2;best={t:'gen',o:gn};}}}
+    for(const [nm,t,r] of [['Generator','gen',1],['Warsztat','bench',1.5],['Terminal radiowy','radio',1.5],['Filtr wody','water',1]]){const o=objs.find(q=>q.name===nm);if(!o||!o.fp)continue;const f=o.fp,dx=Math.max(f[0]-player.x,0,player.x-f[2]),dy=Math.max(f[1]-player.y,0,player.y-f[3]),d2=Math.hypot(dx,dy)-r;if(d2<bd){bd=d2;best={t,o};}}}
+  for(const t of TORCHES){const d=Math.hypot(t.x-player.x,t.y-player.y)-3;if(d<bd){bd=d;best={t:'torch',tr:t};}}
   if(CUR==='ulica'){const d=Math.hypot(CAMP.mouth[0]-player.x,CAMP.mouth[1]-player.y)-12;if(d<bd){bd=d;best={t:'cave'};}}
   {const ld=nearLadder();if(ld&&bd>1){bd=1;best={t:'ladder',dir:ld};}}
   for(const c of chars)if(c.friend&&c.alive){const d=Math.hypot(c.x-player.x,c.y-player.y)-6;if(d<bd){bd=d;best={t:'npc',ch:c};}}
@@ -2364,6 +2394,10 @@ function interact(){
   if(n.t==='exit'){log('Wchodzisz w pole bramy…');enterMap('baza');return;}
   if(n.t==='gate'){useGate();return;}
   if(n.t==='gen'){useGenerator();return;}
+  if(n.t==='bench'){openCraft(true);return;}
+  if(n.t==='radio'){openRadio();return;}
+  if(n.t==='water'){useWaterBarrel();return;}
+  if(n.t==='torch'){pickTorch(n.tr);return;}
   if(n.t==='cave'){sfx('piasek',player.x,player.y,player.z,.6);log(campQ.got?'Wejście do jaskini zasypane głazami i gruzem. Kreska mówiła: Zawias je odkopie, wróć później.':'Wejście do jaskini zasypane głazami. Ktoś postawił przed nim zasieki. Złomiarze przy ognisku coś o tym wiedzą.');return;}
   if(n.t==='npc'){talkNPC(n.ch);return;}
   if(n.t==='ladder'){startClimb(n.dir);return;}
@@ -2386,7 +2420,9 @@ function drawInteract(){
   else if(n.t==='exit'){P=proj(n.m.x,n.m.y,30);txt='F  Brama: powrót do bazy';}
   else if(n.t==='gate'){P=proj(BP.gate[0],BP.gate[1],44);txt=portalOn?'F  Wejdź w bramę: Ulica Kolejowa':'F  Uruchom bramę: wyjście na Ulicę Kolejową';}
   else if(n.t==='cave'){P=proj(CAMP.mouth[0],CAMP.mouth[1],22);txt='F  Jaskinia (wejście zasypane)';}
-  else if(n.t==='gen'){const f=n.o.fp;P=proj((f[0]+f[2])/2,(f[1]+f[3])/2,26);txt=BASE.core?'Generator (rdzeń drona zamontowany)':countItem(player.inv,'drone_core')?'F  Zamontuj rdzeń drona w generatorze':'F  Generator';}
+  else if(n.t==='gen'){const f=n.o.fp;P=proj((f[0]+f[2])/2,(f[1]+f[3])/2,26);txt=!BASE.core&&countItem(player.inv,'drone_core')?'F  Zamontuj rdzeń drona w generatorze':countItem(player.inv,'fuel_can')?`F  Zatankuj generator (paliwo ${Math.round(BASE.fuel)}%)`:`F  Generator · paliwo ${Math.round(BASE.fuel)}%`;}
+  else if(n.t==='bench'||n.t==='radio'||n.t==='water'){const f=n.o.fp;P=proj((f[0]+f[2])/2,(f[1]+f[3])/2,24);txt=n.t==='bench'?'F  Warsztat: wytwarzanie i rozkładanie':n.t==='radio'?'F  Terminal radiowy: szukaj sygnałów':BASE.filt<=0?(countItem(player.inv,'water_filter')?'F  Wymień wkład filtra wody':'Beczka na deszczówkę (filtr zapchany)'):`F  Nalej wody (${BASE.water} butelki)`;}
+  else if(n.t==='torch'){P=proj(n.tr.x,n.tr.y,10);txt='F  Podnieś pochodnię';}
   else if(n.t==='npc'){P=proj(n.ch.x,n.ch.y,26);txt=`F  Rozmawiaj: ${n.ch.name}`;}
   else if(n.t==='ladder'){P=proj(player.x,player.y,player.z+26);txt=n.dir==='up'?'F  Wejdź po drabinie na dach':'F  Zejdź po drabinie';}
   else{contPos(n.c,A3);P=proj(A3[0],A3[1],A3[2]+(n.c.kind==='corpse'?8:14));txt=`F  ${n.c.searched?'Otwórz':'Przeszukaj'}: ${n.c.name}`;}
@@ -2431,6 +2467,7 @@ addEventListener('keydown',e=>{
   else if(k==='r')reset();
   else if(k==='f')interact();
   else if(k==='l')toggleLight();
+  else if(k==='h')throwTorch();
   else if(k==='t'){if(ready&&player.alive&&WEAP[cur].gun)startReload(WEAP[cur].id);}
   else if(k==='n'){TIME.h=(TIME.h+2)%24;log(`Czas: ${fmtTime()}.`);}
   else if(k==='q')rotateView(-1);
@@ -2459,10 +2496,10 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function toBuf(e){const r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*BW),Math.floor((e.clientY-r.top)/r.height*BH)];}
 cv.addEventListener('pointermove',e=>{[mx,my]=toBuf(e);if(mx<0||my<0||mx>=BW||my>=BH)mx=my=-1;const sr=stage.getBoundingClientRect();tip.style.left=(e.clientX-sr.left+18)+'px';tip.style.top=(e.clientY-sr.top+14)+'px';});
 cv.addEventListener('pointerleave',()=>{mx=my=-1;tip.hidden=true;});
-cv.addEventListener('pointerdown',e=>{if(!ready||paused||dlgOpen)return;if(e.pointerType==='mouse'&&e.button!==0)return;const [bx,by]=toBuf(e);mx=bx;my=by;
+cv.addEventListener('pointerdown',e=>{if(!ready||paused||dlgOpen||craftOpen)return;if(e.pointerType==='mouse'&&e.button!==0)return;const [bx,by]=toBuf(e);mx=bx;my=by;
   if(aimMode){const h=charHit(aimMode.ch,bx,by);if(h)aimShoot(h.pi);return;}
-  if(!uiOpen&&player.alive&&WEAP[cur].id==='rifle'&&player.wm&&player.wm.rifle.optic==='scope'&&player.canShoot&&cool<=0){for(const ch of chars){if(ch===player||!ch.alive||charHidden(ch))continue;if(charHit(ch,bx,by)){startAim(ch);return;}}}
-  if(WEAP[cur].id==='minigun'&&!uiOpen&&player.alive){mgHeld=true;}
+  if(!uiOpen&&player.alive&&CUR!=='baza'&&WEAP[cur].id==='rifle'&&player.wm&&player.wm.rifle.optic==='scope'&&player.canShoot&&cool<=0){for(const ch of chars){if(ch===player||!ch.alive||charHidden(ch))continue;if(charHit(ch,bx,by)){startAim(ch);return;}}}
+  if(WEAP[cur].id==='minigun'&&!uiOpen&&player.alive&&CUR!=='baza'){mgHeld=true;}
   playerFire(bx,by);});
 addEventListener('pointerup',()=>{mgHeld=false;});cv.addEventListener('pointerleave',()=>{mgHeld=false;});
 function fit(){placeCanvas();}
@@ -2470,7 +2507,9 @@ addEventListener('resize',fit);new ResizeObserver(fit).observe(stage);
 
 let ready=false;
 function reset(keep){
-  if(!keep){WST={drone:false,robot:false,mask:false};BASE={core:false};conts=[];}
+  if(!keep){WST={drone:false,robot:false,mask:false};BASE=newBase();conts=[];Object.assign(SIG,{found:0,done:false,on:false});}
+  TORCHES=[];if(craftOpen){closeCraft();closeRadio();}
+  {const wp=document.getElementById('weapons');if(wp){wp.classList.toggle('stowed',CUR==='baza');wp.title=CUR==='baza'?'W bazie broń jest schowana':'';}}
   if(!keep&&CUR!=='ulica'){CUR='ulica';UNDER=false;PRISTINE=MAPS.ulica;}
   np=0;chunks=[];frags=[];topples=[];sandLeaks=[];debMt.fill(0);detached=[];emitters=[];grenades=[];pending=[];tracers=[];flashes=[];smoke=[];fire=[];dHt.fill(0);pBlkAge=1e9;RH.clear();
   ROT=0;PADS=[];resetWorld();initGroundFuel();initContainers();
@@ -2482,9 +2521,9 @@ function reset(keep){
   if(!keep)TIME.h=17.5;HOLE.snow=HOLE.wet=0;closeKeypad();searchSt=null;rings=[];drops=[];wx.snowN=0;wx.cur=Object.assign({},WXP.clear);wx.kind='clear';wx.blend=1;wx.timer=3600;updWxBtn();updAmmoUI();computeShadows();compose(0,0,BW-1,BH-1);zoomTgt=null;zoomBack=null;setZoom(CUR==='ulica'?zFor(.85):1);
   document.getElementById('dead').hidden=true;document.getElementById('talk').hidden=true;
   logEl.innerHTML='';
-  if(CUR==='baza'){MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:200}];radioQ=[];setEnergy(true);portalT=BASE.core?420:170;boostBase();if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
+  if(CUR==='baza'){MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:200}];radioQ=[];if(!BASE.told){BASE.told=true;radio(null,'Dobrze, że jesteś. Generator ledwo zipie — paliwa na kilka godzin. Przynoś kanistry z Kolejowej, wlewaj do baku, a zapas odstawiaj do składziku obok. Filtr w beczce na deszczówkę przy słupie się zapchał — przy warsztacie zrobisz nowy wkład. I posiedź czasem przy terminalu, może ktoś nadaje.',260);}setEnergy(true);portalT=BASE.core?420:170;boostBase();if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
     log('Ostatni Peron — baza w podziemiach stacji. Brama wypluwa cię przy torach.');log(MISSION.done?'Kwatermistrz czeka przy stole polowym. Skrytka (szafki pod ścianą) trzyma rzeczy między wyprawami.':'Kwatermistrz czeka przy stole polowym (F: rozmowa). Skrytka w szafkach pod ścianą trzyma rzeczy między wyprawami.');log('Brama w tunelu (F) wyrzuca na Ulicę Kolejową.');return;}
-  log('Ulica Kolejowa. Brama wyrzuca cię między ruiny. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg, C kucanie, X czołganie. Klik strzał, 1–6 broń. F: drzwi, przeszukiwanie, rozmowa. I: plecak.');log('Latarka na szelce: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. Q/E obrót kamery, strzałki lub prawy przycisk myszy — rozglądanie się bez ruszania postacią (V wraca), N przewiń czas o 2 h.');log('Zadanie w prawym górnym rogu, skaner prowadzi do celu (pasek stanu).');
+  log('Ulica Kolejowa. Brama wyrzuca cię między ruiny. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg, C kucanie, X czołganie. Klik strzał, 1–6 broń. F: drzwi, przeszukiwanie, rozmowa. I: plecak.');log('Latarka na szelce: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. H rzut pochodnią, Q/E obrót kamery, strzałki lub prawy przycisk myszy — rozglądanie się bez ruszania postacią (V wraca), N przewiń czas o 2 h.');log('Zadanie w prawym górnym rogu, skaner prowadzi do celu (pasek stanu).');
   initMission(keep);
 }
 
@@ -3034,7 +3073,7 @@ Object.assign(IT,{
   gruczol:{n:'Gruczoł jadowy',c:'Misja',d:'Wycięty z martwego zmutowanego pająka. Kwatermistrz zrobi z niego surowicę i dobrze zapłaci.'},
 });
 Object.assign(WT,{gasmask:.7,gas_filter:.3,drone_core:4,servos:2.5,armor_plate:6,target_mod:1.2,ogniwo:3,skaner:.4,rejestrator:.3,gruczol:.2});
-Object.assign(OBJ_CONT,{'Szafka osobista':['Szafka osobista',['personal','clothes'],4,4],'Szafki':['Skrytka',[],9,6],'Skrzynie z zaopatrzeniem':['Zaopatrzenie',['military','med'],6,4],'Warsztat':['Warsztat',['tools'],5,3],'Prycza':['Prycza',['personal'],4,2]});
+Object.assign(OBJ_CONT,{'Szafka osobista':['Szafka osobista',['personal','clothes'],4,4],'Szafki':['Skrytka',[],9,6],'Skrzynie z zaopatrzeniem':['Zaopatrzenie',['military','med'],6,4],'Składzik paliwa':['Składzik paliwa',[],6,4],'Prycza':['Prycza',['personal'],4,2]});
 async function loadMap(name){if(MAPS[name])return;const d=MAP_DIR[name];
   const [wj,ground,wc,wg,wm]=await Promise.all([fetch(d+'world.json').then(r=>r.json()),loadPix(d+'ground.png'),loadPix(d+'world_color.png'),loadPix(d+'world_geo.png'),loadPix(d+'world_mat.png')]);
   MAPS[name]=makeWorld(wj,ground,wc,wg,wm);}
@@ -3107,6 +3146,7 @@ function searchDrone(m){if(m.searched){log('Wrak drona: pusta ładownia.');retur
 function questTarget(){if(CUR==='baza'){if(MISSION.step===2||MISSION.step===3){const k=chars.find(c=>c.friend);return k&&[k.x,k.y,'Kwatermistrz'];}return null;}
   if(MISSION.step===0){const d=MOBJ.find(m=>m.kind==='drone');return d&&[d.x,d.y,'wrak drona'];}
   if(MISSION.step===1){const sc=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Sejf sklepowy');return sc&&[objs[sc.oi].cx,objs[sc.oi].cy,'sejf w pawilonie'];}
+  if(SIG.found&&!SIG.done){const sc=stashCont();if(sc)return [objs[sc.oi].cx,objs[sc.oi].cy,'skrytka Szczura'];}
   const e=MOBJ.find(m=>m.kind==='exit'&&m.open);return e&&[e.x,e.y,'brama'];}
 // quests: one window per person who gave them, with their portrait; click the header to fold a window
 const QMIN=(()=>{try{return JSON.parse(localStorage.getItem('op_qmin')||'{}');}catch(e){return {};}})(),QSEEN={};
@@ -3119,6 +3159,12 @@ function updQuest(){const el=document.getElementById('quest');if(!el)return;cons
   else{t=CUR==='baza'?'BAZA: OSTATNI PERON':'WYPAD PO ZAPASY';b=`<div>${CUR==='baza'?'• Brama w tunelu: wyjście na Kolejową':'• Wróć przez bramę na wschodnim końcu ulicy'}</div>`;}
   b+=`<div class="opt ${MISSION.gland?'dn':''}">${ok(MISSION.gland)} Dodatkowe: zabij pająka z dachu i przynieś gruczoł jadowy</div><div id="qscan"></div>`;
   h+=questCard('kw','Kwatermistrz','radio',ASSET+'portret_kwatermistrz.jpg','#ffcf5a',t,b);
+  {const ok2=b=>b?'✔':'•',sf=fuelInStore?fuelInStore():0;let bb=`<div class="${BASE.fuelDone?'dn':''}">${ok2(BASE.fuelDone)} Zatankuj generator do 80% — teraz ${Math.round(BASE.fuel)}% (kanistry: wraki aut, beczki na Kolejowej)</div>`;
+   bb+=`<div class="${(BASE.store||0)>=2?'dn':''}">${ok2((BASE.store||0)>=2)} Odłóż zapas do składziku obok generatora: ${Math.min(2,BASE.store===undefined?1:BASE.store)}/2 kanistry</div>`;
+   bb+=`<div class="${BASE.waterDone?'dn':''}">${ok2(BASE.waterDone)} Filtr deszczówki przy słupie zapchany — zrób wkład przy warsztacie i wymień</div>`;
+   bb+=`<div class="${BASE.radioDone?'dn':''}">${ok2(BASE.radioDone)} Przeszukaj eter terminalem radiowym</div>`;
+   if(BASE.told&&(!(BASE.fuelDone&&BASE.waterDone&&BASE.radioDone&&(BASE.store||0)>=2)||BASE.fuel<30))h+=questCard('kwb','Kwatermistrz','baza',ASSET+'portret_kwatermistrz.jpg','#d6b15a','SPRAWY BAZY',bb);}
+  if(SIG.found)h+=questCard('sig','Terminal radiowy','sygnał 7,315 MHz',null,'#7fd6ff','SKRYTKA SZCZURA',`<div class="${SIG.done?'dn':''}">${SIG.done?'✔':'•'} Znajdź skrytkę na Kolejowej: północno-zachodni kraniec, skrzynie pod lasem</div><div class="opt">Amunicja, paliwo, filtry — skaner prowadzi na namiar</div>`);
   if(campQ.got)h+=questCard('kr','Kreska','złomiarka',ASSET+'portret_kreska.jpg','#e8875a','ZAGINIONY BURY',`<div>• Odnajdź Burego w jaskini po prawej stronie mapy</div><div class="opt">• Wejście zasypane — wróć później</div>`);
   el.innerHTML=h;}
 document.getElementById('quest').addEventListener('click',e=>{const hd=e.target.closest('.qh');if(!hd)return;const id=hd.parentNode.dataset.q;QMIN[id]=!QMIN[id];try{localStorage.setItem('op_qmin',JSON.stringify(QMIN));}catch(_){}updQuest();});
@@ -3220,7 +3266,7 @@ function frame(now){
      if(mgSpin>=1){if(!mgLoop){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}mgLoop=loopStart('mg_loop',.95);}if(cool<=0&&mx>=0)playerFire(mx,my);}}
    else{if(mgSpin>.3){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}sfx('mg_spindown',player&&player.x,player&&player.y,player&&player.z,.8);}if(mgLoop){loopStop(mgLoop);mgLoop=null;}mgSpin=0;
      if(mgHeld&&player&&countItem(player.inv,'ammo_762')<=0){mgHeld=false;log('Działko puste. Brak nabojów 7,62.');}}}
-  if(!uiOpen&&!aimMode&&!paused&&!dlgOpen){campTick(ts);baseTick(ts);zoneTick(ts);updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
+  radioTick(ts);if(!uiOpen&&!aimMode&&!paused&&!dlgOpen&&!craftOpen){campTick(ts);baseTick(ts);zoneTick(ts);baseChores(ts);torchTick(ts);updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
   updOverlay();updBreath();updNightAudio();updDuck();
   flushDirty(ts);
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
@@ -3419,6 +3465,7 @@ function talkCamp(ch){if(ch.camp==='kreska'){openDlg(ch);return;}
 addEventListener('keydown',e=>{
   if(titleOpen){if(setFromTitle){if(e.key==='Escape')closeSettings();else if(e.key.toLowerCase()==='m'){muted=!muted;applyMute();syncVolUI();}}else if(e.key==='Enter'&&document.activeElement!==document.getElementById('tSet'))startGame();else if(e.key==='Enter')openSettings();if(e.key!=='Tab'){e.stopImmediatePropagation();e.preventDefault();}return;}
   if(!kp.hidden)return;const k=e.key.toLowerCase();
+  if(craftOpen){if(e.key==='Escape'){if(!document.getElementById('radioP').hidden)closeRadio();else closeCraft();}e.stopImmediatePropagation();e.preventDefault();return;}
   if(dlgOpen){if(e.key>='1'&&e.key<='9'){const o=dlgOpts[+e.key-1];if(o)dlgNode(o[1]);}else if(e.key==='Escape')closeDlg();e.stopImmediatePropagation();e.preventDefault();return;}
   if(paused){if(e.key==='Escape')setPause(false);else if(k==='m'){muted=!muted;applyMute();syncVolUI();}else if(k==='r'){setPause(false);reset();}e.stopImmediatePropagation();e.preventDefault();return;}
   if(e.key==='Escape'&&!uiOpen&&!aimMode){const t=document.getElementById('talk');if(!t.hidden)t.hidden=true;else setPause(true);e.stopImmediatePropagation();e.preventDefault();}
@@ -3433,7 +3480,8 @@ function setEnergy(on){portalOn=on;const o=objs.find(o=>o.name==='Brama');if(!o)
 function baseTick(ts){if(CUR!=='baza')return;
   if(portalT>0){portalT-=ts;if(portalT<=0&&portalOn&&!gateGo){setEnergy(false);sfx('portal_gasnie',BP.fx[0],BP.fx[1],20,1);log('Brama gaśnie — Kwatermistrz oszczędza energię ogniwa.');}}
   if(gateGo>0){gateGo-=ts;if(gateGo<=0){gateGo=0;enterMap('ulica');}}}
-function useGate(){if(gateGo)return;if(!portalOn){setEnergy(true);sfx('portal_otwarcie',BP.fx[0],BP.fx[1],20,1);log(BASE.core?'Brama z rdzeniem drona rozpala się w mgnieniu oka…':'Brama buczy i rozjarza się…');gateGo=BASE.core?30:75;}else{log('Wchodzisz w pole bramy…');gateGo=20;}}
+function useGate(){if(gateGo)return;if(!portalOn&&BASE.fuel<=0){if(!fuelInStore()&&!countItem(player.inv,'fuel_can')){BASE.fuel=8;log('Kwatermistrz: Generator stoi… Dobra, wlewam ostatnią rezerwę — starczy na jeden skok. Przynieś paliwo z Kolejowej!','hit');}else{log('Generator stoi — brak paliwa. Zatankuj go (F przy generatorze) albo zostaw kanistry w składziku.');return;}}
+  if(!portalOn){BASE.fuel=Math.max(0,BASE.fuel-3);setEnergy(true);sfx('portal_otwarcie',BP.fx[0],BP.fx[1],20,1);log(BASE.core?'Brama z rdzeniem drona rozpala się w mgnieniu oka…':'Brama buczy i rozjarza się…');gateGo=BASE.core?30:75;}else{log('Wchodzisz w pole bramy…');gateGo=20;}}
 // the camera can turn in the base too: only the two walls at the back are drawn
 function baseWalls(){if(CUR!=='baza')return;for(const o of objs){if(!o.name||!o.name.startsWith('Ściana')||!o.fp)continue;const front=o.fp[0]>=W-1||o.fp[1]>=D-1;
   for(const ly of o.layers){ly.hide=front;ly.ghost=front;}}}
@@ -3445,7 +3493,7 @@ function padAt(x,y,z){for(const p of PADS)if(inR(p.r,x,y)&&Math.abs(p.h-z)<3.7)r
 // ================= the acid zone around the crashed combat drone =================
 // the drone's burst tanks keep a yellow corrosive cloud over the wreck and the robot next to it. Without a gas mask
 // (with a working filter) the lungs burn: coughing, damage to torso and head. The filter wears out inside the cloud.
-let BASE={core:false};
+let BASE={core:false,fuel:22,filt:0,water:2};
 const ZONE={on:false,c:[0,0],r:84,puffs:[],exp:0,warned:0,inWarn:0,coughT:0,dmgT:0,hiss:null,breath:null,k:0,shown:-1,mshown:-1,fw:0};
 let puffIm=null;
 function mkPuff(){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');
@@ -3494,12 +3542,6 @@ function drawZone(){if(!ZONE.on||CUR!=='ulica'||!puffIm)return;const t=performan
     ctx.globalAlpha=p.al*(.55+.25*Math.sin(t*.7+p.ph))*(1-p.d*.45);ctx.drawImage(puffIm,P[0]-w,P[1]-w*.55,w*2,w*1.1);}
   ctx.restore();}
 function boostBase(){if(CUR!=='baza'||!BASE.core)return;for(const L of lights)if(L.kind!=='portal'&&!L.boost){L.boost=1;L.rad*=1.3;}}
-function useGenerator(){
-  if(BASE.core){log('Generator mruczy równo. Rdzeń drona daje bramie dość mocy, żeby rozpalała się od razu i dłużej trzymała pole.');return;}
-  if(!countItem(player.inv,'drone_core')){log('Generator stacji ledwo zipie. Przydałoby się mocniejsze źródło zasilania… może coś z wraku drona bojowego?');return;}
-  const it=player.inv.items.find(o=>o.id==='drone_core');player.inv.items.splice(player.inv.items.indexOf(it),1);BASE.core=true;boostBase();
-  sfx('montaz',player.x,player.y,player.z,.8);sfx('ogniwo',player.x,player.y,player.z,.7);shake=3;gainXP('int',6);
-  log('Montujesz rdzeń drona w generatorze. Lampy na peronie rozbłyskują — brama rozpali się teraz szybciej i dłużej utrzyma pole.','hit');}
 
 // ================= HUD: health and the light's charge =================
 function lightCharge(){const e=player.eq&&player.eq.light;if(!e)return null;const d=IT[e.id].light;if(!d)return null;
@@ -3515,6 +3557,142 @@ function updHealthBars(){const P=player;let hp=0,hp0=0;P.T.defs.forEach((d,i)=>{
 
 fit();
 initOverlay();
+// ================= crafting, dismantling, base chores, radio signals, thrown torches =================
+// recipes: out, q (how many), need [[id or 'a|b' alternatives, n]], field: can be done anywhere (else only at the workbench)
+const RECIPES=[
+  {out:'bandage',q:2,need:[['rags',2],['vodka|disinfectant',1]],field:true,how:'Szmaty wygotowane w alkoholu.'},
+  {out:'antidote',q:1,need:[['huba',1],['piolun',1],['krwawnik',1]],field:true,how:'Ucierasz zioła i zalewasz wodą.'},
+  {out:'molotov',q:1,need:[['vodka',1],['rags',1]],field:true,how:'Butelka wódki ze szmatą w szyjce.'},
+  {out:'torch',q:1,need:[['rags',2],['scrap_metal',1],['vodka|fuel_can',1]],field:false,how:'Pręt owinięty szmatą nasączoną alkoholem.'},
+  {out:'water_filter',q:1,need:[['water_bottle',1],['rags',2],['duct_tape',1]],field:false,how:'Butelka z warstwami piasku, węgla i szmat.'},
+  {out:'gas_filter',q:1,need:[['rags',2],['scrap_metal',1],['duct_tape',1]],field:false,how:'Puszka z wkładem ze szmat i węgla.'},
+  {out:'energy_cell',q:2,need:[['batteries',3],['copper_wire',1]],field:false,how:'Baterie zlutowane w pakiet.'},
+  {out:'first_aid_kit',q:1,need:[['bandage',2],['disinfectant',1],['painkillers',1]],field:false,how:'Kompletujesz apteczkę.'},
+];
+// dismantling: id -> parts; field: can be done from the backpack (clothes cut into rags), the rest only at the workbench
+const DISM={
+  jacket:{parts:[['rags',4]],field:true},hat:{parts:[['rags',1]],field:true},gloves:{parts:[['rags',1]],field:true},raincoat:{parts:[['rags',2]],field:true},
+  walkie_talkie:{parts:[['copper_wire',1],['batteries',1]]},flashlight:{parts:[['batteries',1],['copper_wire',1]]},headlamp:{parts:[['batteries',1],['copper_wire',1]]},
+  servos:{parts:[['copper_wire',2],['nuts_bolts',4]]},target_mod:{parts:[['copper_wire',2],['batteries',2],['glue',1]]},armor_plate:{parts:[['scrap_metal',4],['nuts_bolts',2]]},
+  kitchen_knife:{parts:[['scrap_metal',1]]},steel_pipe:{parts:[['scrap_metal',2]]},crowbar:{parts:[['scrap_metal',2]]},pipe_wrench:{parts:[['scrap_metal',2],['nuts_bolts',1]]},
+  soda_can:{parts:[['scrap_metal',1]]},rope:{parts:[['rags',2]],field:true},
+};
+Object.assign(IT,{water_filter:{n:'Wkład filtra wody',c:'Materiały',d:'Butelka z warstwami piasku, węgla i szmat. Wymienia się go w beczce na deszczówkę przy słupie w bazie.'}});
+Object.assign(WT,{water_filter:.5});
+NEWIC.water_filter=ASSET+'przedmioty/water_filter.png';NEWIC_SZ.water_filter=[1,2];
+function altHave(spec){return spec.split('|').reduce((a,id)=>a+countItem(player.inv,id),0);}
+function altTake(spec,n){for(const id of spec.split('|')){const c=Math.min(n,countItem(player.inv,id));if(c){takeItem(player.inv,id,c);n-=c;}if(!n)break;}}
+function altName(spec){return spec.split('|').map(id=>IT[id]?IT[id].n:id).join(' lub ');}
+function canMake(r){return r.need.every(([s,n])=>altHave(s)>=n);}
+function nearBench(){const o=objs.find(q=>q.name==='Warsztat');if(!o||!o.fp||CUR!=='baza')return false;const f=o.fp;return Math.hypot(Math.max(f[0]-player.x,0,player.x-f[2]),Math.max(f[1]-player.y,0,player.y-f[3]))<9;}
+let craftOpen=false,craftBench=false;const craftEl=document.getElementById('craft');
+function icoHtml(id,px){const z=(NEWIC_SZ&&NEWIC_SZ[id])||(ICONS.rects[id]?[ICONS.rects[id][4],ICONS.rects[id][5]]:[1,1]);const s=px/Math.max(z[0],z[1]);
+  const el=document.createElement('span');el.className='cic';const old=CELLPX;CELLPX=s;iconStyle(el,id);CELLPX=old;return el.outerHTML;}
+function openCraft(bench){craftOpen=true;craftBench=!!bench;for(const k in keys)keys[k]=false;mgHeld=false;renderCraft();craftEl.hidden=false;}
+function closeCraft(){craftOpen=false;craftEl.hidden=true;if(uiOpen)refreshUI();}
+function renderCraft(){
+  const B=craftBench;document.getElementById('crTitle').textContent=B?'WARSZTAT':'WYTWARZANIE W TERENIE';
+  document.getElementById('crHint').textContent=B?'Przy warsztacie zrobisz wszystko i rozłożysz każdą rzecz na części.':'Bez warsztatu: proste rzeczy i cięcie ubrań na szmaty. Resztę zrobisz przy warsztacie w bazie.';
+  let h='';for(const [i,r] of RECIPES.entries()){const ok=canMake(r),allowed=B||r.field;
+    h+=`<div class="crow${allowed?'':' off'}">${icoHtml(r.out,40)}<div class="cinfo"><b>${IT[r.out].n}${r.q>1?' ×'+r.q:''}</b><span>${r.need.map(([s,n])=>`<i class="${altHave(s)>=n?'ok':'no'}">${altName(s)} ${Math.min(altHave(s),n)}/${n}</i>`).join(' · ')}</span><em>${allowed?r.how:'tylko przy warsztacie w bazie'}</em></div><button data-r="${i}" ${ok&&allowed?'':'disabled'}>Wytwórz</button></div>`;}
+  document.getElementById('crMake').innerHTML=h;
+  const seen=new Set();let d='';for(const it of player.inv.items){const D=DISM[it.id];if(!D||seen.has(it.id))continue;seen.add(it.id);const allowed=B||D.field;
+    d+=`<div class="crow${allowed?'':' off'}">${icoHtml(it.id,40)}<div class="cinfo"><b>${IT[it.id].n}${countItem(player.inv,it.id)>1?' ('+countItem(player.inv,it.id)+')':''}</b><span>→ ${D.parts.map(([id,n])=>`${IT[id].n} ×${n}`).join(', ')}</span><em>${allowed?(D.field?'Tniesz na kawałki nożem.':'Rozkręcasz na części.'):'tylko przy warsztacie w bazie'}</em></div><button data-d="${it.id}" ${allowed?'':'disabled'}>Rozłóż</button></div>`;}
+  document.getElementById('crDism').innerHTML=d||'<p class="cemp">Nie masz w plecaku niczego, co da się rozłożyć.</p>';
+}
+function makeRecipe(r){if(!canMake(r)||!(craftBench||r.field))return;for(const [s,n] of r.need)altTake(s,n);const left=addItem(player.inv,r.out,r.q);
+  if(left){for(const [s,n] of r.need)addItem(player.inv,s.split('|')[0],n);takeItem(player.inv,r.out,r.q-left);log('Nie ma miejsca w plecaku.');return;}
+  sfx(r.out==='antidote'?'odtrutka':'warsztat',player.x,player.y,player.z,.8);gainXP('int',3);log(`Wytwarzasz: ${IT[r.out].n}${r.q>1?' ×'+r.q:''}.`);}
+function dismantle(id){const D=DISM[id];if(!D||!(craftBench||D.field)||!takeItem(player.inv,id,1))return;let lost=0;for(const [p,n] of D.parts)lost+=addItem(player.inv,p,n);
+  sfx(D.field?'ubranie':'warsztat',player.x,player.y,player.z,.8);gainXP('int',1.5);log(`Rozkładasz: ${IT[id].n} → ${D.parts.map(([p,n])=>IT[p].n+' ×'+n).join(', ')}.${lost?' Część nie zmieściła się w plecaku.':''}`);}
+craftEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='crClose'){closeCraft();return;}
+  if(b.dataset.r!==undefined)makeRecipe(RECIPES[+b.dataset.r]);else if(b.dataset.d)dismantle(b.dataset.d);renderCraft();if(uiOpen)refreshUI();updQuest();});
+
+// ---- base chores: fuel for the generator, rainwater filter ----
+function newBase(){return {core:false,fuel:34,filt:0,water:2,fuelHi:false,fuelDone:false,waterDone:false,radioDone:false,warnF:0,told:false,regen:0,emerg:0};}
+const fuelStore=()=>conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Składzik paliwa');
+function baseChores(ts){
+  if(!BASE.fuel&&BASE.fuel!==0)Object.assign(BASE,newBase(),{core:BASE.core});
+  const drain=(CUR==='baza'?.0016:.0011)*(portalOn&&CUR==='baza'?3:1);BASE.fuel=Math.max(0,BASE.fuel-drain*ts);
+  if(BASE.fuel>=80&&!BASE.fuelDone){BASE.fuelDone=true;gainXP('str',4);log('Zadanie: generator zatankowany. Kwatermistrz może odetchnąć.','hit');sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();}
+  {const sc=stashCont();if(sc&&!SIG.done&&sc.searched){SIG.done=true;gainXP('int',4);log('Zadanie: skrytka Szczura opróżniona.','hit');sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();}}
+  if(CUR==='baza'){
+    const st=fuelStore();if(st)BASE.store=countItem(st.g,'fuel_can');if(st&&BASE.fuel<25&&countItem(st.g,'fuel_can')){takeItem(st.g,'fuel_can',1);BASE.fuel+=30;sfx('tankowanie',70,10,0,.6);log('Kwatermistrz dolewa paliwa do generatora z kanistra ze składziku.');updQuest();}
+    const off=BASE.fuel<=0;for(const L of lights)if(L.kind==='lamp'){if(off&&L.on)setLight(L,false);L.dead=off;}
+    if(off&&!BASE.warnF){BASE.warnF=1;log('Generator gaśnie — skończyło się paliwo. Światła w bazie przygasają.','hit');}
+    if(!off)BASE.warnF=0;
+    BASE.regen+=ts;if(BASE.regen>3600){BASE.regen=0;if(BASE.filt>0&&BASE.water<4){BASE.water++;}}
+  }
+  if(BASE.fuel<15&&!BASE.lowT&&CUR==='baza'){BASE.lowT=1;log('Kwatermistrz: Paliwo na wykończeniu! Przynieś kanistry z Kolejowej — wraki aut, beczki.','hit');}
+  if(BASE.fuel>20)BASE.lowT=0;
+}
+function useGenerator(){
+  if(countItem(player.inv,'drone_core')&&!BASE.core){const it=player.inv.items.find(o=>o.id==='drone_core');player.inv.items.splice(player.inv.items.indexOf(it),1);BASE.core=true;
+    sfx('montaz',player.x,player.y,player.z,.8);sfx('ogniwo',player.x,player.y,player.z,.7);shake=3;gainXP('int',6);boostBase();
+    log('Montujesz rdzeń drona w generatorze. Lampy na peronie rozbłyskują — brama rozpali się teraz szybciej i dłużej utrzyma pole.','hit');return;}
+  if(countItem(player.inv,'fuel_can')){if(BASE.fuel>=99){log('Bak generatora jest pełny. Zapasowe kanistry odłóż do składziku obok.');return;}
+    takeItem(player.inv,'fuel_can',1);BASE.fuel=Math.min(100,BASE.fuel+30);sfx('tankowanie',player.x,player.y,player.z,.9);log(`Wlewasz kanister do generatora. Paliwo: ${Math.round(BASE.fuel)}%.`);updQuest();return;}
+  log(`Generator: paliwo ${Math.round(BASE.fuel)}%.${BASE.core?' Rdzeń drona zamontowany.':''} Kanistry z paliwem znajdziesz na Kolejowej — w wrakach aut i beczkach.`);}
+function useWaterBarrel(){
+  if(BASE.filt<=0){if(countItem(player.inv,'water_filter')){takeItem(player.inv,'water_filter',1);BASE.filt=100;BASE.water=Math.max(BASE.water,2);
+      if(!BASE.waterDone){BASE.waterDone=true;gainXP('int',4);sfx('misja_ok',player.x,player.y,player.z,.7);}log('Wymieniasz wkład filtra. Deszczówka z rynny znowu przecieka czysta do beczki.','hit');updQuest();return;}
+    log('Filtr w beczce jest zapchany — woda cuchnie. Nowy wkład zrobisz przy warsztacie: butelka, 2 szmaty, taśma.');return;}
+  if(BASE.water<=0){log('Beczka prawie pusta. Deszczówka spływa rynną powoli — wróć później.');return;}
+  if(addItem(player.inv,'water_bottle',1)){log('Nie masz miejsca w plecaku na butelkę.');return;}
+  BASE.water--;BASE.filt=Math.max(0,BASE.filt-20);sfx('picie',player.x,player.y,player.z,.5);log(`Nalewasz butelkę przefiltrowanej deszczówki.${BASE.filt<=0?' Filtr się zapchał — trzeba go wymienić.':''}`);updQuest();}
+function fuelInStore(){const st=fuelStore();return st?countItem(st.g,'fuel_can'):0;}
+
+// ---- radio terminal: scanning the airwaves for signals ----
+const SIG={found:0,done:false,t:0,on:false,loop:null};
+const SIG_MSG=[
+  'Szum… Gdzieś daleko ktoś nadaje alfabetem Morse\'a, ale za słabo, żeby coś odczytać. Potrzebna lepsza antena.',
+  'Pętla automatycznego komunikatu ewakuacyjnego sprzed wojny. Nikt już nie czeka na tych peronach.',
+  'Fragment rozmowy: „…konwój nie dojechał… powtarzam, nie dojechał…”. Potem cisza. Za daleko — te miejsca są poza naszą mapą.',
+];
+function openRadio(){craftOpen=true;for(const k in keys)keys[k]=false;document.getElementById('radioP').hidden=false;radioLog(SIG.found?'Terminal gotowy. Ostatni namiar zapisany w zadaniach.':'Terminal radiowy stacji. Antena biegnie szybem wentylacyjnym na powierzchnię.');}
+function closeRadio(){craftOpen=false;document.getElementById('radioP').hidden=true;SIG.on=false;if(SIG.loop){loopStop(SIG.loop,.2);SIG.loop=null;}}
+function radioLog(t){const el=document.getElementById('rLog');el.textContent=t;}
+function radioScan(){if(SIG.on)return;SIG.on=true;SIG.t=0;radioLog('Strojenie… przeszukuję pasma.');if(AC&&SFX.radio_szukaj)SIG.loop=loopStart('radio_szukaj',.6);
+  document.getElementById('rScan').disabled=true;}
+function radioTick(ts){if(!SIG.on)return;SIG.t+=ts;const f=Math.min(1,SIG.t/420);document.getElementById('rBar').style.width=(f*100)+'%';
+  document.getElementById('rFreq').textContent=(3.5+f*26.4+Math.sin(SIG.t*.2)*.05).toFixed(3)+' MHz';
+  if(f>=1){SIG.on=false;if(SIG.loop){loopStop(SIG.loop,.2);SIG.loop=null;}document.getElementById('rScan').disabled=false;BASE.radioDone=true;
+    if(!SIG.found){SIG.found=1;sfx('radio',player.x,player.y,player.z,.8);gainXP('int',4);
+      radioLog('SYGNAŁ ZŁAPANY — 7,315 MHz.\n„…tu Szczur. Kto to słyszy: zostawiłem skrytkę na Kolejowej, północno-zachodni kraniec, przy skrzyniach pod lasem. Amunicja, paliwo, filtry. Nie wrócę po nią. Bierzcie, póki ktoś inny nie znalazł…”\n\nNamiar zapisany. Skaner poprowadzi cię do skrytki.');
+      log('Nowe zadanie z terminala radiowego: Skrytka Szczura.','hit');updQuest();}
+    else radioLog(SIG.done?SIG_MSG[(rnd()*SIG_MSG.length)|0]:'Namiar na skrytkę Szczura już masz. Inne sygnały są za słabe — z czasem złapiemy więcej (nowe mapy).');
+    updQuest();}}
+document.getElementById('rScan').addEventListener('click',radioScan);document.getElementById('rClose').addEventListener('click',closeRadio);
+function stashCont(){return conts.find(c=>c.fixed==='stash');}
+
+// ---- thrown torches: keep burning where they land, light the area and set fire to what they touch ----
+let TORCHES=[];
+function throwTorch(){if(!ready||!player.alive||craftOpen||uiOpen)return;const e=player.eq.light;
+  if(!e||e.id!=='torch'){log('Rzucić możesz pochodnią trzymaną w ręce (slot Światło).');return;}
+  if(!player.lightOn){log('Najpierw zapal pochodnię (L).');return;}
+  let T=mx>=0?pickWorld(mx,my):null;if(!T){const a=player.dir*Math.PI/4;T=[player.x-Math.sin(a)*40,player.y+Math.cos(a)*40,0];}
+  const dx=T[0]-player.x,dy=T[1]-player.y,d=Math.hypot(dx,dy);if(d>110){T=[player.x+dx/d*110,player.y+dy/d*110,T[2]];}
+  const L=grenadeLaunch(T);if(!L){log('Bez rąk nie rzucisz.');return;}
+  grenades.push({x:L.M[0],y:L.M[1],z:L.M[2],vx:L.v[0],vy:L.v[1],vz:L.v[2],fuse:1e9,torch:true,fuel:player.lightFuel});
+  player.eq.light=null;player.lightOn=false;player.lightFuel=0;sfx('pochodnia_rzut',player.x,player.y,player.z,.9);noise(player.x,player.y,player.z,8,player);
+  if(uiOpen)refreshUI();}
+function landTorch(g){const z=Math.max(0,dHAt(g.x,g.y));const t={x:g.x,y:g.y,z,fuel:Math.max(600,g.fuel||3000),a:Math.atan2(g.vy,g.vx)};TORCHES.push(t);
+  const Lt={kind:'torch',col:[255,160,70],rad:96,on:true,st:0,t:1e9,n0:0,broken:false,x:t.x,y:t.y,z:t.z+3,tor:t};t.L=Lt;lights.push(Lt);
+  for(const ch of chars)if(ch.alive&&Math.hypot(ch.x-t.x,ch.y-t.y)<3.5&&Math.abs(ch.z-t.z)<10)setAlight(ch);
+  igniteSphere(t.x,t.y,t.z+1,2.2,18);sfx('pochodnia',t.x,t.y,t.z,.6);}
+function torchTick(ts){for(let k=TORCHES.length-1;k>=0;k--){const t=TORCHES[k];t.fuel-=ts;
+  const P=proj(t.x,t.y,t.z+1.5);for(let i=0;i<2;i++)fire.push({x:P[0]+(rnd()-.5)*4,y:P[1],r:1.2+rnd()*2,a:.9,vx:(rnd()-.5)*.2,vy:-.4-rnd()*.45});
+  if(rnd()<.05)smoke.push({x:P[0],y:P[1]-5,r:2+rnd()*2,vr:.1,a:.22,vx:(rnd()-.5)*.2,vy:-.3,c:'46,42,38'});
+  t.L.x=t.x;t.L.y=t.y;t.L.z=t.z+3;t.L.rad=90+Math.sin(performance.now()*.017+k)*6+rnd()*4;
+  t.st=(t.st||0)-ts;if(t.st<=0){t.st=300;sfx('pochodnia',t.x,t.y,t.z,.25);}
+  if(t.fuel<=0){TORCHES.splice(k,1);const i=lights.indexOf(t.L);if(i>=0)lights.splice(i,1);}}}
+function drawTorches(){if(!TORCHES.length)return;ctx.save();ctx.lineWidth=1.6;ctx.strokeStyle='#3b2a1a';for(const t of TORCHES){const a=proj(t.x-Math.cos(t.a)*2.4,t.y-Math.sin(t.a)*2.4,t.z+.4),b=proj(t.x+Math.cos(t.a)*2,t.y+Math.sin(t.a)*2,t.z+1.2);
+  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}ctx.restore();}
+function pickTorch(t){const i=TORCHES.indexOf(t);if(i<0)return;TORCHES.splice(i,1);const j=lights.indexOf(t.L);if(j>=0)lights.splice(j,1);
+  if(!player.eq.light){player.eq.light={id:'torch',q:1};player.lightOn=true;player.lightFuel=t.fuel;log('Podnosisz płonącą pochodnię.');}
+  else{if(addItem(player.inv,'torch',1)){log('Nie ma miejsca w plecaku.');TORCHES.push(t);lights.push(t.L);return;}log('Gasisz pochodnię i chowasz do plecaka.');}
+  sfx('podniesienie',player.x,player.y,player.z,.6);if(uiOpen)refreshUI();}
+
 loadAssets().then(()=>{reset();ready=true;document.getElementById('loading').hidden=true;if(titleOpen)titleReady();requestAnimationFrame(frame);}).catch(e=>{tStart.textContent='Błąd wczytywania';document.getElementById('loading').textContent='Nie udało się wczytać grafiki: '+e.message;});
 })();
 </script>

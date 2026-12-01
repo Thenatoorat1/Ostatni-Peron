@@ -33,3 +33,9 @@ Za wrakiem drona bojowego w skażonej strefie czai się sześcionożny robot i p
 
 ## Ekran startowy
 Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/`, w grze `assets/tytul/`). Ekran ma napis DEMO, numer wersji (`GAME_VERSION` w `index.html`), przycisk „Rozpocznij przygodę” (lub Enter) i „Ustawienia” (głośność — te same co w pauzie pod Esc).
+
+## Wytwarzanie, baza, radio
+- **Pochodnia:** H rzuca zapaloną pochodnią tam, gdzie celujesz; płonie na ziemi, oświetla teren i podpala to, w co trafi. F przy niej — podnieś.
+- **Rozkładanie i wytwarzanie:** w plecaku przyciski „⚒ Wytwarzanie” i „Rozłóż” (ubrania tniesz na szmaty w terenie). Przy warsztacie w bazie (F) wszystkie receptury i rozkładanie każdej rzeczy na części. Receptury: `RECIPES`, części: `DISM` w `index.html`.
+- **Baza:** generator zużywa paliwo (zatankuj F z kanistrem; zapas w składziku obok generatora, Kwatermistrz sam dolewa), beczka na deszczówkę przy słupie z rynną (wkład filtra robisz przy warsztacie), warsztat stoi przy terminalu, skrzynie przy stole Kwatermistrza. W bazie broń jest schowana.
+- **Terminal radiowy:** „Wyszukaj sygnał” — pierwszy namiar daje zadanie „Skrytka Szczura” na Kolejowej.

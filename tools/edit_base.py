@@ -95,6 +95,61 @@ def step_paint(face, a, b, z):
 w.box_proc('Podest bramy', 12, 214.2, 54, 224, 3, plate, mat=8, blocks=False)
 w.box_proc('Stopień podestu', 12, 224, 54, 229, 1.5, step_paint, mat=8, blocks=False)
 
+# ---- workshop corner: the workbench stands back to back with the radio terminal ----
+move_to(w.find('Warsztat'), 174.9, 12.2)
+# supplies next to the quartermaster's field table
+move_to(w.find('Skrzynie z zaopatrzeniem'), 139.5, 131.0)
+
+# ---- rainwater barrel next to a pillar; a downpipe runs up the pillar to a gutter under the vault ----
+move_to(w.find('Filtr wody'), 161.5, 173.5)
+def rusty(face, a, b, zz):
+    n = len(a); base = np.array([150, 136, 118], np.float32); sh = {'x': .7, 'y': .9, 't': 1.0}[face]
+    out = base[None] * sh + (rng.random((n, 1)) - .5) * 10
+    rs = rng.random(n) < .18; out[rs] = out[rs] * .6 + np.array([128, 66, 32]) * .4
+    band = (np.abs((zz % 14) - 1) < .6) & (face != 't'); out[band] *= .65
+    return out
+w.box_proc('Rynna', 160.0, 178.4, 162.4, 180.8, 79.0, rusty, mat=8, blocks=False, z0=11.0)
+w.box_proc('Rynna (lej)', 160.0, 176.6, 163.6, 182.6, 79.0, rusty, mat=8, blocks=False, z0=74.0)
+w.box_proc('Rynna (kolano)', 160.0, 178.6, 166.0, 180.6, 12.6, rusty, mat=8, blocks=False, z0=11.0)
+
+# ---- fuel store next to the generator: a pallet with a rack of jerrycans ----
+def pallet(face, a, b, zz):
+    n = len(a); base = np.array([116, 88, 58], np.float32); sh = {'x': .6, 'y': .78, 't': 1.0}[face]
+    out = base[None] * sh + (rng.random((n, 1)) - .5) * 12
+    if face == 't':
+        gap = (np.floor(a * 1.4) % 3) == 0; out[gap] *= .45
+    return out
+def rack(face, a, b, zz):
+    n = len(a); out = np.array([70, 74, 70], np.float32)[None] * {'x': .6, 'y': .8, 't': 1.0}[face] + (rng.random((n, 1)) - .5) * 8
+    return out
+def jerry(col):
+    def paint(face, a, b, zz):
+        n = len(a); sh = {'x': .62, 'y': .82, 't': 1.0}[face]
+        out = np.array(col, np.float32)[None] * sh + (rng.random((n, 1)) - .5) * 10
+        if face != 't':
+            u = a if face == 'y' else b
+            fx = (u % 3.4); xx_ = (np.abs(fx - zz * .5 % 3.4) < .35) | (np.abs(fx - (3.4 - zz * .5 % 3.4)) < .35)
+            out[xx_ & (zz < 4.2)] *= .72
+        else:
+            cap = (a % 3.4 > 2.2) & (b % 1.8 > .9); out[cap] = np.array([40, 40, 40])
+        sc = rng.random(n) < .1; out[sc] = out[sc] * .6 + np.array([90, 70, 50]) * .4
+        return out
+    return paint
+X0, Y0 = 97.5, 3.5
+w.box_proc('Składzik paliwa', X0, Y0, X0 + 14.5, Y0 + 12.5, 1.4, pallet, mat=6, blocks=True)
+w.box_proc('Regał składziku', X0, Y0, X0 + 14.5, Y0 + 1.0, 13.0, rack, mat=8, blocks=False, z0=1.4)
+cols = [[150, 36, 28], [128, 34, 26], [96, 104, 52], [150, 36, 28], [140, 40, 30], [96, 104, 52]]
+k = 0
+for row, (yy0, zz0) in enumerate(((Y0 + 1.2, 1.4), (Y0 + 1.2, 7.2))):
+    for i in range(4):
+        x0 = X0 + .6 + i * 3.5
+        if row == 1 and i == 3: continue
+        w.box_proc('Kanister (składzik)', x0, yy0, x0 + 3.3, yy0 + 1.9, zz0 + 4.8, jerry(cols[k % 6]), mat=8, blocks=False, z0=zz0); k += 1
+w.box_proc('Półka składziku', X0, Y0, X0 + 14.5, Y0 + 3.6, 7.2, rack, mat=8, blocks=False, z0=6.4)
+for i in range(3):
+    x0 = X0 + 1.0 + i * 4.3
+    w.box_proc('Kanister (składzik)', x0, Y0 + 5.5, x0 + 3.3, Y0 + 7.4, 6.2, jerry(cols[(k + i) % 6]), mat=8, blocks=False, z0=1.4)
+
 # ---- the track bed is 3 units below the platform: everything standing on it goes down with it ----
 BED = [0, 0, 62, 300, -3.0]
 def zshift(o, dz):
