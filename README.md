@@ -41,6 +41,7 @@ Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/
 - **Terminal radiowy:** „Wyszukaj sygnał” — pierwszy namiar daje zadanie „Skrytka Szczura” na Kolejowej.
 
 ## Historia wersji
+- **0.11.2** — poprawka: ściany bazy po obróceniu kamery nie są już odbite lustrzanie (napisy „Ostatni Peron” czytelne, wylot tunelu przy torach).
 - **0.11.1** — poprawka: drabina przy sklepie sięga od ziemi do dachu we wszystkich obrotach (zły format koloru pikseli drabiny powodował znikanie jej górnej części).
 - **0.11.0** — myśliwy Sęk w lesie (poluje na pająki, rozmowa z głosem, zadanie „Mapa myśliwego”, nagroda: płaszcz maskujący; zaatakowany walczy sprytnie i robi uniki), pauza pod Spacją (zwolnienie czasu pod B), stół z radiem ma widok od tyłu po obróceniu kamery, poprawka: Kreska i Zawias nie wędrują już na drugą stronę mapy po obrocie kamery.
 - **0.10.2** — poprawka: na piętrze kamienicy widać otwór klatki schodowej ze schodami i barierką (wcześniej było tam łóżko).

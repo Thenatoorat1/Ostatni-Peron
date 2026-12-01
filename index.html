@@ -3308,7 +3308,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.11.1';
+const GAME_VERSION='0.11.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -3508,8 +3508,8 @@ function baseTick(ts){if(CUR!=='baza')return;
 function useGate(){if(gateGo)return;if(!portalOn&&BASE.fuel<=0){if(!fuelInStore()&&!countItem(player.inv,'fuel_can')){BASE.fuel=8;log('Kwatermistrz: Generator stoi… Dobra, wlewam ostatnią rezerwę — starczy na jeden skok. Przynieś paliwo z Kolejowej!','hit');}else{log('Generator stoi — brak paliwa. Zatankuj go (F przy generatorze) albo zostaw kanistry w składziku.');return;}}
   if(!portalOn){BASE.fuel=Math.max(0,BASE.fuel-3);setEnergy(true);sfx('portal_otwarcie',BP.fx[0],BP.fx[1],20,1);log(BASE.core?'Brama z rdzeniem drona rozpala się w mgnieniu oka…':'Brama buczy i rozjarza się…');gateGo=BASE.core?30:75;}else{log('Wchodzisz w pole bramy…');gateGo=20;}}
 // the camera can turn in the base too: only the two walls at the back are drawn
-function baseWalls(){if(CUR!=='baza')return;for(const o of objs){if(!o.name||!o.name.startsWith('Ściana')||!o.fp)continue;const front=o.fp[0]>=W-1||o.fp[1]>=D-1;
-  for(const ly of o.layers){ly.hide=front;ly.ghost=front;}}}
+function baseWalls(){if(CUR!=='baza')return;for(const o of objs){if(!o.name||!o.name.startsWith('Ściana')||!o.fp)continue;const front=o.fp[0]>=W-1||o.fp[1]>=D-1||(o.rotShow&&!o.rotShow.includes(ROT));
+  for(const ly of o.layers){ly.hide=front;ly.ghost=front;}dirty(o.x0,o.y0,o.x0+o.w,o.y0+o.h);}}
 function rotBasePts(){if(CUR!=='baza')return;for(const k in BP)BP[k]=rp(BP[k][0],BP[k][1]);
   for(const p of PADS){const a=rp(p.r[0],p.r[1]),b=rp(p.r[2],p.r[3]);p.r=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];}}
 function rotCampPts(){if(CUR!=='ulica')return;for(const k in CAMP)CAMP[k]=rp(CAMP[k][0],CAMP[k][1]);}

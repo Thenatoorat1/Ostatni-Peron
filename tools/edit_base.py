@@ -173,6 +173,25 @@ def back_of(name, src, show_front, show_back, scale_fix=1.0):
     fo['rotShow'] = show_front; w.objects.append(o)
 back_of('Terminal radiowy', 'mag/baza_tyl/terminal_tyl.png', [0, 1], [2, 3])
 
+# ---- walls at odd camera turns: the engine mirrors every sprite on a turn, which would put the tunnel arch at the
+# wrong end and the station names backwards. Each wall gets a twin with its texture reversed along the wall; the
+# twin is shown on turns 1 and 3 (where the mirror flips it back the right way), the original on turns 0 and 2.
+def wall_twin(o):
+    t = w.clone(o); t['name'] = o['name'] + ' (odwr.)'; f = o['fp']; along_x = (f[2] - f[0]) > (f[3] - f[1])
+    for ly in t['layers']:
+        col = ly['col']; src = col.copy(); h_, w_ = col.shape[:2]; yy, xx = np.mgrid[0:h_, 0:w_]
+        sx = xx + o['x0'] + .5; z = ly['zh']; s_ = ly['dep'] - z; df = (sx - w.OX) / 2
+        X = (s_ + df) / 2; Y = (s_ - df) / 2
+        if along_x: X = f[0] + f[2] - X
+        else: Y = f[1] + f[3] - Y
+        u = np.round((X - Y) * 2 + w.OX - .5 - o['x0']).astype(int); v = np.round(X + Y - 2 * z + w.OY - .5 - o['y0']).astype(int)
+        ok = (col[..., 3] > 0) & (u >= 0) & (u < w_) & (v >= 0) & (v < h_)
+        ok[ok] = src[v[ok], u[ok], 3] > 0
+        col[ok] = src[v[ok], u[ok]]
+    o['rotShow'] = [0, 2]; t['rotShow'] = [1, 3]; w.objects.append(t)
+for nm in ('Ściana stacji', 'Ściana tunelu', 'Ściana stacji (płd.)', 'Ściana tunelu (wsch.)'):
+    wall_twin(w.find(nm))
+
 # ---- the track bed is 3 units below the platform: everything standing on it goes down with it ----
 BED = [0, 0, 62, 300, -3.0]
 def zshift(o, dz):
