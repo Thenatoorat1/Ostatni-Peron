@@ -1,7 +1,20 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:dark}body{margin:0}img{max-width:100%}</style></head><body>
-<title>Ostatni Peron Prerender</title>
+<div id="title" role="dialog" aria-label="Ekran startowy">
+  <div class="bg"></div><canvas class="dust" id="tDust"></canvas>
+  <div class="tbox">
+    <img class="logo" src="assets/tytul/logo.webp" alt="Ostatni Peron">
+    <div class="demo">DEMO</div>
+    <div class="ver" id="tVer"></div>
+    <div class="tbtn">
+      <button class="go" id="tStart" disabled>Wczytywanie…</button>
+      <button id="tSet">Ustawienia</button>
+    </div>
+  </div>
+  <div class="foot">Ostatni Peron · wersja demonstracyjna · Enter — start</div>
+</div>
+<title>Ostatni Peron — Demo</title><link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=VT323&display=swap">
 <style>
@@ -25,6 +38,26 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #tip{position:absolute;pointer-events:none;background:rgba(10,8,6,.92);border:1px solid var(--red);padding:3px 8px;font-family:var(--f-term);font-size:19px;color:#ffb39e;white-space:nowrap}
 #dead{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #dead div{font-family:var(--f-term);font-size:48px;color:var(--red);text-shadow:0 0 12px #000,0 0 4px #000;letter-spacing:.06em}
+#title{position:fixed;inset:0;z-index:100;overflow:hidden;background:#0b0907;display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
+#title.gone{opacity:0;visibility:hidden;pointer-events:none}
+#title .bg{position:absolute;inset:-3%;background:url(assets/tytul/tlo.jpg) center/cover no-repeat;animation:tBg 40s ease-in-out infinite alternate;filter:saturate(.95) brightness(.82)}
+@keyframes tBg{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.2%,.8%)}}
+#title::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 42%,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%),linear-gradient(rgba(0,0,0,0) 55%,rgba(8,6,4,.88) 100%)}
+#title .dust{position:absolute;inset:0;pointer-events:none;z-index:1}
+#title .tbox{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(860px,calc(100% - 32px));margin-top:-2vh}
+#title .logo{width:min(760px,92vw,95vh);height:auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.85));animation:tGlow 5s ease-in-out infinite}
+@keyframes tGlow{0%,100%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(90,170,255,.15))}50%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(90,170,255,.45))}}
+#title .demo{margin-top:-10px;font-family:var(--f-ui);font-weight:700;font-size:clamp(28px,5vh,46px);letter-spacing:.55em;padding:2px 10px 2px 28px;color:#ffb23a;border:3px solid #ffb23a;border-radius:4px;transform:rotate(-3deg);text-shadow:0 0 10px rgba(255,150,40,.5);box-shadow:0 0 18px rgba(255,140,30,.25),inset 0 0 10px rgba(255,140,30,.2);background:rgba(20,12,4,.55)}
+#title .ver{font-family:var(--f-term);font-size:21px;color:#c9b98e;letter-spacing:.12em;text-shadow:0 2px 3px #000;margin-bottom:14px}
+#title .tbtn{display:flex;flex-direction:column;gap:10px;width:min(440px,100%)}
+#title button{min-height:52px;font-family:var(--f-ui);font-weight:700;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:#f1e4c2;cursor:pointer;
+  background:linear-gradient(#4f4b3f,#2a2720);border:2px solid #7d7663;border-bottom-color:#15140f;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .12s,border-color .12s,box-shadow .12s}
+#title button:hover:not(:disabled),#title button:focus-visible{border-color:#ffb23a;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.7),0 0 16px rgba(255,170,50,.35);outline:none}
+#title button.go{background:linear-gradient(#a2541d,#5b2a0c);border-color:#e08a3a;color:#fff3dc;font-size:24px;white-space:nowrap;letter-spacing:.1em}
+#title button:disabled{opacity:.6;cursor:wait}
+#title .foot{position:absolute;z-index:2;bottom:12px;left:0;right:0;text-align:center;font-family:var(--f-term);font-size:17px;color:#8f8467;letter-spacing:.08em;padding:0 16px}
+#pause.fromTitle{position:fixed;z-index:110}
+@media (max-height:620px){#title .logo{width:min(560px,80vw,80vh)}#title button{min-height:42px;font-size:19px}}
 #loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-term);font-size:30px;color:var(--green);background:var(--bg)}
 #hud{flex:none;display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:linear-gradient(var(--metal-hi),var(--metal-lo));border-top:3px solid var(--edge)}
 #log{flex:1 1 300px;min-width:0;height:92px;box-sizing:border-box;background:var(--term);border:3px solid #191812;border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.9);padding:6px 12px;font-family:var(--f-term);font-size:19px;line-height:1.1;color:var(--green);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
@@ -3165,6 +3198,28 @@ function frame(now){
 
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
+// ================= title screen =================
+const GAME_VERSION='0.9.0';
+let titleOpen=true,setFromTitle=false;
+const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
+document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
+function titleReady(){paused=true;tStart.disabled=false;tStart.textContent='Rozpocznij przygodę';tStart.focus();}
+function startGame(){if(!ready||!titleOpen)return;titleOpen=false;initAudio();titleEl.classList.add('gone');paused=false;for(const k in keys)keys[k]=false;
+  try{sfx('portal_otwarcie',player.x,player.y,player.z,.6);}catch(e){}setTimeout(()=>{dustOn=false;},1000);}
+let pauseHome=null;
+function openSettings(){setFromTitle=true;pauseHome=pauseEl.parentNode;document.body.appendChild(pauseEl);syncVolUI();pauseEl.classList.add('fromTitle');pauseEl.querySelector('h2').textContent='USTAWIENIA';
+  document.getElementById('pResume').lastChild.textContent='Wróć';document.getElementById('pReset').hidden=true;pauseEl.querySelector('p').textContent='Ustawienia zapamiętuje przeglądarka. W grze otworzysz je klawiszem Esc.';pauseEl.hidden=false;document.getElementById('pResume').focus();}
+function closeSettings(){setFromTitle=false;pauseEl.hidden=true;if(pauseHome)pauseHome.appendChild(pauseEl);pauseEl.classList.remove('fromTitle');pauseEl.querySelector('h2').textContent='PAUZA';
+  document.getElementById('pResume').lastChild.textContent='Wróć do gry';document.getElementById('pReset').hidden=false;pauseEl.querySelector('p').textContent='Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.';tStart.focus();}
+tStart.addEventListener('click',startGame);
+document.getElementById('tSet').addEventListener('click',openSettings);
+// drifting embers and ash over the title art
+let dustOn=true;(function(){const c=document.getElementById('tDust'),g=c.getContext('2d'),P=[];
+  function fit(){c.width=innerWidth;c.height=innerHeight;}fit();addEventListener('resize',fit);
+  for(let i=0;i<70;i++)P.push({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,v:.0004+Math.random()*.0012,w:Math.random()*6.28,e:Math.random()<.35});
+  (function tick(){if(!dustOn)return;g.clearRect(0,0,c.width,c.height);for(const p of P){p.y-=p.v;p.w+=.01;p.x+=Math.sin(p.w)*.0004;if(p.y<-.02){p.y=1.02;p.x=Math.random();}
+    g.fillStyle=p.e?`rgba(255,${150+Math.sin(p.w*3)*40|0},60,${.55+.35*Math.sin(p.w*2)})`:'rgba(210,200,180,.35)';g.beginPath();g.arc(p.x*c.width,p.y*c.height,p.r,0,6.283);g.fill();}
+    requestAnimationFrame(tick);})();})();
 const pauseEl=document.getElementById('pause');
 const VOL_UI=[['vMaster','master'],['vMusic','music'],['vSfx','sfx'],['vVoice','voice']];
 function syncVolUI(){for(const [id,k] of VOL_UI){const el=document.getElementById(id);el.value=Math.round(VOL[k]*100);document.getElementById(id+'T').textContent=Math.round(VOL[k]*100)+'%';}
@@ -3173,7 +3228,7 @@ function setPause(on){if(on&&!ready)return;paused=on;pauseEl.hidden=!on;for(cons
 for(const [id,k] of VOL_UI){const el=document.getElementById(id);
   el.addEventListener('input',()=>{VOL[k]=el.value/100;document.getElementById(id+'T').textContent=el.value+'%';try{localStorage.setItem('op_vol',JSON.stringify(VOL));}catch(e){}initAudio();applyMute();});
   el.addEventListener('change',()=>{if(!player)return;if(k==='voice')sfx('kr_ostrzezenie',player.x,player.y,player.z,1);else if(k==='sfx')sfx('karabin',player.x,player.y,player.z,.6);});}
-document.getElementById('pResume').addEventListener('click',()=>setPause(false));
+document.getElementById('pResume').addEventListener('click',()=>{if(setFromTitle)closeSettings();else setPause(false);});
 document.getElementById('pMute').addEventListener('click',()=>{muted=!muted;applyMute();syncVolUI();});
 document.getElementById('pReset').addEventListener('click',()=>{setPause(false);reset();});
 // music gets quieter while somebody speaks, so the voices are clear
@@ -3319,6 +3374,7 @@ function closeDlg(){dlgEl.hidden=true;dlgOpen=false;dlgVoice(null);const ch=dlgC
 function talkCamp(ch){if(ch.camp==='kreska'){openDlg(ch);return;}
   const L=['Gadaj z Kreską. Ja tu liczę śrubki.','Noga? Własna robota. Druga też by się przydała.','Słyszysz to buczenie? Ja słyszę. W blasze.'];sayLine(ch,null,L[(rnd()*L.length)|0]);}
 addEventListener('keydown',e=>{
+  if(titleOpen){if(setFromTitle){if(e.key==='Escape')closeSettings();else if(e.key.toLowerCase()==='m'){muted=!muted;applyMute();syncVolUI();}}else if(e.key==='Enter'&&document.activeElement!==document.getElementById('tSet'))startGame();else if(e.key==='Enter')openSettings();if(e.key!=='Tab'){e.stopImmediatePropagation();e.preventDefault();}return;}
   if(!kp.hidden)return;const k=e.key.toLowerCase();
   if(dlgOpen){if(e.key>='1'&&e.key<='9'){const o=dlgOpts[+e.key-1];if(o)dlgNode(o[1]);}else if(e.key==='Escape')closeDlg();e.stopImmediatePropagation();e.preventDefault();return;}
   if(paused){if(e.key==='Escape')setPause(false);else if(k==='m'){muted=!muted;applyMute();syncVolUI();}else if(k==='r'){setPause(false);reset();}e.stopImmediatePropagation();e.preventDefault();return;}
@@ -3416,7 +3472,7 @@ function updHealthBars(){const P=player;let hp=0,hp0=0;P.T.defs.forEach((d,i)=>{
 
 fit();
 initOverlay();
-loadAssets().then(()=>{reset();ready=true;document.getElementById('loading').hidden=true;requestAnimationFrame(frame);}).catch(e=>{document.getElementById('loading').textContent='Nie udało się wczytać grafiki: '+e.message;});
+loadAssets().then(()=>{reset();ready=true;document.getElementById('loading').hidden=true;if(titleOpen)titleReady();requestAnimationFrame(frame);}).catch(e=>{tStart.textContent='Błąd wczytywania';document.getElementById('loading').textContent='Nie udało się wczytać grafiki: '+e.message;});
 })();
 </script>
 

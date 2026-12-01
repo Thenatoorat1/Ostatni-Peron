@@ -30,3 +30,6 @@ Postać: nogi idą w kierunku ruchu, tułów obraca się za kursorem (przy cofan
 
 ## Mechaniczny kleszcz
 Przy wraku drona kurierskiego czai się sześcionożny robot z okrągłą tarczą (model: `tools/render_tick.py` w Blenderze, pakowanie do atlasu: `tools/pack_tick.py`, atlas bez kleszcza zostaje w `assets/chars_base/`). Siedzi schowany za wrakiem; gdy podejdziesz, wskakuje na drona z piskiem, skacze na ciebie i bije odnóżami. Pancerz przyjmuje tylko 30% obrażeń od zwykłych kul — ogień, wybuchy, broń biała i karabin zębaty działają w pełni. Po śmierci zostawia serwomotory i ogniwa.
+
+## Ekran startowy
+Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/`, w grze `assets/tytul/`). Ekran ma napis DEMO, numer wersji (`GAME_VERSION` w `index.html`), przycisk „Rozpocznij przygodę” (lub Enter) i „Ustawienia” (głośność — te same co w pauzie pod Esc).
