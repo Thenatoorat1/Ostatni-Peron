@@ -198,7 +198,7 @@ for name in todo:
     c = V.mean(0); top = V[V[:, 2] > V[:, 2].max() - .12 * H].mean(0) if KIND == 'biped' else V[V[:, 1] < V[:, 1].min() + .15 * (V[:, 1].max() - V[:, 1].min())].mean(0)
     meta['poses'][pi] = {'joints': {'torsoC': eng(c), 'body': eng(c), 'head': eng(top)}}
     for d in dirs:
-        piv.matrix_world = Matrix.Rotation(math.pi / 2 - d * math.pi / 4, 4, 'Z'); vl.update()
+        piv.matrix_world = Matrix.Rotation(math.pi / 2 + d * math.pi / 4, 4, "Z"); vl.update()
         if MODE == 'preview':
             color_mode(); scn.render.filepath = f'{OUT}/prev_{name}_{d}.png'; bpy.ops.render.render(write_still=True); continue
         for mode in ('c', 'p'):

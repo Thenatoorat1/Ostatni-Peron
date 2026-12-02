@@ -259,7 +259,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div id="radioP" class="ovp" hidden><div class="pbox rbox"><div class="ch"><h2>TERMINAL RADIOWY</h2><button id="rClose"><kbd>Esc</kbd>Zamknij</button></div>
       <div class="rscr"><div class="rtop"><span>ODBIORNIK KF · ANTENA: SZYB WENT.</span><b id="rFreq">7.000 MHz</b></div><div class="rbar"><i id="rBar"></i></div><pre id="rLog"></pre></div>
       <div class="pbtn"><button id="rScan">📡 Wyszukaj sygnał</button></div></div></div>
-    <div id="qpause" hidden><b>PAUZA</b><span>Spacja — wznów</span></div>
+    <div id="qpause" hidden><b>PAUZA</b><span>Spacja — wznów · I ekwipunek · 1–6 broń · strzałki/Q/E kamera</span></div>
     <div id="dead" hidden><div>NIE ŻYJESZ · R</div></div>
     <section id="inv" hidden aria-label="Ekwipunek">
       <div class="wrap">
@@ -971,7 +971,7 @@ function rot1(){
 }
 // objects drawn only from some camera turns (a desk's front or its back)
 function rotShowApply(){for(const o of objs){if(!o||!o.rotShow)continue;const on=o.rotShow.includes(ROT);for(const ly of o.layers){ly.hide=!on;ly.ghost=!on;}if(o.w)dirty(o.x0,o.y0,o.x0+o.w,o.y0+o.h);}}
-function rotateView(dir){if(!ready||paused)return;if(CUR==='jaskinia'){log('W jaskini kamera jest stała.');return;}const n=dir>0?1:3;for(let i=0;i<n;i++)rot1();log(`Kamera: ${['północ','zachód','południe','wschód'][ROT]}.`);}
+function rotateView(dir){if(!ready||(paused&&!qPaused))return;if(CUR==='jaskinia'){caveRotate(dir);return;}const n=dir>0?1:3;for(let i=0;i<n;i++)rot1();log(`Kamera: ${['północ','zachód','południe','wschód'][ROT]}.`);}
 
 
 // ================= buildings: doors, walkable interiors, stairs, Fallout-style cutaway =================
@@ -3152,7 +3152,7 @@ async function caveLoad(){
   const [j,px]=await Promise.all([fetch(ASSET+'jaskinia/cave.json').then(r=>r.json()),loadPix(ASSET+'jaskinia/cave.png')]);
   const N=j.N,n=N*N,fh=new Float32Array(n),mt=new Uint8Array(n),fl=new Uint8Array(n),bo=new Uint8Array(n);
   for(let i=0;i<n;i++){const v=px.d[i];fh[i]=(((v&255)<<8)|((v>>8)&255))/64-8;const b=(v>>16)&255;mt[i]=b&31;fl[i]=(b>>5)&3;bo[i]=b>>7;}
-  CAVE.N=N;CAVE.j=j;CAVE.fh=fh;CAVE.mt=mt;CAVE.fl=fl;CAVE.bo=bo;
+  CAVE.N=N;CAVE.j=j;CAVE.fh=fh;CAVE.mt=mt;CAVE.fl=fl;CAVE.bo=bo;CAVE.rot=0;CAVE.p0={fh:fh.slice(),mt:mt.slice(),fl:fl.slice(),bo:bo.slice(),j:JSON.stringify(j)};
   caveTextures();try{const [r,f,c,t,m]=await Promise.all(['rock','floor','conc','tile','metal'].map(k=>loadTexImg(ASSET+'jaskinia/tex_'+k+'.jpg')));CT.rock=r;CT.dirt=f;CT.slab=c;CT.conc=c;CT.tile=t;CT.metal=m;}catch(e){console.warn('cave textures',e);}
 }
 function caveH(x,y){const N=CAVE.N,fx=x-.5,fy=y-.5,i=Math.max(0,Math.min(N-2,Math.floor(fx))),j=Math.max(0,Math.min(N-2,Math.floor(fy))),tx=fx-i,ty=fy-j,f=CAVE.fh;
@@ -3161,6 +3161,36 @@ function caveWalk(x,y,z){const N=CAVE.N;if(x<2||y<2||x>=N-2||y>=N-2)return null;
 function caveBlock(){const N=CAVE.N,b=new Uint8Array(N*N);for(const bx of CAVE.boxes){if(!bx.solid||bx.hide)continue;if(bx.tag==='door'&&CAVEST.door)continue;for(let y=Math.floor(bx.y0);y<Math.ceil(bx.y1);y++)for(let x=Math.floor(bx.x0);x<Math.ceil(bx.x1);x++)b[y*N+x]=1;}CAVE.blk=b;const t=CAVE.rh?CAVE.rh.slice():null;if(t){for(const bx of CAVE.boxes){if(!bx.solid||bx.hide||(bx.tag==='door'&&CAVEST.door))continue;for(let y=Math.floor(bx.y0);y<Math.ceil(bx.y1);y++)for(let x=Math.floor(bx.x0);x<Math.ceil(bx.x1);x++)t[y*N+x]=Math.max(t[y*N+x],bx.z1);}CAVE.top=t;}}
 function caveTop(x,y){const N=CAVE.N;if(x<0||y<0||x>=N||y>=N)return 1e9;return CAVE.top[(y|0)*N+(x|0)]-.2;}
 // rock around the floor: tall where it stands behind the floor as the camera sees it, low where it stands in front
+// ---- cave camera: the whole cave is turned by 90° (the heightmap, boxes, lights and everything that lives in it) and drawn again ----
+function caveRestore(){const P=CAVE.p0;if(!P||!CAVE.rot)return;CAVE.fh=P.fh.slice();CAVE.mt=P.mt.slice();CAVE.fl=P.fl.slice();CAVE.bo=P.bo.slice();CAVE.j=JSON.parse(P.j);CAVE.rot=0;ROT=0;}
+function caveRotData(){const N=CAVE.N,J=CAVE.j;
+  const rA=a=>{const o=new a.constructor(a.length);for(let cy=0;cy<N;cy++)for(let cx=0;cx<N;cx++)o[cx*N+(N-1-cy)]=a[cy*N+cx];return o;};
+  CAVE.fh=rA(CAVE.fh);CAVE.mt=rA(CAVE.mt);CAVE.fl=rA(CAVE.fl);CAVE.bo=rA(CAVE.bo);
+  const pt=o=>{const x=o.x;o.x=N-o.y;o.y=x;};
+  for(const b of J.boxes){const x0=b.x0,x1=b.x1,y0=b.y0,y1=b.y1;b.x0=N-y1;b.x1=N-y0;b.y0=x0;b.y1=x1;}
+  for(const c of J.conts){pt(c);const w=c.w;c.w=c.h;c.h=w;if(c._x!==undefined){c._x=c.x;c._y=c.y;}}
+  for(const o of J.lights)pt(o);for(const o of J.enemies)pt(o);for(const o of J.objs)pt(o);
+  {const x=J.spawn[0];J.spawn[0]=N-J.spawn[1];J.spawn[1]=x;}
+  CAVE.rot=(CAVE.rot+1)%4;ROT=CAVE.rot;}
+let caveRotBusy=false;
+function caveRotate(dir){if(caveRotBusy||mapBusy||!ready||!player||!player.alive)return;caveRotBusy=true;fadeTo(true);
+  setTimeout(()=>{try{const n=dir>0?1:3;for(let i=0;i<n;i++)caveRot1();log(`Kamera jaskini: obrót ${CAVE.rot*90}°.`);}finally{fadeTo(false);caveRotBusy=false;}},330);}
+function caveRot1(){const N=CAVE.N,rp2=(x,y)=>[N-y,x],rx=(o,kx,ky)=>{const r=rp2(o[kx],o[ky]);o[kx]=r[0];o[ky]=r[1];};
+  for(const ch of chunks)shatter(ch);chunks=[];
+  chars.forEach(ch=>{rx(ch,'x','y');rx(ch,'tx','ty');rx(ch,'hx','hy');if(ch.gx!==undefined)rx(ch,'gx','gy');if(ch.wp)ch.wp=ch.wp.map(p=>rp2(p[0],p[1]));ch.cover=null;ch.think=0;ch.path=null;ch.dir=(ch.dir+2)%8;ch.legDir=null;});
+  for(const c of conts)rx(c,'x','y');for(const m of MOBJ)rx(m,'x','y');for(const L of lights)if(L.cv)rx(L,'x','y');
+  rings=[];splashes=[];rotFire();
+  for(let i=0;i<np;i++){const r=rp2(px[i],py[i]);px[i]=r[0];py[i]=r[1];const a=pvx[i];pvx[i]=-pvy[i];pvy[i]=a;}
+  for(const f of frags){rx(f,'x','y');const a=f.vx;f.vx=-f.vy;f.vy=a;}
+  for(const dp of detached){rx(dp,'x','y');const a=dp.vx;dp.vx=-dp.vy;dp.vy=a;}
+  for(const g of grenades){rx(g,'x','y');const a=g.vx;g.vx=-g.vy;g.vy=a;}
+  for(const b of booms)rx(b,'x','y');for(const e of pending)rx(e,'x','y');
+  if(lastHitDir){lastHitDir=[-lastHitDir[1],lastHitDir[0],lastHitDir[2]||0];}
+  smoke=[];fire=[];tracers=[];flashes=[];
+  {const L=objs[DEB].layers[0];L.col.fill(0);L.dep.fill(-1e9);debMt.fill(0);dHt.fill(0);}
+  caveRotData();caveBuild();caveRender(objs[0].layers[0]);pBlkAge=1e9;
+  dirty(0,0,BW,BH);computeShadows();compose(0,0,BW-1,BH-1);dx0=dy0=1e9;dx1=dy1=-1e9;shadowDirty=false;
+  for(const L of lights)lightPos(L);}
 function caveBuild(){
   caveTextures();const J=CAVE.j,N=CAVE.N,n=N*N,fh=CAVE.fh,fl=CAVE.fl;
   CAVE.boxes=J.boxes.map(b=>Object.assign({},b));
@@ -3243,6 +3273,7 @@ function cveMake(e){const d=CV_T[e.t],z=caveH(e.x,e.y);
   else if(e.t==='strazn'){ch.zd=1;ch.zdm=2.2;ch.acc=.018;addItem(ch.inv,'ammo_762',40);addItem(ch.inv,'cyber_chip',2);addItem(ch.inv,'energy_cell',6);addItem(ch.inv,'armor_plate',1);addItem(ch.inv,'guard_core',1);ch.guard=1;}
   return ch;}
 function spawnCave(keep){
+  if(CAVE.rot){caveRestore();caveBuild();caveRender(objs[0].layers[0]);dirty(0,0,BW,BH);}
   const J=CAVE.j,sp=J.spawn;player=keep;Object.assign(player,{x:sp[0],y:sp[1],z:caveH(sp[0],sp[1]),vx:0,vy:0,vz:0,dir:3,burn:0,webT:0,leap:null,moving:false,fallFrom:0});
   chars=[player];J.enemies.forEach((e,i)=>{if(CAVEST.dead[i])return;const ch=cveMake(e);ch.cv=i;chars.push(ch);});
   MOBJ=J.objs.map(o=>Object.assign({},o,{hint:null}));
@@ -3297,7 +3328,7 @@ function caveAct(n){
     log('Przy szczątkach Burego leży strzępek dziennika. Czytasz…','hit');CAVE_LORE_B.forEach((t,i)=>setTimeout(()=>log(t),500+i*800));
     setTimeout(()=>{let l=addItem(player.inv,'keycard_deep',1)+addItem(player.inv,'bury_tags',1)+addItem(player.inv,'bandage',2)+addItem(player.inv,'ammo_762',12);if(l)log('Nie wszystko mieści się w plecaku.');log('Zabierasz: kartę „Głębia”, nieśmiertelniki Burego, bandaże, amunicję.','hit');gainXP('int',8);sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();},500+CAVE_LORE_B.length*800);return;}
 }
-function caveIntro(){log('Jaskinia. Powietrze pachnie rdzą i ozonem, a gdzieś z dołu dochodzi niski, równy huk. Latarka (L) się przyda.');log('Kamera w jaskini jest stała. Cienie na ścianach mogą się poruszać.');}
+function caveIntro(){log('Jaskinia. Powietrze pachnie rdzą i ozonem, a gdzieś z dołu dochodzi niski, równy huk. Latarka (L) się przyda.');log('Kamera w jaskini obraca się Q / E (też w pauzie) — ściany są wysokie, warto się rozejrzeć.');}
 
 // ================= maps, the base under the station, the first mission =================
 let CUR='ulica',UNDER=false,mapBusy=false;const MAPS={},MAP_DIR={ulica:ASSET,baza:ASSET+'baza/'};
@@ -3325,7 +3356,7 @@ async function loadCave(){if(MAPS.jaskinia)return;await caveLoad();const NN=CAVE
 async function enterMap(name){
   if(mapBusy)return;mapBusy=true;fadeTo(true);sfx('teleport',player.x,player.y,player.z,1);
   try{await Promise.all([name==='jaskinia'?loadCave():loadMap(name),new Promise(r=>setTimeout(r,650))]);
-    if(name==='jaskinia'){setDims(CAVE.N,CAVE.N);caveBuild();caveRender(MAPS.jaskinia[0].layers[0]);}
+    if(name==='jaskinia'){caveRestore();setDims(CAVE.N,CAVE.N);caveBuild();caveRender(MAPS.jaskinia[0].layers[0]);}
     CUR=name;UNDER=name==='baza'||name==='jaskinia';PRISTINE=MAPS[name];const keep=player;reset(keep);
   }finally{mapBusy=false;setTimeout(()=>fadeTo(false),80);}
 }
@@ -3539,7 +3570,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.0';
+const GAME_VERSION='0.15.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -3725,7 +3756,11 @@ addEventListener('keydown',e=>{
   if(!kp.hidden)return;const k=e.key.toLowerCase();
   if(craftOpen){if(e.key==='Escape'){if(!document.getElementById('radioP').hidden)closeRadio();else closeCraft();}e.stopImmediatePropagation();e.preventDefault();return;}
   if(dlgOpen){if(e.key>='1'&&e.key<='9'){const o=dlgOpts[+e.key-1];if(o)dlgNode(o[1]);}else if(e.key==='Escape')closeDlg();e.stopImmediatePropagation();e.preventDefault();return;}
-  if(qPaused){if(e.key===' '){quickPause(false);}else if(e.key==='Escape'){setPause(true);}e.stopImmediatePropagation();e.preventDefault();return;}
+  if(qPaused){
+    if(uiOpen&&e.key!==' ')return; // the inventory works in the pause: its own keys go on to the main handler
+    if(e.key===' '){if(!uiOpen)quickPause(false);}else if(e.key==='Escape'){setPause(true);}
+    else if(k==='i'||k==='tab'||k in PANK||k==='v'||k==='home'||k==='q'||k==='e'||(e.key>='1'&&e.key<='9')||k==='l'||k==='g')return;
+    e.stopImmediatePropagation();e.preventDefault();return;}
   if(e.key===' '&&!uiOpen&&!aimMode&&!paused&&!(e.target.closest&&e.target.closest('input'))){quickPause(true);e.stopImmediatePropagation();e.preventDefault();return;}
   if(paused){if(e.key==='Escape')setPause(false);else if(k==='m'){muted=!muted;applyMute();syncVolUI();}else if(k==='r'){setPause(false);reset();}e.stopImmediatePropagation();e.preventDefault();return;}
   if(e.key==='Escape'&&!uiOpen&&!aimMode){const t=document.getElementById('talk');if(!t.hidden)t.hidden=true;else setPause(true);e.stopImmediatePropagation();e.preventDefault();}
