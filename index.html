@@ -3193,8 +3193,10 @@ function caveRot1(){const N=CAVE.N,rp2=(x,y)=>[N-y,x],rx=(o,kx,ky)=>{const r=rp2
   for(const L of lights)lightPos(L);}
 
 // ---- PROTOTYPE (tools/proto_hires): renders a window of the cave at S-times the resolution; albedo x baked shade x simple lights. Debug only. ----
+function smoothMask(fl,mt,N){let a=new Float32Array(N*N),b=new Float32Array(N*N);for(let i=0;i<N*N;i++)a[i]=((fl[i]&1)&&(mt[i]===3||mt[i]===4))?1:0;for(let pass=0;pass<4;pass++){for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;b[i]=(a[i]*2+a[i-1]+a[i+1]+a[i-N]+a[i+N]+a[i-N-1]+a[i-N+1]+a[i+N-1]+a[i+N+1])/10;}const t=a;a=b;b=t;}return a;}
+function smoothRH(rh,N){const a=new Float32Array(rh),b=new Float32Array(rh.length);for(let pass=0;pass<3;pass++){for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;b[i]=(a[i]*4+a[i-1]+a[i+1]+a[i-N]+a[i+N])/8;}for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x;a[i]=b[i];}}return a;}
 async function caveRenderHR(S,wx0,wy0,wz0,sw,sh,hiTex,noCry){const cry=[];
-  const N=CAVE.N,rh=CAVE.rh,sv=CAVE.sv,fl=CAVE.fl,mt=CAVE.mt,tc=[0,0,0];
+  const N=CAVE.N,rh=smoothRH(CAVE.rh,CAVE.N),LQ=smoothMask(CAVE.fl,CAVE.mt,CAVE.N),sv=CAVE.sv,fl=CAVE.fl,mt=CAVE.mt,tc=[0,0,0];
   const save={rock:CT.rock,dirt:CT.dirt,slab:CT.slab,conc:CT.conc,tile:CT.tile,metal:CT.metal};
   if(hiTex){const [r,f,c,t,m]=await Promise.all(['rock','floor','conc','tile','metal'].map(k=>loadTexImg('tools/proto_hires/tex_'+k+'.jpg')));CT.rock=r;CT.dirt=f;CT.slab=c;CT.conc=c;CT.tile=t;CT.metal=m;}
   const cx0=(wx0-wy0)*2,cy0=wx0+wy0-2*wz0,X0=cx0-sw/2,Y0=cy0-sh/2,W2=Math.round(sw*S),H2=Math.round(sh*S);
@@ -3212,11 +3214,17 @@ async function caveRenderHR(S,wx0,wy0,wz0,sw,sh,hiTex,noCry){const cry=[];
       const sx=Math.floor(((wx-wy)*2-X0)*S),sy=Math.floor((wx+wy-2*z-Y0)*S);if(sx<0||sy<0||sx>=W2||sy>=H2)continue;
       const p=sy*W2+sx,dd=wx+wy+z;if(dd<=dep[p]&&col[p])continue;
       const ci=(v>.5?i+N:i)+(u>.5?1:0);let mat=(fl[ci]&1)?mt[ci]:0;if(steep&&!m8)mat=0;else if(m8)mat=8;
-      const T=TS[mat]||CT.rock;let tu,tv;
+      const T=TS[(mat===3||mat===4)?1:mat]||CT.rock;let tu,tv;
       if(steep&&mat===0){if(Math.abs(gxx)>Math.abs(gyy)){tu=wy+z*.3;tv=z*.9;}else{tu=wx+z*.3;tv=z*.9;}tex(T,tu,tv,2.1,tc);}
       else if(mat===0){tex(T,wx,wy+z*.6,2.1,tc);}
       else tex(T,wx,wy,2.7,tc);
-      let sh2=s00+(s10-s00)*u+(s01-s00)*v+(s00-s10-s01+s11)*u*v;if(mat===4)sh2=Math.max(sh2,.95);else if(mat===3)sh2=sh2*.7+.3;
+      let sh2=s00+(s10-s00)*u+(s01-s00)*v+(s00-s10-s01+s11)*u*v;
+      if(!steep){ // liquids: a smooth rounded pool (bilinear mask) instead of per-cell blocks; shallow rim, ripples, soft highlight
+        const lq=j=>LQ[j]*1.9,q00=lq(i),q10=lq(i+1),q01=lq(i+N),q11=lq(i+N+1),lv=q00+(q10-q00)*u+(q01-q00)*v+(q00-q10-q01+q11)*u*v;
+        if(lv>.12){const acid=mt[i]===4||mt[i+1]===4||mt[i+N]===4||mt[i+N+1]===4,ed=Math.min(1,Math.max(0,(lv-.4)/.2)),dp=Math.min(1,Math.max(0,(lv-.5)/.5)),
+          rip=.5+.5*Math.sin(wx*6.1+Math.sin(wy*3.7)*1.6)*Math.sin(wy*5.3-wx*2.2),tl=[0,0,0];tex(acid?CT.acid:CT.water,wx*.5,wy*.5,2.7,tl);
+          const al=ed*(.5+.4*dp),k2=.75+.45*rip,lr=(acid?tl[0]*.6+40:tl[0]*.8+10)*k2,lg=(acid?tl[1]*.9+50:tl[1]*1.1+40)*k2,lb=(acid?tl[2]*.6+30:tl[2]*1.1+70)*k2,hl=Math.max(0,rip-.86)*5*ed;
+          tc[0]=tc[0]*(1-al)+lr*al+hl*120;tc[1]=tc[1]*(1-al)+lg*al+hl*140;tc[2]=tc[2]*(1-al)+lb*al+hl*150;sh2=sh2*(1-ed)+(.95+.12*rip)*ed;}}
       col[p]=rgbq(tc[0],tc[1],tc[2]);dep[p]=dd;LX[p]=wx;LY[p]=wy;LZ[p]=z;SH[p]=sh2;
     }}
   }
