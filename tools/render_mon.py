@@ -61,7 +61,8 @@ def pose_biped(name):
     armw = ss(.12, .30, np.abs(X) / H) * ss(.40, .52, u) * ss(.92, .78, u) * (1 - legw)
     ph = 0.0; amp = 0.0; lean = 0.0; armA = 0.0; bob = 0.0
     if name.startswith('walk'):
-        k = int(name[-1]) - 1; ph = k * math.pi / 2; amp = float(os.environ.get('AMP', .32)); armA = 0.35; bob = .012 * H; lean = -.12
+        k = int(name[-1]) - 1; ph = k * math.pi / 2; amp = float(os.environ.get('AMP', .32)); armA = float(os.environ.get('ARMA', .35)); bob = .012 * H; lean = -.12
+        if os.environ.get('HR_PHASE'): ph = float(os.environ['HR_PHASE'])
     elif name == 'bite1': armA = -1.9; lean = .25; amp = 0
     elif name == 'bite2': armA = 1.25; lean = -.5; amp = 0
     elif name == 'idle': lean = -.06
@@ -70,10 +71,13 @@ def pose_biped(name):
     for sd in (1, -1):
         m = (side == sd)
         ang = amp * sw * sd * -1                                          # forward on one leg, back on the other
-        w = legw * m * ss(.02, .08, np.abs(V0[:, 0]))
+        w = legw * m * ss(*[float(x) for x in os.environ.get('HR_SPLIT', '.02,.08').split(',')], np.abs(V0[:, 0]))
         V = rotx(V, np.array([0, 0, .52 * H]), ang, w)
         lift = max(0, math.sin(ph + (0 if sd == 1 else math.pi) + math.pi / 2)) * .05 * H if amp else 0
         V[:, 2] += lift * w * ss(.52, .10, u)
+        if os.environ.get('HR_KNEE') and amp:
+            kn = float(os.environ['HR_KNEE']) * max(0.0, math.cos(ph + (0 if sd == 1 else math.pi)))
+            V = rotx(V, np.array([0, 0, .27 * H]), kn, m * legw * ss(.30, .20, u))
     for sd in (1, -1):
         m = (side == sd)
         ang = armA * sw * sd if name.startswith('walk') else armA
