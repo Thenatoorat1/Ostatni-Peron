@@ -203,7 +203,7 @@ E('strazn', 220, 246)
 E('pajak', 30, 214)
 
 # ---------------- scale the whole layout up (rooms/corridors bigger relative to characters) ----------------
-SC = 1.65; N0 = N; N = int(round(N0 * SC)); SC = N / N0
+SC = 2.6; N0 = N; N = int(round(N0 * SC)); SC = N / N0
 def up(a, order=1): return ndimage.zoom(a.astype(np.float64), SC, order=order)[:N, :N]
 nn = ndimage.distance_transform_edt(~(open_ | pit), return_indices=True)[1]
 fh2f = fh2[nn[0], nn[1]]
@@ -219,9 +219,51 @@ def sc_dim(a0, a1):
     return c - d2 / 2, c + d2 / 2
 for b in boxes:
     b['x0'], b['x1'] = sc_dim(b['x0'], b['x1']); b['y0'], b['y1'] = sc_dim(b['y0'], b['y1'])
-for l in lights: l['x'] *= SC; l['y'] *= SC; l['rad'] = l['rad'] * (1 + .35 * (SC - 1))
+for l in lights: l['x'] *= SC; l['y'] *= SC; l['rad'] = l['rad'] * (1 + .45 * (SC - 1))
 for d in enemies + objs + conts: d['x'] *= SC; d['y'] *= SC
 ZSPAWN = [26 * SC, 24 * SC]
+# --- furniture & walls: tall, bigger than a person (a person is ~20 units tall)
+HT = dict(server=34, locker=30, console=17, desk=12, crate=13, barrel=13, reactor=44, door=52, rail=9, crystal=None, shroom=None)
+for b in boxes:
+    h = b['z1'] - b['z0']; m = b['m']
+    if m == 'conc' and h >= 6: b['z1'] = b['z0'] + 54
+    elif m in HT and HT[m]: b['z1'] = b['z0'] + HT[m]
+    elif m in ('crystal', 'shroom'): b['z1'] = b['z0'] + h * 2.3
+    if m == 'server':   # fatter racks: you can hide behind them
+        for a0, a1 in (('x0', 'x1'), ('y0', 'y1')):
+            c = (b[a0] + b[a1]) / 2; d = max(b[a1] - b[a0], 8) * 1.15; b[a0], b[a1] = c - d / 2, c + d / 2
+    if m in ('crystal', 'shroom'):
+        for a0, a1 in (('x0', 'x1'), ('y0', 'y1')):
+            c = (b[a0] + b[a1]) / 2; d = (b[a1] - b[a0]) * 2; b[a0], b[a1] = c - d / 2, c + d / 2
+# --- boulders (rock islands) and pebbles, like the old Fallout caves
+rb = np.random.default_rng(5)
+dr = ndimage.distance_transform_edt(open_ & ~pit)
+keep = np.ones((N, N), bool)
+for b in boxes:
+    if b['solid']: keep[max(0, int(b['y0']) - 14):int(b['y1']) + 14, max(0, int(b['x0']) - 14):int(b['x1']) + 14] = False
+for d in enemies + objs + conts: keep[max(0, int(d['y']) - 12):int(d['y']) + 12, max(0, int(d['x']) - 12):int(d['x']) + 12] = False
+keep[:int(60*SC), :int(60*SC)] = False
+cand = open_ & ~pit & keep & (mat != 8)
+ys, xs = np.nonzero(cand); placed = []
+for i in rb.permutation(len(xs)):
+    x, y = xs[i], ys[i]; r = rb.uniform(2.6, 7.5)
+    if dr[y, x] < r + 11: continue
+    if any(math.hypot(x - a, y - b_) < r + r2 + 16 for a, b_, r2 in placed): continue
+    placed.append((x, y, r))
+    if len(placed) >= 70: break
+boul = np.zeros((N, N), bool)
+for x, y, r in placed:
+    dk = np.hypot((X - x) / 1.0, (Y - y) / 1.15) < r
+    open_[dk] = False; boul |= dk
+# pebbles: small bumps on the floor
+fl_ok = open_ & ~pit & (mat != 8)
+for _ in range(int(N * N * .0035)):
+    x, y = rb.integers(3, N - 3, 2)
+    if not fl_ok[y, x]: continue
+    r = rb.uniform(.9, 2.3); hgt = rb.uniform(.5, 1.5)
+    sl = (slice(y - 3, y + 4), slice(x - 3, x + 4)); gy, gx = np.mgrid[-3:4, -3:4]
+    fh2[sl] += np.where(fl_ok[sl], hgt * np.exp(-(gx ** 2 + gy ** 2) / (r * r)), 0)
+print('boulders', len(placed), 'N', N)
 def fz(x, y): return float(fh2[int(y), int(x)])
 
 # ---------------- snap to walkable ground ----------------
@@ -242,7 +284,7 @@ fill = ndimage.distance_transform_edt(~(open_ | pit), return_indices=True)[1]
 Hx = H[fill[0], fill[1]]; Mx = mat[fill[0], fill[1]]
 code = np.clip(np.round((Hx + 8) * 64), 0, 65535).astype(np.int64)
 img = np.zeros((N, N, 4), np.uint8); img[..., 0] = code >> 8 & 255; img[..., 1] = code & 255
-img[..., 2] = Mx | (open_.astype(np.uint8) * 32) | (pit.astype(np.uint8) * 64); img[..., 3] = 255
+img[..., 2] = Mx | (open_.astype(np.uint8) * 32) | (pit.astype(np.uint8) * 64) | (boul.astype(np.uint8) * 128); img[..., 3] = 255
 Image.fromarray(img, 'RGBA').save('/home/claude/ostatni-peron/assets/jaskinia/cave.png', optimize=True)
 json.dump(dict(N=N, boxes=boxes, lights=lights, enemies=enemies, conts=conts, objs=objs, spawn=[ZSPAWN[0], ZSPAWN[1], ZA]), open('/home/claude/ostatni-peron/assets/jaskinia/cave.json', 'w'), separators=(',', ':'))
 # --- debug: connectivity + preview

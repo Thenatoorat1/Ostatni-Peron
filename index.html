@@ -2645,7 +2645,7 @@ const TIME={h:17.5};const DAY_TS=28800;                 // one full day = 8 minu
 function sunF(){if(UNDER)return 0;const h=TIME.h;if(h>=7&&h<=18.5)return 1;if(h>=20.2||h<5)return 0;if(h<7)return (h-5)/2;return 1-(h-18.5)/1.7;}
 function overcast(){return Math.min(1,wx.cur.rain*.8+wx.cur.snow*.6+wx.cur.fog*.5+wx.cur.dark*1.4);}
 const LAMB=[255,255,255];
-function updAmbient(){if(UNDER){if(CUR==='jaskinia'){LAMB[0]=74;LAMB[1]=80;LAMB[2]=100;}else{LAMB[0]=84;LAMB[1]=78;LAMB[2]=72;}return;}const s=sunF(),ov=overcast(),moon=[46-22*ov,55-28*ov,92-52*ov];
+function updAmbient(){if(UNDER){if(CUR==='jaskinia'){LAMB[0]=96;LAMB[1]=100;LAMB[2]=122;}else{LAMB[0]=84;LAMB[1]=78;LAMB[2]=72;}return;}const s=sunF(),ov=overcast(),moon=[46-22*ov,55-28*ov,92-52*ov];
   const day=[255,226+29*s,190+65*s];const k=Math.pow(s,.8);for(let i=0;i<3;i++)LAMB[i]=moon[i]+(day[i]-moon[i])*k;}
 const darkness=()=>1-sunF();
 const fmtTime=()=>{const h=Math.floor(TIME.h),m=Math.floor((TIME.h-h)*60);return `${h<10?'0':''}${h}:${m<10?'0':''}${m}`;};
@@ -3115,8 +3115,9 @@ function caveTextures(){
   CT.fungus=ctTile((x,y,i,c)=>{mix(c,[48,70,60],[90,150,120],ss3(.3,.7,f2[i]));if(f3[i]>.7){const t=ss3(.7,.85,f3[i]);c[0]+=(90-c[0])*t;c[1]+=(255-c[1])*t;c[2]+=(190-c[2])*t;}});
 }
 const rgbq=(r,g,b)=>(0xff000000|((b<0?0:b>255?255:b|0)<<16)|((g<0?0:g>255?255:g|0)<<8)|(r<0?0:r>255?255:r|0))>>>0;
-function tex(T,u,v,sc,out){const i=((u*sc)|0)&127,j=((v*sc)|0)&127,o=(j*CTS+i)*3;out[0]=T[o];out[1]=T[o+1];out[2]=T[o+2];}
+function tex(T,u,v,sc,out){const n=T.n||CTS,k=sc*n/128,i=((u*k)|0)&(n-1),j=((v*k)|0)&(n-1),o=(j*n+i)*3;out[0]=T[o];out[1]=T[o+1];out[2]=T[o+2];}
 // colours of the box props: face 0 top, 1 east (+x), 2 south (+y); u across the face, v up the face (or the other axis on top)
+const MT3=[0,0,0];
 function boxCol(m,face,u,v,b,o){
   const k=face===0?1:face===1?.82:.66,w=b.x1-b.x0,d=b.y1-b.y0,h=b.z1-b.z0;
   switch(m){
@@ -3139,14 +3140,18 @@ function boxCol(m,face,u,v,b,o){
     case 'bag':{const n=hsh2(u*2|0,v*2|0,41);o[0]=100+n*30;o[1]=116+n*30;o[2]=70+n*20;break;}
     default:o[0]=120;o[1]=120;o[2]=120;
   }
+  if(CT.metal&&(m==='server'||m==='locker'||m==='console'||m==='door'||m==='reactor'||m==='desk')){tex(CT.metal,u,v,3.2,MT3);const g=(MT3[0]+MT3[1]+MT3[2])/330;o[0]*=g;o[1]*=g;o[2]*=g;}
+  if(CT.metal&&(m==='server'||m==='locker'||m==='console'||m==='door'||m==='reactor'||m==='desk')){tex(CT.metal,u,v,3.2,MT3);const g=(MT3[0]+MT3[1]+MT3[2])/330;o[0]*=g;o[1]*=g;o[2]*=g;}
   o[0]*=k;o[1]*=k;o[2]*=k;
 }
+async function loadTexImg(url){const im=new Image();im.src=url;await im.decode();const n=im.naturalWidth,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,n,n).data,a=new Uint8Array(n*n*3);for(let i=0,k=0;i<n*n;i++,k+=3){a[k]=d[i*4];a[k+1]=d[i*4+1];a[k+2]=d[i*4+2];}a.n=n;return a;}
 async function caveLoad(){
   if(CAVE.j)return;
   const [j,px]=await Promise.all([fetch(ASSET+'jaskinia/cave.json').then(r=>r.json()),loadPix(ASSET+'jaskinia/cave.png')]);
-  const N=j.N,n=N*N,fh=new Float32Array(n),mt=new Uint8Array(n),fl=new Uint8Array(n);
-  for(let i=0;i<n;i++){const v=px.d[i];fh[i]=(((v&255)<<8)|((v>>8)&255))/64-8;const b=(v>>16)&255;mt[i]=b&31;fl[i]=(b>>5)&3;}
-  CAVE.N=N;CAVE.j=j;CAVE.fh=fh;CAVE.mt=mt;CAVE.fl=fl;
+  const N=j.N,n=N*N,fh=new Float32Array(n),mt=new Uint8Array(n),fl=new Uint8Array(n),bo=new Uint8Array(n);
+  for(let i=0;i<n;i++){const v=px.d[i];fh[i]=(((v&255)<<8)|((v>>8)&255))/64-8;const b=(v>>16)&255;mt[i]=b&31;fl[i]=(b>>5)&3;bo[i]=b>>7;}
+  CAVE.N=N;CAVE.j=j;CAVE.fh=fh;CAVE.mt=mt;CAVE.fl=fl;CAVE.bo=bo;
+  caveTextures();try{const [r,f,c,t,m]=await Promise.all(['rock','floor','conc','tile','metal'].map(k=>loadTexImg(ASSET+'jaskinia/tex_'+k+'.jpg')));CT.rock=r;CT.dirt=f;CT.slab=c;CT.conc=c;CT.tile=t;CT.metal=m;}catch(e){console.warn('cave textures',e);}
 }
 function caveH(x,y){const N=CAVE.N,fx=x-.5,fy=y-.5,i=Math.max(0,Math.min(N-2,Math.floor(fx))),j=Math.max(0,Math.min(N-2,Math.floor(fy))),tx=fx-i,ty=fy-j,f=CAVE.fh;
   const a=f[j*N+i],b=f[j*N+i+1],c=f[(j+1)*N+i],d=f[(j+1)*N+i+1];return a+(b-a)*tx+(c-a)*ty+(a-b-c+d)*tx*ty;}
@@ -3163,16 +3168,16 @@ function caveBuild(){
   for(let i=0;i<n;i++)if(fl[i]&1){src[i]=i;q[qt++]=i;}
   while(qh<qt){const c=q[qh++],x=c%N,y=(c/N)|0,s=src[c],sx=s%N,sy=(s/N)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const k=Y*N+X;if(src[k]>=0)continue;src[k]=s;dist[k]=Math.hypot(X-sx,Y-sy);q[qt++]=k;}}
   for(let i=0;i<n;i++){if(fl[i]&1){rh[i]=fh[i];continue;}const s=src[i],x=i%N,y=(i/N)|0,sx=s%N,sy=(s/N)|0,d=dist[i]||1,dv=((sx+sy)-(x+y))/(d*1.414);
-    const f=ss3(-.35,.6,dv),Hw=5+26*f+(gnz(x/7,y/7,3)-.5)*5;rh[i]=fh[s]+Hw*ss3(.3,3.8,d)+Math.min(d,16)*.15+(gnz(x/4,y/4,5)-.5)*1.4*ss3(1,4,d);}
+    const f=ss3(-.35,.6,dv),Hw=10+74*f+(gnz(x/12,y/12,3)-.5)*14;rh[i]=CAVE.bo[i]?fh[s]+(14+20*gnz(x/9,y/9,6))*ss3(.2,2.6,d)*(.8+.2*ss3(1,5,d))+(gnz(x/2,y/2,9)-.5)*2:fh[s]+Hw*ss3(.3,3.2,d)+Math.min(d,40)*.25+(gnz(x/3,y/3,8)-.5)*3*ss3(1,5,d)+(gnz(x/4,y/4,5)-.5)*1.4*ss3(1,4,d);}
   // blurred heights for ambient occlusion
-  const bl=new Float32Array(n),tmp=new Float32Array(n),R=4;
+  const bl=new Float32Array(n),tmp=new Float32Array(n),R=8;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,c=0;for(let k=-R;k<=R;k++){const X=x+k;if(X<0||X>=N)continue;s+=rh[y*N+X];c++;}tmp[y*N+x]=s/c;}
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,c=0;for(let k=-R;k<=R;k++){const Y=y+k;if(Y<0||Y>=N)continue;s+=tmp[Y*N+x];c++;}bl[y*N+x]=s/c;}
   const sv=new Float32Array(n),Ll=Math.hypot(.3,.2,.93);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,xm=x>0?i-1:i,xp=x<N-1?i+1:i,ym=y>0?i-N:i,yp=y<N-1?i+N:i;
     const gx=(rh[xp]-rh[xm])/2,gy=(rh[yp]-rh[ym])/2,nl=Math.hypot(gx,gy,1),dif=Math.max(0,(gx*.3+gy*.2+.93)/(nl*Ll));
-    let ao=1;if(fl[i]&1)ao=Math.max(.5,Math.min(1,1-(bl[i]-rh[i])*.03));else ao=1-.82*ss3(2,13,dist[i]);
-    sv[i]=(.36+.86*dif)*ao;}
+    let ao=1;if(fl[i]&1)ao=Math.max(.5,Math.min(1,1-(bl[i]-rh[i])*.03));else ao=1-.6*ss3(3,26,dist[i]);
+    sv[i]=(.5+.8*dif)*ao;}
   CAVE.rh=rh;CAVE.sv=sv;CAVE.dist=dist;caveBlock();
 }
 function caveRender(L){
@@ -3182,7 +3187,7 @@ function caveRender(L){
   for(let cy=0;cy<N-1;cy++)for(let cx=0;cx<N-1;cx++){
     const i=cy*N+cx,h00=rh[i],h10=rh[i+1],h01=rh[i+N],h11=rh[i+N+1],zmn=Math.min(h00,h10,h01,h11),zmx=Math.max(h00,h10,h01,h11),D=zmx-zmn;
     const sxc=(cx-cy)*2+OX,syc=cx+cy-2*zmx+OY;if(sxc<-8||sxc>BW+8||syc>BH+8||syc+2*D<-8)continue;
-    const n=Math.max(6,Math.min(72,Math.ceil(D*2.6))),s00=sv[i],s10=sv[i+1],s01=sv[i+N],s11=sv[i+N+1];
+    const n=Math.max(6,Math.min(150,Math.ceil(D*2.6))),s00=sv[i],s10=sv[i+1],s01=sv[i+N],s11=sv[i+N+1];
     const f0=fl[i],steep=D>2.4,m8=(mt[i]===8&&(f0&1))||(mt[i+1]===8&&(fl[i+1]&1))||(mt[i+N]===8&&(fl[i+N]&1))||(mt[i+N+1]===8&&(fl[i+N+1]&1));
     const gxx=(h10+h11-h00-h01)*.5,gyy=(h01+h11-h00-h10)*.5;
     for(let a=0;a<n;a++){const u=(a+.5)/n;for(let b=0;b<n;b++){const v=(b+.5)/n;
@@ -3525,7 +3530,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.13.2';
+const GAME_VERSION='0.14.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
