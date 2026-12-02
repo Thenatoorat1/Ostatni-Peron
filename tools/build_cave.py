@@ -201,6 +201,9 @@ E('zdroid', 160, 214); E('zdroid', 186, 212)
 E('zdroid', 210, 170); E('zdroid', 222, 120); E('zdroid', 216, 134)
 E('strazn', 220, 246)
 E('pajak', 30, 214)
+for (x, y) in [(70, 40), (120, 76), (132, 108), (150, 126), (170, 150), (60, 170), (90, 120), (196, 202), (176, 218)]: E('szczur', x, y)
+for (x, y) in [(120, 150), (84, 200), (150, 200), (190, 210), (210, 180)]: E('zuk', x, y)
+E('zdroid', 70, 56); E('cpies', 52, 40); E('zdroid', 126, 128); E('pajak', 140, 190)
 
 # ---------------- scale the whole layout up (rooms/corridors bigger relative to characters) ----------------
 SC = 2.6; N0 = N; N = int(round(N0 * SC)); SC = N / N0
