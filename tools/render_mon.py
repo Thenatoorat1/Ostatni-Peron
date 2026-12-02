@@ -28,6 +28,9 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 me = mesh_o.data; n = len(me.vertices)
 V0 = np.zeros(n * 3); me.vertices.foreach_get('co', V0); V0 = V0.reshape(n, 3)
 if FLIP: V0[:, :2] *= -1
+if os.environ.get('HR_PRE'):
+    a_ = math.radians(float(os.environ['HR_PRE'])); c_, s_ = math.cos(a_), math.sin(a_)
+    V0[:, :2] = np.stack([V0[:, 0] * c_ - V0[:, 1] * s_, V0[:, 0] * s_ + V0[:, 1] * c_], 1)
 # normalise: size, feet on z=0, centred
 ext = V0.max(0) - V0.min(0)
 if KIND == 'biped': s = SIZE / ext[2]
@@ -199,10 +202,14 @@ t0 = time.time()
 for name in todo:
     pi = POSES.index(name); V = POSE(name)
     # optional effect hooks (env): HR_RECOIL='dist_m,pitch_deg' = rifle kick (whole body back along the barrel axis, tilted up); HR_HEAD=deg = headshot head snap; HR_LEAN=rad = extra lean back of the torso
+    if os.environ.get('HR_RIGID'):   # karabin sztywny: bez zginania od pochylenia/rąk (tylko pozycja z V0)
+        pts_ = V0[:, :2] - V0[:, :2].mean(0); kk = int(np.argmax(np.hypot(pts_[:, 0], pts_[:, 1]))); fs_ = 1.0 if pts_[kk][1] > 0 else -1.0
+        fw_ = (V0[:, 1] - V0[:, 1].mean()) * fs_; rw_ = ss(.10 * H, .16 * H, fw_) * ss(.12, .22, V0[:, 2] / H)
+        V = V * (1 - rw_)[:, None] + V0 * rw_[:, None]
     if os.environ.get('HR_LOWER') or os.environ.get('HR_CROUCH'):
         uu = V0[:, 2] / H; pts_ = V0[:, :2] - V0[:, :2].mean(0); kk = int(np.argmax(np.hypot(pts_[:, 0], pts_[:, 1]))); fs = 1.0 if pts_[kk][1] > 0 else -1.0
         if os.environ.get('HR_LOWER'):
-            fwd = (V0[:, 1] - V0[:, 1].mean()) * fs; w_ = ss(.05 * H, .16 * H, fwd) * ss(.42, .58, uu)
+            fwd = (V0[:, 1] - V0[:, 1].mean()) * fs; w_ = ss(.07 * H, .11 * H, fwd) * ss(.12, .22, uu)
             V = rotx(V, np.array([0, V0[:, 1].mean() + fs * .05 * H, .78 * H]), -fs * math.radians(float(os.environ['HR_LOWER'])), w_)
         if os.environ.get('HR_CROUCH'):
             V = V.copy(); V[:, 2] -= float(os.environ['HR_CROUCH']) * H * ss(.04, .48, uu)
