@@ -9,7 +9,7 @@ from mathutils import Vector, Matrix
 GLB, OUT, KIND, SIZE, MODE = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4]), sys.argv[5]
 FLIP = len(sys.argv) > 6 and sys.argv[6] == 'flip'
 PLIST = sys.argv[7].split(',') if len(sys.argv) > 7 else None
-U = 10.0; KZ = 2.449489743 / 2; SS = 2; P = 2 * math.sqrt(2) * U * SS
+U = 10.0; KZ = 2.449489743 / 2; SS = int(os.environ.get('HR_SS', 2)); P = 2 * math.sqrt(2) * U * SS
 RES = 128 * SS; AX, AY = 64 * SS, 100 * SS
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)

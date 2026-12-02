@@ -2243,7 +2243,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t)=>caveRenderHR(S,x,y,z,w,h,t),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -3191,6 +3191,55 @@ function caveRot1(){const N=CAVE.N,rp2=(x,y)=>[N-y,x],rx=(o,kx,ky)=>{const r=rp2
   caveRotData();caveBuild();caveRender(objs[0].layers[0]);pBlkAge=1e9;
   dirty(0,0,BW,BH);computeShadows();compose(0,0,BW-1,BH-1);dx0=dy0=1e9;dx1=dy1=-1e9;shadowDirty=false;
   for(const L of lights)lightPos(L);}
+
+// ---- PROTOTYPE (tools/proto_hires): renders a window of the cave at S-times the resolution; albedo x baked shade x simple lights. Debug only. ----
+async function caveRenderHR(S,wx0,wy0,wz0,sw,sh,hiTex){
+  const N=CAVE.N,rh=CAVE.rh,sv=CAVE.sv,fl=CAVE.fl,mt=CAVE.mt,tc=[0,0,0];
+  const save={rock:CT.rock,dirt:CT.dirt,slab:CT.slab,conc:CT.conc,tile:CT.tile,metal:CT.metal};
+  if(hiTex){const [r,f,c,t,m]=await Promise.all(['rock','floor','conc','tile','metal'].map(k=>loadTexImg('tools/proto_hires/tex_'+k+'.jpg')));CT.rock=r;CT.dirt=f;CT.slab=c;CT.conc=c;CT.tile=t;CT.metal=m;}
+  const cx0=(wx0-wy0)*2,cy0=wx0+wy0-2*wz0,X0=cx0-sw/2,Y0=cy0-sh/2,W2=Math.round(sw*S),H2=Math.round(sh*S);
+  const col=new Uint32Array(W2*H2),dep=new Float32Array(W2*H2).fill(-1e9),LX=new Float32Array(W2*H2),LY=new Float32Array(W2*H2),LZ=new Float32Array(W2*H2),SH=new Float32Array(W2*H2);
+  const TS={0:CT.rock,1:CT.dirt,2:CT.slab,3:CT.water,4:CT.acid,6:CT.tile,8:CT.grate,9:CT.moss};
+  const wxr=Math.ceil(sw/4)+30,x0c=Math.max(0,(wx0|0)-wxr-40),x1c=Math.min(N-1,(wx0|0)+wxr+40),y0c=Math.max(0,(wy0|0)-wxr-40),y1c=Math.min(N-1,(wy0|0)+wxr+40);
+  for(let cy=y0c;cy<y1c;cy++)for(let cx=x0c;cx<x1c;cx++){
+    const i=cy*N+cx,h00=rh[i],h10=rh[i+1],h01=rh[i+N],h11=rh[i+N+1],zmn=Math.min(h00,h10,h01,h11),zmx=Math.max(h00,h10,h01,h11),D=zmx-zmn;
+    const sxc=(cx-cy)*2-X0,syc=cx+cy-2*zmx-Y0;if(sxc<-8||sxc>sw+8||syc>sh+8||syc+2*D<-8)continue;
+    const n=Math.max(6,Math.min(150,Math.ceil(D*2.6)))*S,s00=sv[i],s10=sv[i+1],s01=sv[i+N],s11=sv[i+N+1];
+    const f0=fl[i],steep=D>2.4,m8=(mt[i]===8&&(f0&1))||(mt[i+1]===8&&(fl[i+1]&1))||(mt[i+N]===8&&(fl[i+N]&1))||(mt[i+N+1]===8&&(fl[i+N+1]&1));
+    const gxx=(h10+h11-h00-h01)*.5,gyy=(h01+h11-h00-h10)*.5;
+    for(let a=0;a<n;a++){const u=(a+.5)/n;for(let b=0;b<n;b++){const v=(b+.5)/n;
+      const z=h00+(h10-h00)*u+(h01-h00)*v+(h00-h10-h01+h11)*u*v,wx=cx+.5+u,wy=cy+.5+v;
+      const sx=Math.floor(((wx-wy)*2-X0)*S),sy=Math.floor((wx+wy-2*z-Y0)*S);if(sx<0||sy<0||sx>=W2||sy>=H2)continue;
+      const p=sy*W2+sx,dd=wx+wy+z;if(dd<=dep[p]&&col[p])continue;
+      const ci=(v>.5?i+N:i)+(u>.5?1:0);let mat=(fl[ci]&1)?mt[ci]:0;if(steep&&!m8)mat=0;else if(m8)mat=8;
+      const T=TS[mat]||CT.rock;let tu,tv;
+      if(steep&&mat===0){if(Math.abs(gxx)>Math.abs(gyy)){tu=wy+z*.3;tv=z*.9;}else{tu=wx+z*.3;tv=z*.9;}tex(T,tu,tv,2.1,tc);}
+      else if(mat===0){tex(T,wx,wy+z*.6,2.1,tc);}
+      else tex(T,wx,wy,2.7,tc);
+      let sh2=s00+(s10-s00)*u+(s01-s00)*v+(s00-s10-s01+s11)*u*v;if(mat===4)sh2=Math.max(sh2,.95);else if(mat===3)sh2=sh2*.7+.3;
+      col[p]=rgbq(tc[0],tc[1],tc[2]);dep[p]=dd;LX[p]=wx;LY[p]=wy;LZ[p]=z;SH[p]=sh2;
+    }}
+  }
+  const oc=[0,0,0],put=(wx,wy,z,b,face,u,v)=>{const sx=Math.floor(((wx-wy)*2-X0)*S),sy=Math.floor((wx+wy-2*z-Y0)*S);if(sx<0||sy<0||sx>=W2||sy>=H2)return;const p=sy*W2+sx,dd=wx+wy+z;if(dd<=dep[p])return;
+    boxCol(b.m,face,u,v,b,oc);col[p]=rgbq(oc[0],oc[1],oc[2]);dep[p]=dd;LX[p]=wx;LY[p]=wy;LZ[p]=z;SH[p]=.9;};
+  for(const b of CAVE.boxes){if(b.tag==='door'&&CAVEST.door)continue;if(Math.abs((b.x0+b.x1)/2-wx0)>wxr+40||Math.abs((b.y0+b.y1)/2-wy0)>wxr+40)continue;const zb=b.z0-1.6,st=.28/S;
+    for(let x=b.x0;x<b.x1;x+=st)for(let y=b.y0;y<b.y1;y+=st)put(x+.01,y+.01,b.z1,b,0,x-b.x0,y-b.y0);
+    for(let y=b.y0;y<b.y1;y+=st)for(let z=b.z1;z>zb;z-=st)put(b.x1-.01,y+.01,z,b,1,y-b.y0,z-b.z0);
+    for(let x=b.x0;x<b.x1;x+=st)for(let z=b.z1;z>zb;z-=st)put(x+.01,b.y1-.01,z,b,2,x-b.x0,z-b.z0);}
+  // close pin-holes: copy from a neighbour that is at nearly the same depth
+  for(let y=1;y<H2-1;y++)for(let x=1;x<W2-1;x++){const p=y*W2+x;if(col[p])continue;let best=-1,bd=-1e9;for(const q of [p-1,p+1,p-W2,p+W2])if(col[q]&&dep[q]>bd){bd=dep[q];best=q;}if(best>=0&&col[p-1]&&col[p+1]&&col[p-W2]&&col[p+W2]){col[p]=col[best];dep[p]=dep[best];LX[p]=LX[best];LY[p]=LY[best];LZ[p]=LZ[best];SH[p]=SH[best];}}
+  // simple lighting: dim ambient + the cave lamps/fungus + a torch on the player
+  const Ls=CAVE.j.lights.filter(l=>Math.hypot(l.x-wx0,l.y-wy0)<l.rad+90).map(l=>({x:l.x,y:l.y,z:l.z,r:l.rad,c:l.col}));
+  Ls.push({x:wx0,y:wy0,z:wz0+16,r:150,c:[255,236,200],k:1.1});
+  const cvs=document.createElement('canvas');cvs.width=W2;cvs.height=H2;const g=cvs.getContext('2d'),im=g.createImageData(W2,H2),px=im.data;
+  for(let p=0;p<W2*H2;p++){if(!col[p]){px[p*4+3]=0;continue;}
+    let r=col[p]&255,gg=(col[p]>>8)&255,bl=(col[p]>>16)&255,lr=.22,lg=.22,lb=.26;
+    for(const L of Ls){const dx=LX[p]-L.x,dy=LY[p]-L.y,dz=(LZ[p]-L.z)*.6,d2=dx*dx+dy*dy+dz*dz,f=Math.max(0,1-Math.sqrt(d2)/L.r),a=f*f*(L.k||1.2);const c=L.c||[255,220,170];lr+=a*c[0]/255;lg+=a*c[1]/255;lb+=a*c[2]/255;}
+    const k=Math.min(1.6,SH[p]*.55+.45);px[p*4]=Math.min(255,r*lr*k);px[p*4+1]=Math.min(255,gg*lg*k);px[p*4+2]=Math.min(255,bl*lb*k);px[p*4+3]=255;}
+  g.putImageData(im,0,0);
+  Object.assign(CT,save);
+  return {w:W2,h:H2,X0,Y0,png:cvs.toDataURL('image/png')};
+}
 function caveBuild(){
   caveTextures();const J=CAVE.j,N=CAVE.N,n=N*N,fh=CAVE.fh,fl=CAVE.fl;
   CAVE.boxes=J.boxes.map(b=>Object.assign({},b));
