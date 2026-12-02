@@ -149,12 +149,34 @@ def cast_shadow(base, lay, cast=.55):
     tot = ImageChops.lighter(ct, cs)
     sh = Image.new('RGBA', (W, H), (8, 4, 6, 0)); sh.putalpha(tot); base.alpha_composite(sh)
 
+_pn = [random.uniform(.78, 1.2) for _ in range(24)]
+_pn = [(_pn[i] + _pn[(i + 1) % 24] + _pn[(i - 1) % 24]) / 3 for i in range(24)]
+_pf = None
+def draw_pool(base, t):
+    """rozlewająca się kałuża krwi pod głową/tułowiem zombie; t 0..1 = narastanie (potem zostaje)"""
+    global _pf
+    if t <= 0: return
+    if _pf is None:
+        full = Image.new('RGBA', base.size, (0, 0, 0, 0)); full.paste(ZB, ZO, ZB); _, _pf = bent(full, lambda u: 90 * sm(.04, .62, u) + 5.4 * sm(.35, .95, u), (FEET[0] + 22, FEET[1] - 2), drop=0)
+    e = 1 - (1 - min(1, t)) ** 2.2
+    cx, cy = _pf[0] - 4, _pf[1] + 20; rx = 6 + 40 * e; ry = 2 + 13 * e
+    L = Image.new('RGBA', base.size, (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    pts = [(cx + rx * _pn[i] * math.cos(i * math.tau / 24), cy + ry * _pn[i] * math.sin(i * math.tau / 24)) for i in range(24)]
+    d.polygon(pts, fill=(62, 5, 8, 235))
+    pts2 = [(cx + .7 * (x - cx) - rx * .06, cy + .65 * (y - cy)) for x, y in pts]; d.polygon(pts2, fill=(105, 10, 13, 215))
+    d.ellipse([cx - rx * .35, cy - ry * .45, cx + rx * .05, cy - ry * .1], fill=(190, 60, 60, 90))     # połysk
+    L = L.filter(ImageFilter.GaussianBlur(1.1)); base.alpha_composite(L)
+    # rozbryzgi na brzegu
+    if e > .4:
+        dd = ImageDraw.Draw(base)
+        for i in range(0, 24, 5): dd.ellipse([cx + rx * 1.08 * math.cos(i) - 1, cy + ry * 1.1 * math.sin(i) - 1, cx + rx * 1.08 * math.cos(i) + 1.5, cy + ry * 1.1 * math.sin(i) + 1], fill=(80, 6, 9, 220))
+
 frames = []; pool = Image.new('RGBA', CLEAN.size, (0, 0, 0, 0)); T0 = 8; COL0 = 4; NC = 20
 neckpos = None; seq_sheet = []
-for f in range(56):
+for f in range(68):
     base = CLEAN.copy(); k = f - T0
     pk = 'p1' if k in (0, 1) else ('p2' if 2 <= k <= 6 else 'p0')
-    if pool.getbbox(): base.alpha_composite(pool)
+    draw_pool(base, (k - (COL0 + 7)) / 24.0)
     # ---- zombie
     s = 0 if k < COL0 else min(1, (k - COL0) / NC)
     fall = 90 * (s ** 1.7) + (3 * math.sin(s * math.pi * 3) * (1 - s) if s > .7 else 0)
@@ -177,8 +199,6 @@ for f in range(56):
         base.alpha_composite(lay)
         d = ImageDraw.Draw(base); nx_, ny_ = neckpos; d.ellipse([nx_ - 8, ny_ - 3, nx_ + 8, ny_ + 5], fill=(120, 10, 12, 255)); d.ellipse([nx_ - 5, ny_ - 2, nx_ + 5, ny_ + 2], fill=(190, 25, 25, 255))
         if k - 2 < 10: blood.extend([[nx_ + random.uniform(-4, 4), ny_ - 2, random.uniform(-1.2, 2.2), random.uniform(-4, -2) * (1 - (k - 2) / 12), random.uniform(1, 1.8), 20] for _ in range(2)])
-        if s >= 1 and not pool.getbbox() is None and k == COL0 + NC + 1:
-            ImageDraw.Draw(pool).ellipse([nx_ - 22, ny_ - 5, nx_ + 22, ny_ + 8], fill=(85, 8, 10, 215)); pool = pool.filter(ImageFilter.GaussianBlur(2))
     if k == 2:
         frags[:] = fragments(); mist.extend([[HC[0] + random.uniform(-8, 8), HC[1] + random.uniform(-8, 8), random.uniform(.5, 3), random.uniform(-1.5, .8), random.uniform(6, 14), 0] for _ in range(11)])
         blood.extend([[HC[0] + random.uniform(-6, 6), HC[1] + random.uniform(-6, 6), random.uniform(1, 8), random.uniform(-6, 2), random.uniform(1, 2.8), 0] for _ in range(16)])
