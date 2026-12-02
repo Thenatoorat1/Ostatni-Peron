@@ -194,6 +194,18 @@ def eng(v):
 t0 = time.time()
 for name in todo:
     pi = POSES.index(name); V = POSE(name)
+    # optional effect hooks (env): HR_RECOIL='dist_m,pitch_deg' = rifle kick (whole body back along the barrel axis, tilted up); HR_HEAD=deg = headshot head snap; HR_LEAN=rad = extra lean back of the torso
+    if os.environ.get('HR_HEAD'):
+        uu = V0[:, 2] / H; V = rotx(V, np.array([0, 0, .80 * H]), math.radians(float(os.environ['HR_HEAD'])), ss(.78, .86, uu))
+    if os.environ.get('HR_LEAN'):
+        uu = V0[:, 2] / H; V = rotx(V, np.array([0, 0, .45 * H]), float(os.environ['HR_LEAN']), ss(.42, .6, uu))
+    if os.environ.get('HR_RECOIL'):
+        dist_, pit_ = [float(x) for x in os.environ['HR_RECOIL'].split(',')]
+        pts_ = V0[:, :2] - V0[:, :2].mean(0); k_ = int(np.argmax(np.hypot(pts_[:, 0], pts_[:, 1]))); f_ = pts_[k_] / np.hypot(*pts_[k_])
+        V = V.copy(); V[:, :2] -= f_ * dist_
+        a_ = np.array([-f_[1], f_[0], 0.0]); th = math.radians(pit_); c_, s_ = math.cos(th), math.sin(th)
+        Vc = V - np.array([0, 0, 0]); V = Vc * c_ + np.cross(a_, Vc) * s_ + np.outer(Vc @ a_, a_) * (1 - c_)
+        V[:, 2] -= V[:, 2].min()
     me.vertices.foreach_set('co', V.reshape(-1)); me.update()
     c = V.mean(0); top = V[V[:, 2] > V[:, 2].max() - .12 * H].mean(0) if KIND == 'biped' else V[V[:, 1] < V[:, 1].min() + .15 * (V[:, 1].max() - V[:, 1].min())].mean(0)
     meta['poses'][pi] = {'joints': {'torsoC': eng(c), 'body': eng(c), 'head': eng(top)}}
