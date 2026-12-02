@@ -195,6 +195,13 @@ t0 = time.time()
 for name in todo:
     pi = POSES.index(name); V = POSE(name)
     # optional effect hooks (env): HR_RECOIL='dist_m,pitch_deg' = rifle kick (whole body back along the barrel axis, tilted up); HR_HEAD=deg = headshot head snap; HR_LEAN=rad = extra lean back of the torso
+    if os.environ.get('HR_LOWER') or os.environ.get('HR_CROUCH'):
+        uu = V0[:, 2] / H; pts_ = V0[:, :2] - V0[:, :2].mean(0); kk = int(np.argmax(np.hypot(pts_[:, 0], pts_[:, 1]))); fs = 1.0 if pts_[kk][1] > 0 else -1.0
+        if os.environ.get('HR_LOWER'):
+            fwd = (V0[:, 1] - V0[:, 1].mean()) * fs; w_ = ss(.05 * H, .16 * H, fwd) * ss(.42, .58, uu)
+            V = rotx(V, np.array([0, V0[:, 1].mean() + fs * .05 * H, .78 * H]), -fs * math.radians(float(os.environ['HR_LOWER'])), w_)
+        if os.environ.get('HR_CROUCH'):
+            V = V.copy(); V[:, 2] -= float(os.environ['HR_CROUCH']) * H * ss(.04, .48, uu)
     if os.environ.get('HR_HEAD'):
         uu = V0[:, 2] / H; V = rotx(V, np.array([0, 0, .80 * H]), math.radians(float(os.environ['HR_HEAD'])), ss(.78, .86, uu))
     if os.environ.get('HR_LEAN'):
