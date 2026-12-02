@@ -209,7 +209,7 @@ for name in todo:
     if os.environ.get('HR_LOWER') or os.environ.get('HR_CROUCH'):
         uu = V0[:, 2] / H; pts_ = V0[:, :2] - V0[:, :2].mean(0); kk = int(np.argmax(np.hypot(pts_[:, 0], pts_[:, 1]))); fs = 1.0 if pts_[kk][1] > 0 else -1.0
         if os.environ.get('HR_LOWER'):
-            fwd = (V0[:, 1] - V0[:, 1].mean()) * fs; w_ = ss(.07 * H, .11 * H, fwd) * ss(.12, .22, uu)
+            fwd = (V0[:, 1] - V0[:, 1].mean()) * fs; w_ = ss(.065 * H, .08 * H, fwd) * ss(.12, .22, uu)
             V = rotx(V, np.array([0, V0[:, 1].mean() + fs * .05 * H, .78 * H]), -fs * math.radians(float(os.environ['HR_LOWER'])), w_)
         if os.environ.get('HR_CROUCH'):
             V = V.copy(); V[:, 2] -= float(os.environ['HR_CROUCH']) * H * ss(.04, .48, uu)
