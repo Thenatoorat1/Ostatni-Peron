@@ -175,11 +175,11 @@ def spots(mask, n, mind=6):
         if len(out) >= n: break
     return out
 edge = free & (dist_rock > 1.5) & (dist_rock < 4) & (X < 160)
-for k, (x, y) in enumerate(spots(edge, 46, 7)):
+for k, (x, y) in enumerate(spots(edge, 80, 6)):
     hh = rr.uniform(3, 7); z = fz(x, y)
     box(x - .8, y - .8, x + .8, y + .8, z - .5, z + hh, 'crystal', solid=False)
     if k % 3 == 0: L(x, y, z + hh * .6, [110, 200, 255] if k % 2 else [190, 120, 255], 36, 'fungus', 1)
-for k, (x, y) in enumerate(spots(free & (mat == 9), 50, 4)):
+for k, (x, y) in enumerate(spots(free & (mat == 9), 90, 3.5)):
     hh = rr.uniform(1.6, 4); z = fz(x, y)
     box(x - .7, y - .7, x + .7, y + .7, z - .4, z + hh, 'shroom', solid=False)
     if k % 6 == 0: L(x, y, z + hh, [90, 255, 190], 26, 'fungus', 1)
@@ -202,6 +202,28 @@ E('zdroid', 210, 170); E('zdroid', 222, 120); E('zdroid', 216, 134)
 E('strazn', 220, 246)
 E('pajak', 30, 214)
 
+# ---------------- scale the whole layout up (rooms/corridors bigger relative to characters) ----------------
+SC = 1.65; N0 = N; N = int(round(N0 * SC)); SC = N / N0
+def up(a, order=1): return ndimage.zoom(a.astype(np.float64), SC, order=order)[:N, :N]
+nn = ndimage.distance_transform_edt(~(open_ | pit), return_indices=True)[1]
+fh2f = fh2[nn[0], nn[1]]
+fh2 = up(fh2f)
+open_ = ndimage.gaussian_filter(up(open_.astype(float)), 1.2) > .5
+pit = ndimage.gaussian_filter(up(pit.astype(float)), 1.2) > .5
+pit &= open_
+mat = up(mat, 0).astype(np.uint8)
+Y, X = np.mgrid[0:N, 0:N].astype(np.float64)
+def sc_dim(a0, a1):
+    c = (a0 + a1) / 2 * SC; d = a1 - a0
+    d2 = d * SC if d > 4.5 else d
+    return c - d2 / 2, c + d2 / 2
+for b in boxes:
+    b['x0'], b['x1'] = sc_dim(b['x0'], b['x1']); b['y0'], b['y1'] = sc_dim(b['y0'], b['y1'])
+for l in lights: l['x'] *= SC; l['y'] *= SC; l['rad'] = l['rad'] * (1 + .35 * (SC - 1))
+for d in enemies + objs + conts: d['x'] *= SC; d['y'] *= SC
+ZSPAWN = [26 * SC, 24 * SC]
+def fz(x, y): return float(fh2[int(y), int(x)])
+
 # ---------------- snap to walkable ground ----------------
 walk0 = open_ & ~pit
 for b in boxes:
@@ -222,16 +244,16 @@ code = np.clip(np.round((Hx + 8) * 64), 0, 65535).astype(np.int64)
 img = np.zeros((N, N, 4), np.uint8); img[..., 0] = code >> 8 & 255; img[..., 1] = code & 255
 img[..., 2] = Mx | (open_.astype(np.uint8) * 32) | (pit.astype(np.uint8) * 64); img[..., 3] = 255
 Image.fromarray(img, 'RGBA').save('/home/claude/ostatni-peron/assets/jaskinia/cave.png', optimize=True)
-json.dump(dict(N=N, boxes=boxes, lights=lights, enemies=enemies, conts=conts, objs=objs, spawn=[26, 24, ZA]), open('/home/claude/ostatni-peron/assets/jaskinia/cave.json', 'w'), separators=(',', ':'))
+json.dump(dict(N=N, boxes=boxes, lights=lights, enemies=enemies, conts=conts, objs=objs, spawn=[ZSPAWN[0], ZSPAWN[1], ZA]), open('/home/claude/ostatni-peron/assets/jaskinia/cave.json', 'w'), separators=(',', ':'))
 # --- debug: connectivity + preview
 walk = open_ & ~pit
 for b in boxes:
     if b['solid']: walk[int(b['y0']):int(np.ceil(b['y1'])), int(b['x0']):int(np.ceil(b['x1']))] = False
 lab, nl = ndimage.label(walk)
-def lb(x, y): return lab[int(y), int(x)]
+def lb(x, y): return lab[int(y * SC), int(x * SC)]
 print('components', nl, 'sizes', sorted(np.bincount(lab.ravel())[1:], reverse=True)[:6])
 for nm, (x, y) in dict(spawn=(26, 24), fungus=(100, 54), camp=(160, 130), bury=(30, 219), tunnel=(184, 212), lobby=(216, 170), server=(220, 130), reactor=(200, 240), catwalkN=(90, 172), catwalkS=(138, 214)).items():
-    print(nm, lb(x, y), 'open' if open_[y, x] else 'ROCK')
+    print(nm, lb(x, y), 'open' if open_[int(y*SC), int(x*SC)] else 'ROCK')
 vis = np.zeros((N, N, 3), np.uint8); vis[open_] = (90, 80, 60); vis[pit] = (60, 140, 40); vis[~open_] = (25, 25, 30)
 for b in boxes: vis[int(b['y0']):int(np.ceil(b['y1'])), int(b['x0']):int(np.ceil(b['x1']))] = (160, 60, 60)
 for e in enemies: vis[int(e['y']) - 1:int(e['y']) + 2, int(e['x']) - 1:int(e['x']) + 2] = (255, 255, 0)

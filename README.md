@@ -41,6 +41,7 @@ Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/
 - **Terminal radiowy:** „Wyszukaj sygnał” — pierwszy namiar daje zadanie „Skrytka Szczura” na Kolejowej.
 
 ## Historia wersji
+- **0.13.2** — jaskinia „Głębia” powiększona 1,65× (korytarze i sale proporcjonalne do postaci i stworów, ok. 422×422 jednostek), więcej kryształów i grzybów, światła i pozycje wrogów przeskalowane.
 - **0.13.1** — poprawka: wejście do jaskini „Głębia” działa z większej odległości (F przy otworze skał, ok. 25 jednostek od wlotu) i łatwiej je znaleźć.
 - **0.13.0** — nowa mapa: jaskinia „Głębia” (wejście z Ulicy Kolejowej przy obozie). Kompleks korytarzy i sal na różnych wysokościach, schodzący w dół: grota z grzybnią, obóz górników, wielka grota z jeziorem kwasu i kładką, komnata Burego, tunel serwisowy, zamknięty bunkier (karta „Głębia”), serwerownia i hala reaktora. Stwory: pająk-cyborg, zombie-droid, cyber-pies i Strażnik reaktora. Własne dźwięki (tło jaskini, jęki droidów, szczekanie psów, drzwi bunkra, terminal, brzęczenie reaktora, alarm), ok. 55 świateł, zadanie Kreski „Nieśmiertelniki Burego”. Kamera w jaskini jest stała (bez obrotu). Teren renderowany w locie z mapy wysokości (`tools/build_cave.py`).
 - **0.12.0** — płaszcz myśliwego: maskowanie (-32% zasięgu wzroku wrogów, w bezruchu -52%), kroki o 40% cichsze, pająki mijają cię z mniejszej odległości; psy wyczuwają zapach (słabsze maskowanie).

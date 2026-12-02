@@ -3307,11 +3307,11 @@ async function loadMap(name){if(MAPS[name])return;const d=MAP_DIR[name];
   const [wj,ground,wc,wg,wm]=await Promise.all([fetch(d+'world.json').then(r=>r.json()),loadPix(d+'ground.png'),loadPix(d+'world_color.png'),loadPix(d+'world_geo.png'),loadPix(d+'world_mat.png')]);
   MAPS[name]=makeWorld(wj,ground,wc,wg,wm);}
 function fadeTo(on){const f=document.getElementById('fade');f.classList.toggle('on',on);}
-async function loadCave(){if(MAPS.jaskinia)return;await caveLoad();const bw=(512)*2+8,bh=512+2*H+8;MAPS.jaskinia=makeWorld({W:256,D:256,H,objects:[],rects:[]},{d:new Uint32Array(bw*bh)},null,null,null);}
+async function loadCave(){if(MAPS.jaskinia)return;await caveLoad();const NN=CAVE.N,bw=(NN*2)*2+8,bh=NN*2+2*H+8;MAPS.jaskinia=makeWorld({W:NN,D:NN,H,objects:[],rects:[]},{d:new Uint32Array(bw*bh)},null,null,null);}
 async function enterMap(name){
   if(mapBusy)return;mapBusy=true;fadeTo(true);sfx('teleport',player.x,player.y,player.z,1);
   try{await Promise.all([name==='jaskinia'?loadCave():loadMap(name),new Promise(r=>setTimeout(r,650))]);
-    if(name==='jaskinia'){setDims(256,256);caveBuild();caveRender(MAPS.jaskinia[0].layers[0]);}
+    if(name==='jaskinia'){setDims(CAVE.N,CAVE.N);caveBuild();caveRender(MAPS.jaskinia[0].layers[0]);}
     CUR=name;UNDER=name==='baza'||name==='jaskinia';PRISTINE=MAPS[name];const keep=player;reset(keep);
   }finally{mapBusy=false;setTimeout(()=>fadeTo(false),80);}
 }
@@ -3525,7 +3525,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.13.1';
+const GAME_VERSION='0.13.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
