@@ -128,12 +128,32 @@ def bent(img, ang_of_u, pivot, drop=0, step=1.0, h=2):
         r = math.radians(a); x += step * math.sin(r); y -= step * math.cos(r); yy -= step; tipp = (x, y)
     return L, tipp
 def sm(a, b, x): t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+
+def cast_shadow(base, lay, cast=.55):
+    """cień kontaktowy (ciemny tuż pod każdą stopą/ciałem, zanika z wysokością nad ziemią) + miękki cień rzucony (spłaszczony, ścięty w prawo-w głąb)"""
+    a = np.array(lay.getchannel('A')); W, H = lay.size; m = a > 60
+    out = np.zeros((H, W), np.float32)
+    cols = np.where(m.any(0))[0]
+    yy = np.arange(H)[:, None]
+    for x in cols:
+        b = H - 1 - np.argmax(m[::-1, x])
+        hgt = max(0, G + 1 - b - 24)
+        amp = 255 * math.exp(-hgt / 16.0)
+        if amp < 6: continue
+        out[:, x] = np.maximum(out[:, x], amp * np.exp(-((np.arange(H) - (b + 3)) ** 2) / (2 * 4.2 ** 2)))
+    ct = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.0)).point(lambda v: min(255, int(v * 1.15)))
+    # cień rzucony
+    k = .26; sh_ = .55; e = 1 / k
+    cs = lay.getchannel('A').transform((W, H), Image.AFFINE, (1, sh_ * e, -sh_ * e * G, 0, e, G - e * G), resample=Image.BILINEAR)
+    cs = cs.filter(ImageFilter.GaussianBlur(3)).point(lambda v: int(v * cast * .6))
+    tot = ImageChops.lighter(ct, cs)
+    sh = Image.new('RGBA', (W, H), (8, 4, 6, 0)); sh.putalpha(tot); base.alpha_composite(sh)
+
 frames = []; pool = Image.new('RGBA', CLEAN.size, (0, 0, 0, 0)); T0 = 8; COL0 = 4; NC = 20
 neckpos = None; seq_sheet = []
 for f in range(56):
     base = CLEAN.copy(); k = f - T0
     pk = 'p1' if k in (0, 1) else ('p2' if 2 <= k <= 6 else 'p0')
-    shadow(base, PO[0] + (pb[0] + pb[2]) / 2 - 30, G, 26, 7)
     if pool.getbbox(): base.alpha_composite(pool)
     # ---- zombie
     s = 0 if k < COL0 else min(1, (k - COL0) / NC)
@@ -146,15 +166,14 @@ for f in range(56):
     elif k == 1: img = Z['z1']
     else: img = ZB
     if k < 2:
-        lay = Image.new('RGBA', base.size, (0, 0, 0, 0)); lay.paste(img, ZO, img); base.alpha_composite(lay); neckpos = None
+        lay = Image.new('RGBA', base.size, (0, 0, 0, 0)); lay.paste(img, ZO, img); cast_shadow(base, lay); base.alpha_composite(lay); neckpos = None
     else:
         drop = 10 * math.sin(min(1, s * 1.4) * math.pi / 2) * (1 - sm(.55, 1, s)) if s > 0 else 0
         slide = 22 * (s ** 1.5)
         # korpus (ZB) osadzony w scenie: wycinam z pełnej sceny-warstwy
         full = Image.new('RGBA', base.size, (0, 0, 0, 0)); full.paste(ZB, ZO, ZB)
         lay, neckpos = bent(full, prof, (FEET[0] + slide, FEET[1] - 2), drop=drop)
-        # cień pod upadającym ciałem
-        shadow(base, FEET[0] + slide + 36 * sm(0, 1, s), G + 3 + 2 * s, 18 + 44 * sm(0, 1, s), 5 + 3 * s, 80)
+        cast_shadow(base, lay)
         base.alpha_composite(lay)
         d = ImageDraw.Draw(base); nx_, ny_ = neckpos; d.ellipse([nx_ - 8, ny_ - 3, nx_ + 8, ny_ + 5], fill=(120, 10, 12, 255)); d.ellipse([nx_ - 5, ny_ - 2, nx_ + 5, ny_ + 2], fill=(190, 25, 25, 255))
         if k - 2 < 10: blood.extend([[nx_ + random.uniform(-4, 4), ny_ - 2, random.uniform(-1.2, 2.2), random.uniform(-4, -2) * (1 - (k - 2) / 12), random.uniform(1, 1.8), 20] for _ in range(2)])
@@ -166,7 +185,7 @@ for f in range(56):
     if k == 1:
         pass
     draw_frags(base); draw_mist(base)
-    pi = P[pk]; base.alpha_composite(pi, (PO[0], PO[1]))
+    pi = P[pk]; lp = Image.new('RGBA', base.size, (0, 0, 0, 0)); lp.paste(pi, PO, pi); cast_shadow(base, lp); base.alpha_composite(pi, (PO[0], PO[1]))
     if k == 0: puff(7, 1.2)
     if k in (1, 2): puff(3)
     draw_smoke(base); draw_blood(base)
