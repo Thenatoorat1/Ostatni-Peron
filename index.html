@@ -3200,7 +3200,7 @@ async function caveRenderHR(S,wx0,wy0,wz0,sw,sh,hiTex,noCry){const cry=[];
   const save={rock:CT.rock,dirt:CT.dirt,slab:CT.slab,conc:CT.conc,tile:CT.tile,metal:CT.metal};
   if(hiTex){const [r,f,c,t,m]=await Promise.all(['rock','floor','conc','tile','metal'].map(k=>loadTexImg('tools/proto_hires/tex_'+k+'.jpg')));CT.rock=r;CT.dirt=f;CT.slab=c;CT.conc=c;CT.tile=t;CT.metal=m;}
   const cx0=(wx0-wy0)*2,cy0=wx0+wy0-2*wz0,X0=cx0-sw/2,Y0=cy0-sh/2,W2=Math.round(sw*S),H2=Math.round(sh*S);
-  const col=new Uint32Array(W2*H2),dep=new Float32Array(W2*H2).fill(-1e9),LX=new Float32Array(W2*H2),LY=new Float32Array(W2*H2),LZ=new Float32Array(W2*H2),SH=new Float32Array(W2*H2);
+  const LIQ=new Uint8Array(W2*H2),col=new Uint32Array(W2*H2),dep=new Float32Array(W2*H2).fill(-1e9),LX=new Float32Array(W2*H2),LY=new Float32Array(W2*H2),LZ=new Float32Array(W2*H2),SH=new Float32Array(W2*H2);
   const TS={0:CT.rock,1:CT.dirt,2:CT.slab,3:CT.water,4:CT.acid,6:CT.tile,8:CT.grate,9:CT.moss};
   const wxr=Math.ceil(sw/4)+30,x0c=Math.max(0,(wx0|0)-wxr-40),x1c=Math.min(N-1,(wx0|0)+wxr+40),y0c=Math.max(0,(wy0|0)-wxr-40),y1c=Math.min(N-1,(wy0|0)+wxr+40);
   for(let cy=y0c;cy<y1c;cy++)for(let cx=x0c;cx<x1c;cx++){
@@ -3219,12 +3219,20 @@ async function caveRenderHR(S,wx0,wy0,wz0,sw,sh,hiTex,noCry){const cry=[];
       else if(mat===0){tex(T,wx,wy+z*.6,2.1,tc);}
       else tex(T,wx,wy,2.7,tc);
       let sh2=s00+(s10-s00)*u+(s01-s00)*v+(s00-s10-s01+s11)*u*v;
-      if(!steep){ // liquids: a smooth rounded pool (bilinear mask) instead of per-cell blocks; shallow rim, ripples, soft highlight
+      if(!steep){ // liquids: smooth rounded pool, depth gradient, fresnel/specular ripples, wet shore + foam rim
         const lq=j=>LQ[j]*1.9,q00=lq(i),q10=lq(i+1),q01=lq(i+N),q11=lq(i+N+1),lv=q00+(q10-q00)*u+(q01-q00)*v+(q00-q10-q01+q11)*u*v;
-        if(lv>.12){const acid=mt[i]===4||mt[i+1]===4||mt[i+N]===4||mt[i+N+1]===4,ed=Math.min(1,Math.max(0,(lv-.4)/.2)),dp=Math.min(1,Math.max(0,(lv-.5)/.5)),
-          rip=.5+.5*Math.sin(wx*6.1+Math.sin(wy*3.7)*1.6)*Math.sin(wy*5.3-wx*2.2),tl=[0,0,0];tex(acid?CT.acid:CT.water,wx*.5,wy*.5,2.7,tl);
-          const al=ed*(.5+.4*dp),k2=.75+.45*rip,lr=(acid?tl[0]*.6+40:tl[0]*.8+10)*k2,lg=(acid?tl[1]*.9+50:tl[1]*1.1+40)*k2,lb=(acid?tl[2]*.6+30:tl[2]*1.1+70)*k2,hl=Math.max(0,rip-.86)*5*ed;
-          tc[0]=tc[0]*(1-al)+lr*al+hl*120;tc[1]=tc[1]*(1-al)+lg*al+hl*140;tc[2]=tc[2]*(1-al)+lb*al+hl*150;sh2=sh2*(1-ed)+(.95+.12*rip)*ed;}}
+        if(lv>.2){const acid=mt[i]===4||mt[i+1]===4||mt[i+N]===4||mt[i+N+1]===4,sm=(a0,b0,x)=>{const t=Math.min(1,Math.max(0,(x-a0)/(b0-a0)));return t*t*(3-2*t);},
+          ed=sm(.42,.52,lv),dp=sm(.5,1.15,lv),wet=sm(.22,.5,lv)*(1-ed);
+          if(wet>0){const k=1-.38*wet;tc[0]*=k;tc[1]*=k;tc[2]*=k*1.04;}
+          if(ed>0){
+            const h1=Math.sin(wx*1.7+Math.sin(wy*1.1)*1.5)*.5+Math.sin(wy*2.3-wx*1.3)*.35+Math.sin((wx+wy)*3.1)*.15,
+              h2=Math.sin(wy*1.9+Math.sin(wx*1.3)*1.4)*.5+Math.sin(wx*2.7+wy*1.1)*.35+Math.sin((wx-wy)*2.6)*.15,rp=h1*.6+h2*.4,
+              sh0=acid?[120,205,55]:[70,140,142],dc=acid?[14,62,14]:[6,44,58],
+              cr=sh0[0]+(dc[0]-sh0[0])*dp+rp*(acid?10:12),cg=sh0[1]+(dc[1]-sh0[1])*dp+rp*14,cb=sh0[2]+(dc[2]-sh0[2])*dp+rp*(acid?6:16),
+              sp=Math.pow(Math.max(0,rp-.5)/.5,3),fr=(1-dp*.55)*22,rim=Math.exp(-Math.pow((lv-.5)/.09,2)),al=ed*(.7+.28*dp);
+            const lr=cr+sp*190+fr*.5+rim*70,lg=cg+sp*215+fr+rim*85,lb=cb+sp*220+fr*1.2+rim*80;
+            tc[0]=tc[0]*(1-al)+lr*al;tc[1]=tc[1]*(1-al)+lg*al;tc[2]=tc[2]*(1-al)+lb*al;sh2=sh2*(1-ed)+(.98+.1*rp)*ed;
+            const pi2=sy*W2+sx;if(ed>.5&&dp>.05)LIQ[pi2]=Math.max(LIQ[pi2],Math.min(255,(ed*(.4+.6*dp))*255)|0);}}}
       col[p]=rgbq(tc[0],tc[1],tc[2]);dep[p]=dd;LX[p]=wx;LY[p]=wy;LZ[p]=z;SH[p]=sh2;
     }}
   }
@@ -3245,8 +3253,10 @@ async function caveRenderHR(S,wx0,wy0,wz0,sw,sh,hiTex,noCry){const cry=[];
     for(const L of Ls){const dx=LX[p]-L.x,dy=LY[p]-L.y,dz=(LZ[p]-L.z)*.6,d2=dx*dx+dy*dy+dz*dz,f=Math.max(0,1-Math.sqrt(d2)/L.r),a=f*f*(L.k||1.2);const c=L.c||[255,220,170];lr+=a*c[0]/255;lg+=a*c[1]/255;lb+=a*c[2]/255;}
     const k=Math.min(1.6,SH[p]*.55+.45);px[p*4]=Math.min(255,r*lr*k);px[p*4+1]=Math.min(255,gg*lg*k);px[p*4+2]=Math.min(255,bl*lb*k);px[p*4+3]=255;}
   g.putImageData(im,0,0);
+  const lc=document.createElement('canvas');lc.width=W2;lc.height=H2;const lg2=lc.getContext('2d'),li=lg2.createImageData(W2,H2);
+  for(let p=0;p<W2*H2;p++){li.data[p*4]=255;li.data[p*4+3]=LIQ[p];}lg2.putImageData(li,0,0);
   Object.assign(CT,save);
-  return {w:W2,h:H2,X0,Y0,cry,png:cvs.toDataURL('image/png')};
+  return {w:W2,h:H2,X0,Y0,cry,png:cvs.toDataURL('image/png'),liq:lc.toDataURL('image/png')};
 }
 function caveBuild(){
   caveTextures();const J=CAVE.j,N=CAVE.N,n=N*N,fh=CAVE.fh,fl=CAVE.fl;
