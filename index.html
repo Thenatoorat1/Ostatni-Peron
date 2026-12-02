@@ -1210,6 +1210,7 @@ function playerKit(){
   player.tb=37;player.bleed=0;player.wet=0;player.food=0;player.drunk=0;player.steady=0;player.warmT=0;
 }
 function insulation(ch){let s=0;for(const k of ['head','body','outer','hands']){const e=ch.eq&&ch.eq[k];if(e)s+=IT[e.id].cloth.ins;}return Math.min(.82,s);}
+function cloakCloth(){const e=player.eq&&player.eq.outer,c=e&&IT[e.id].cloth;return c&&c.camo?c:null;}
 function rainProt(ch){const e=ch.eq&&ch.eq.outer;return e?IT[e.id].cloth.rain||0:0;}
 function useItem(g,it,ch){
   ch=ch||player;const d=IT[it.id];if(it.id==='huba'&&ch===player)return craftAntidote();if(it.id==='rejestrator'&&ch===player){useRecorder();return false;}if(it.id==='gas_filter'&&ch===player)return useFilter(g,it);if(!d.use){if(ch===player&&MODS[it.id])return installMod(g,it);if(d.cloth||d.melee||d.light){equipFrom(g,it);return true;}return false;}
@@ -1849,7 +1850,7 @@ function senseTick(ch,ts){
     const indoorDark=insideB(player)&&!insideB(ch)?.75:1,burning=player.burn>0?2:1,lit=nearLight(player)?1.35:1;
     const stateF={idle:1,suspicious:1.25,investigate:1.35,combat:2.2}[ch.ai]||1;
     const lv=Math.min(1,lightLevel(player.x,player.y,player.z)),own=ownLight()?(ch.kind==='dog'?1.1:1.35):1;
-    const camo=(player.eq&&player.eq.outer&&IT[player.eq.outer.id].cloth&&IT[player.eq.outer.id].cloth.camo)||1;
+    const cl=cloakCloth(),camo=cl?Math.min(1,(ch.kind==='dog'?cl.camo+.2:cl.camo)*(player.moving?1:cl.still)):1;
     const range=camo*(ch.kind==='dog'?70:96)*wx.cur.vis*st*indoorDark*burning*lit*stateF*(ch.roof?1.4:1)*(ch.kind==='dog'?.6+.4*lv:.3+.7*lv)*own;
     const cone=ch.ai==='combat'?-1:Math.cos(1.2);
     if(d<range&&(cosA>cone||d<10*st+4)){
@@ -2056,7 +2057,7 @@ function updChars(ts){
       let g=ch.stance==='prone'?'crawl':ch.stance==='crouch'?'sneak':'walk';
       if(keys.shift&&l&&canStand(ch)&&canRun(ch)){if(ch.stance!=='stand')setStance(ch,'stand');g='run';}
       ch.gait=g;const sp=SPEED[g]*(ch.legsLost&&g==='crawl'?.8:1)*coldSlow()*encSpeed(encumb())*(g==='run'?1+(ch.st.agi-4)*.03:1)*(ch.exh&&g!=='crawl'?.85:1)*(ch.webT>0?.3:1)*(ch.poison>0?.8:1);moveChar(ch,l?vx/l*sp:0,l?vy/l*sp:0,ts);
-      if(ch.moving){const ph=Math.floor(ch.anim/(STRIDE[g]*2));if(ph!==ch.stepPh){ch.stepPh=ph;noise(ch.x,ch.y,ch.z,NOISE[g]*(wx.cur.snow>.5?.85:1)*(g==='run'||g==='crawl'?1:1-(ch.st.agi-4)*.05),ch);if(g==='walk'||g==='sneak')sfx(wx.cur.snow>.3&&!insideB(ch)?'kroki_snieg':'kroki',ch.x,ch.y,ch.z,g==='sneak'?.12:.28);}}
+      if(ch.moving){const ph=Math.floor(ch.anim/(STRIDE[g]*2));if(ph!==ch.stepPh){ch.stepPh=ph;noise(ch.x,ch.y,ch.z,NOISE[g]*(ch===player&&cloakCloth()?cloakCloth().quiet:1)*(wx.cur.snow>.5?.85:1)*(g==='run'||g==='crawl'?1:1-(ch.st.agi-4)*.05),ch);if(g==='walk'||g==='sneak')sfx(wx.cur.snow>.3&&!insideB(ch)?'kroki_snieg':'kroki',ch.x,ch.y,ch.z,g==='sneak'?.12:.28);}}
       if(ch.moving&&g==='run'){stepT-=ts;if(stepT<=0){stepT=24;sfx('kroki_bieg',ch.x,ch.y,ch.z,.55);if(wx.cur.snow>.3&&!insideB(ch))sfx('kroki_snieg',ch.x,ch.y,ch.z,.4);}}
       let aimD=null;if(mx>=0){const T=pickWorld(mx,my);if(T&&Math.hypot(T[0]-ch.x,T[1]-ch.y)>2)aimD=dirTo(T[0]-ch.x,T[1]-ch.y);}
       ch.legDir=null;ch.back=false;
@@ -2319,7 +2320,7 @@ document.getElementById('bSplit').addEventListener('click',()=>{if(!selIt||selIt
 document.getElementById('bTrash').addEventListener('click',()=>{if(!selIt)return;const g=player.inv;g.items.splice(g.items.indexOf(selIt),1);log(`Wyrzucasz: ${IT[selIt.id].n}.`);selIt=null;refreshUI();});
 function refreshUI(){if(!uiOpen)return;renderGrid(gPl,player.inv);if(uiCont){renderGrid(gCo,uiCont.g);}renderSlots();updAmmoUI();}
 function showInfo(id,q){const d=IT[id];let u='';if(d.use){const p=[];if(d.use.heal)p.push(`leczy ${d.use.heal}`);if(d.use.healAll)p.push(`leczy całe ciało ${d.use.healAll}`);if(d.use.food)p.push('grzeje od środka');if(d.use.warm)p.push('rozgrzewa');if(d.use.drunk)p.push('upaja');u=p.join(', ');}
-  if(d.cloth)u=`izolacja ${Math.round(d.cloth.ins*100)}%${d.cloth.rain?', chroni przed deszczem':''}${d.cloth.steady?', stabilne ręce':''}`;
+  if(d.cloth)u=`izolacja ${Math.round(d.cloth.ins*100)}%${d.cloth.rain?', chroni przed deszczem':''}${d.cloth.steady?', stabilne ręce':''}${d.cloth.camo?`, maskowanie -${Math.round((1-d.cloth.camo)*100)}% (w bezruchu -${Math.round((1-d.cloth.camo*d.cloth.still)*100)}%), kroki -${Math.round((1-d.cloth.quiet)*100)}%`:''}`;
   if(d.melee)u=`obrażenia ${d.melee.dmg}, zasięg ${d.melee.reach/10} m${d.melee.stealth?', cicha śmierć od tyłu':''}`;
   if(d.light)u=d.light.dyn?`ładowana korbką (przytrzymaj K) · naładowanie ${Math.round(100*((player.charge&&player.charge[id])||0)/d.light.dyn.cap)}%`:d.light.batt?'na baterie':'pali się '+Math.round(d.light.burn/3600)+' min';
   if(MODS[id])u='pasuje do: '+MODS[id].w.map(w=>GUN[w].n.toLowerCase()).join(', ')+(MODS[id].batt?' · na baterie':'');
@@ -2941,7 +2942,7 @@ function spiderPrey(ch){
   if(ch.aggro>0&&ch.tgt&&ch.tgt.alive)return ch.tgt;
   const night=darkness()>.45,R=night?175:70,E=[ch.x,ch.y,ch.z+4];let best=null,bd=R;
   for(const c of chars){if(c===ch||!c.alive||c.kind==='spider'||charHidden(c)&&c!==player)continue;const d=Math.hypot(c.x-ch.x,c.y-ch.y)+Math.abs(c.z-ch.z)*.5;if(d>=bd)continue;
-    if(c===player&&!night&&player.stance!=='stand'&&d>40)continue;if(d>30&&!los(E,[c.x,c.y,c.z+8]))continue;bd=d;best=c;}
+    if(c===player&&!night&&player.stance!=='stand'&&d>40)continue;if(c===player&&cloakCloth()&&d>(night?75:30)*(player.moving?1:.6))continue;if(d>30&&!los(E,[c.x,c.y,c.z+8]))continue;bd=d;best=c;}
   return best;
 }
 // height of the roof surface under a point (sloped roofs are read from the geometry, the hole in the roof is bridged)
@@ -3309,7 +3310,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.11.3';
+const GAME_VERSION='0.12.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -3762,7 +3763,7 @@ function pickTorch(t){const i=TORCHES.indexOf(t);if(i<0)return;TORCHES.splice(i,
 const HUNT={met:false,story:false,got:false,done:false,dead:false,mapTaken:false};
 Object.assign(IT,{
   hunter_map:{n:'Mapa myśliwego',c:'Notatki',d:'Pomięta mapa lasu przy Kolejowej. Czerwone krzyżyki: gniazda pająków, kółka: wnyki, strzałki: ścieżki zwierzyny. Na rogu ktoś nabazgrał „Sęk”.'},
-  hunter_cloak:{n:'Płaszcz myśliwego',c:'Ubranie',d:'Ghillie z pasków płótna, juty i gałązek. Zakłada się na wierzch. Trudniej cię wypatrzyć (wrogowie widzą cię z bliższej odległości) i mniej przemakasz.',cloth:{slot:'outer',ins:.16,rain:.55,camo:.68}}});
+  hunter_cloak:{n:'Płaszcz myśliwego',c:'Ubranie',d:'Ghillie z pasków płótna, juty i gałązek. Zakłada się na wierzch. Maskuje: wrogowie widzą cię z ok. 1/3 bliższej odległości, a w bezruchu (stojąc lub kucając) jeszcze mniej. Kroki są o 40% cichsze, pająki łatwiej cię mijają (psy i tak wyczują zapach). Do tego mniej przemakasz.',cloth:{slot:'outer',ins:.16,rain:.55,camo:.68,still:.7,quiet:.6}}});
 Object.assign(WT,{hunter_map:.05,hunter_cloak:1.6});
 NEWIC.hunter_cloak=ASSET+'przedmioty/hunter_cloak.png';NEWIC_SZ.hunter_cloak=[2,2];
 const HUNT_WP=[[70,55],[170,40],[280,70],[400,45],[500,80],[40,150],[30,260],[45,380],[25,480],[120,100]];

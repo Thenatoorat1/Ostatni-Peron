@@ -41,6 +41,7 @@ Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/
 - **Terminal radiowy:** „Wyszukaj sygnał” — pierwszy namiar daje zadanie „Skrytka Szczura” na Kolejowej.
 
 ## Historia wersji
+- **0.12.0** — płaszcz myśliwego: maskowanie (-32% zasięgu wzroku wrogów, w bezruchu -52%), kroki o 40% cichsze, pająki mijają cię z mniejszej odległości; psy wyczuwają zapach (słabsze maskowanie).
 - **0.11.3** — płaszcz myśliwego ma własną grafikę postaci w ekwipunku, a w grze maskujące kolory (zamiast żółtej peleryny).
 - **0.11.2** — poprawka: ściany bazy po obróceniu kamery nie są już odbite lustrzanie (napisy „Ostatni Peron” czytelne, wylot tunelu przy torach).
 - **0.11.1** — poprawka: drabina przy sklepie sięga od ziemi do dachu we wszystkich obrotach (zły format koloru pikseli drabiny powodował znikanie jej górnej części).
