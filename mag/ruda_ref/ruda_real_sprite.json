@@ -1,0 +1,43 @@
+{
+ "frameWidth": 640,
+ "frameHeight": 512,
+ "groundY": 492,
+ "animations": {
+  "walk": {
+   "row": 0,
+   "frames": 8
+  },
+  "run": {
+   "row": 1,
+   "frames": 8
+  },
+  "sneak": {
+   "row": 2,
+   "frames": 8
+  },
+  "swing": {
+   "row": 3,
+   "frames": 8
+  },
+  "crouch_swing": {
+   "row": 4,
+   "frames": 8
+  },
+  "kick": {
+   "row": 5,
+   "frames": 8
+  },
+  "finish": {
+   "row": 6,
+   "frames": 8
+  },
+  "search_high": {
+   "row": 7,
+   "frames": 8
+  },
+  "search_low": {
+   "row": 8,
+   "frames": 8
+  }
+ }
+}
