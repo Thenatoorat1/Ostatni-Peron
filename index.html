@@ -400,12 +400,12 @@ function makeWorld(wj,ground,wc,wg,wm){
 }
 // experimental: player walk from Mixamo animation, rendered per body part (assets/chars_mx.*), so limbs can still come off
 let MXON=false;try{MXON=localStorage.getItem('op_mx')==='1';}catch(e){}
-function addMx(T,mj,mc,mg){
+function addMx(T,mj,mc,mg,sfx=''){
   const dec=e=>{if(!e)return null;const r=[e[0],e[1],e[2],e[3]],col=cut(mc,r),g=cut(mg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
     let su=0,sv=0,sd=0,sz=0,c=0;for(let k=0;k<n;k++){if(!col[k])continue;const v=g[k];dep[k]=(v&255)/2-64;zh[k]=((v>>8)&255)/4;su+=k%r[2];sv+=(k/r[2])|0;sd+=dep[k];sz+=zh[k];c++;}
     return {ox:e[4],oy:e[5],w:r[2],h:r[3],col,dep,zh,cu:su/c,cv:sv/c,md:sd/c,mz:sz/c};};
   const NP0=T.NP,list=[],PFX={walk:'mx',idle:'mxi',run:'mr',sneak:'ms',fire:'mf',reload:'mrl',death:'md'},cnt={};
-  for(const nm in PFX){const m=mj.sets[nm];if(!m)continue;cnt[nm]=m.n;for(let k=0;k<m.n;k++)list.push([m,k,PFX[nm]+(nm==='idle'?'':k)]);}
+  for(const nm in PFX){const m=mj.sets[nm];if(!m)continue;cnt[nm]=m.n;for(let k=0;k<m.n;k++)list.push([m,k,PFX[nm]+(nm==='idle'?'':k)+sfx]);}
   const NP2=NP0+list.length,pn=mj.parts;T.mxCnt=cnt;
   list.forEach((q,i)=>{T.P[q[2]]=NP0+i;T.poseNames.push(q[2]);});
   const mxF=[],mxO=[];
@@ -457,6 +457,7 @@ async function loadAssets(){
     TYPES[key]=T;
   }
   try{const mj=await fetch(ASSET+'chars_mx.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_color.png'),loadPix(ASSET+'chars_mx_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx',e);}
+  for(const [sf,fn] of [['k','k'],['p','p'],['c','c']]){try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES.ty,mj,mc,mg,sf);}catch(e){}}
   deriveHeavy();
 }
 function resetWorld(){
@@ -1703,7 +1704,7 @@ function playerLook(ch){
   ch.ovlN=L;
 }
 function mxPose(ch){
-  if(!(MXON&&ch===player&&ch.T.mxN&&ch.aset==='rifle'))return null;const P=ch.T.P,C=ch.T.mxCnt,L=(n,k)=>P[n+Math.max(0,Math.min(C[{mr:'run',ms:'sneak',mf:'fire',mrl:'reload',md:'death',mx:'walk'}[n]]-1,Math.floor(k)))];
+  if(!(MXON&&ch===player&&ch.T.mxN&&ch.aset==='rifle'))return null;const P0=ch.T.P,C=ch.T.mxCnt,eq=ch.eq||{},sf=eq.outer&&eq.outer.id==='raincoat'?'p':eq.outer&&eq.outer.id==='hunter_cloak'?'c':eq.body&&eq.body.id==='jacket'?'k':'',P=new Proxy(P0,{get:(o,n)=>(sf&&o[n+sf]!==undefined)?o[n+sf]:o[n]}),L=(n,k)=>P[n+Math.max(0,Math.min(C[{mr:'run',ms:'sneak',mf:'fire',mrl:'reload',md:'death',mx:'walk'}[n]]-1,Math.floor(k)))];
   if(!ch.alive)return ch.deathSeq==='P'||!C.death?null:L('md',ch.dying/3);
   if(ch.climb)return null;
   if(ch.stance==='prone')return null;
