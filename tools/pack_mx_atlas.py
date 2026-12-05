@@ -20,7 +20,7 @@ for a in sys.argv[2:]:
     J = json.load(open(f'{R}/joints.json')); frames = [None] * (8 * n)
     for d in range(8):
         for i in range(n):
-            frames[d * n + i] = [add(load(f'{R}/part_{i}_{d}_{k}.png'), load(f'{R}/partz_{i}_{d}_{k}.png')) for k in PARTS]
+            rd = (6 - d) % 8; frames[d * n + i] = [add(load(f'{R}/part_{i}_{rd}_{k}.png'), load(f'{R}/partz_{i}_{rd}_{k}.png')) for k in PARTS]
     out['sets'][name] = {'n': n, 'frames': frames, 'joints': [J[str(i)] for i in range(n)]}
 W = 2048; x = y = rowh = 0; pos = {}
 for i in sorted(range(len(tiles)), key=lambda i: -tiles[i][0].shape[0]):

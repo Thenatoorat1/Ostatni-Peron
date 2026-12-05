@@ -204,7 +204,7 @@ for idx, ph in enumerate(PH):
               'torsoC': hd(tt['torso'][1][0]), 'head': hd(tt['torso'][2][0]), 'handL': hd(HL_) if MXF else None, 'handR': hd(HR_) if MXF else None}
         rm = mwa @ rifle.matrix_basis; Jn['muzzle'] = Ej(rm @ Vector((0, 0, -0.75))); JALL[idx] = Jn; piv.rotation_euler = rz; vl.update()
     for d in dirs:
-        piv.rotation_euler = (0, 0, math.pi / 2 + d * math.pi / 4); vl.update()
+        piv.rotation_euler = (0, 0, math.pi / 2 + (d + int(os.environ.get('DSHIFT', 0))) * math.pi / 4); vl.update()
         color_mode(); scn.render.filepath = f'{OUT}/prev_{ANIM}{idx}_{d}.png'; bpy.ops.render.render(write_still=True)
         if PARTS:
             def vis(names):
