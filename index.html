@@ -250,7 +250,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <div class="vol"><label>Muzyka <b id="vMusicT"></b></label><input type="range" id="vMusic" min="0" max="100"></div>
       <div class="vol"><label>Efekty <b id="vSfxT"></b></label><input type="range" id="vSfx" min="0" max="100"></div>
       <div class="vol"><label>Głosy postaci <b id="vVoiceT"></b></label><input type="range" id="vVoice" min="0" max="150"></div>
-      <div class="pbtn"><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button></div>
+      <div class="pbtn"><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button></div>
       <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
@@ -398,6 +398,24 @@ function makeWorld(wj,ground,wc,wg,wm){
   list.W=wj.W;list.D=wj.D;list.meta=wj.meta||null;
   return list;
 }
+// experimental: player walk from Mixamo animation, rendered per body part (assets/chars_mx.*), so limbs can still come off
+let MXON=false;try{MXON=localStorage.getItem('op_mx')==='1';}catch(e){}
+function addMx(T,mj,mc,mg){
+  const dec=e=>{if(!e)return null;const r=[e[0],e[1],e[2],e[3]],col=cut(mc,r),g=cut(mg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
+    let su=0,sv=0,sd=0,sz=0,c=0;for(let k=0;k<n;k++){if(!col[k])continue;const v=g[k];dep[k]=(v&255)/2-64;zh[k]=((v>>8)&255)/4;su+=k%r[2];sv+=(k/r[2])|0;sd+=dep[k];sz+=zh[k];c++;}
+    return {ox:e[4],oy:e[5],w:r[2],h:r[3],col,dep,zh,cu:su/c,cv:sv/c,md:sd/c,mz:sz/c};};
+  const m=mj.sets.walk,N=m.n,NP0=T.NP,NP2=NP0+N,pn=mj.parts;
+  for(let k=0;k<N;k++){T.P['mx'+k]=NP0+k;T.poseNames.push('mx'+k);}
+  const mxF=[],mxO=[];
+  for(let d=0;d<8;d++)for(let k=0;k<N;k++){const im=pn.map((n,i)=>dec(m.frames[d*N+k][i]));mxF[d*N+k]=T.defs.map(df=>im[pn.indexOf(df.name)]);const r=im[pn.indexOf('rifle')];mxO[d*N+k]=r?{w_rifle:r,w_shotgun:r}:{};}
+  for(const st in T.sets){const fs=[],os=[],js=[];
+    for(let d=0;d<8;d++){for(let q=0;q<NP0;q++){fs[d*NP2+q]=T.sets[st][d*NP0+q];os[d*NP2+q]=T.ovl[st][d*NP0+q];}
+      for(let k=0;k<N;k++){fs[d*NP2+NP0+k]=mxF[d*N+k];os[d*NP2+NP0+k]=mxO[d*N+k];}}
+    for(let q=0;q<NP0;q++)js[q]=T.setJ[st][q];
+    for(let k=0;k<N;k++){const J=m.joints[k],o={};for(const n of ['head','armL','armR','legL','legR','torsoC','handL','handR'])if(J[n])o[n]=J[n];js[NP0+k]=Object.assign({},T.setJ[st][0],o);}
+    T.sets[st]=fs;T.ovl[st]=os;T.setJ[st]=js;}
+  T.NP=NP2;T.frames=T.sets.rifle;T.joints=T.setJ.rifle;T.mxN=N;
+}
 async function loadAssets(){
   const [wj,cj,ground,wc,wg,cc,cg,wm]=await Promise.all([
     fetch(ASSET+'world.json').then(r=>r.json()),fetch(ASSET+'chars.json').then(r=>r.json()),
@@ -435,6 +453,7 @@ async function loadAssets(){
     }else{T.frames=t.frames.map(fr=>fr.map(dec));T.joints=t.joints;}
     TYPES[key]=T;
   }
+  try{const mj=await fetch(ASSET+'chars_mx.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_color.png'),loadPix(ASSET+'chars_mx_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx',e);}
   deriveHeavy();
 }
 function resetWorld(){
@@ -1715,6 +1734,7 @@ function setPose(ch){
   const rec=ch.recoil>0;
   if(ch.stance==='prone'){ch.pose=ch.moving?P['crawl'+(1+(Math.floor(ch.anim/STRIDE.crawl)%4))]:(rec?P.shootP:P.prone);return;}
   if(ch.stance==='crouch'){if(ch.moving){const ph=Math.floor(ch.anim/STRIDE.sneak)%4;ch.pose=P['sneak'+(1+ph)];ch.legPose=ch.back?P['sneak'+(4-ph)]:null;}else{ch.legPose=null;ch.pose=rec?P.shootC:P.crouch;}return;}
+  if(MXON&&ch===player&&ch.T.mxN&&ch.moving&&ch.gait!=='run'&&!ch.back&&ch.aset==='rifle'){ch.legPose=null;ch.pose=P['mx'+(Math.floor(ch.anim/(STRIDE.walk*.4))%ch.T.mxN)];return;}
   if(ch.moving){const run=ch.gait==='run',ph=Math.floor(ch.anim/(run?STRIDE.run:STRIDE.walk))%4,nm=run?'run':'walk';ch.pose=P[nm+(1+ph)];ch.legPose=ch.back?P[nm+(4-ph)]:null;return;}
   ch.legPose=null;ch.pose=rec?P.shoot:P.idle;
 }
@@ -3644,7 +3664,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.3';
+const GAME_VERSION='0.15.4';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -3677,6 +3697,7 @@ for(const [id,k] of VOL_UI){const el=document.getElementById(id);
   el.addEventListener('change',()=>{if(!player)return;if(k==='voice')sfx('kr_ostrzezenie',player.x,player.y,player.z,1);else if(k==='sfx')sfx('karabin',player.x,player.y,player.z,.6);});}
 document.getElementById('pResume').addEventListener('click',()=>{if(setFromTitle)closeSettings();else setPause(false);});
 document.getElementById('pMute').addEventListener('click',()=>{muted=!muted;applyMute();syncVolUI();});
+const mxBtn=document.getElementById('pMx');const mxUI=()=>{mxBtn.textContent='Nowy chód (test): '+(MXON?'wł.':'wył.');};mxUI();mxBtn.addEventListener('click',()=>{MXON=!MXON;try{localStorage.setItem('op_mx',MXON?'1':'0');}catch(e){}mxUI();});
 document.getElementById('pReset').addEventListener('click',()=>{setPause(false);reset();});
 // music gets quieter while somebody speaks, so the voices are clear
 function updDuck(){if(!musicGain||!AC)return;const t=muted?0:VOL.music*.5*(performance.now()<voiceUntil?.3:1);musicGain.gain.value+=(t-musicGain.gain.value)*.1;}
