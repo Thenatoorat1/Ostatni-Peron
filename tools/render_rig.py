@@ -188,6 +188,7 @@ def depth_override():
 def render_set(path):
     scn.render.filepath = path; bpy.ops.render.render(write_still=True)
 scn.render.use_persistent_data = False
+JALL = {}
 if PARTS: build_parts(); DM = depth_override()
 for idx, ph in enumerate(PH):
     if MXF: RM.apply(arm, MXD, int(ph), vl); place_rifle_mx(); swing_done = True
@@ -195,6 +196,13 @@ for idx, ph in enumerate(PH):
     else: reset()
     if not MXF: place_rifle((AAA * math.sin(ph * math.pi / 4)) * (-1 if RIFLE_HAND == 'bone_9' else 1) if ANIM == 'walk' else 0)
     vl.update()
+    if PARTS:  # stawy w układzie lokalnym postaci (x=bok, y=przód, z=wysokość), jak render_char3.joints
+        rz = piv.rotation_euler.copy(); piv.rotation_euler = (0, 0, 0); vl.update(); mwa = arm.matrix_world
+        def Ej(w): return [round(w.y * U, 2), round(w.x * U, 2), round(w.z * U * KZ, 2)]
+        tt = RM.TABLES[KEY]; hd = lambda n: Ej(mwa @ arm.pose.bones[n].head)
+        Jn = {'armL': hd(tt['armL'][1][0]), 'armR': hd(tt['armR'][1][0]), 'legL': hd(tt['legL'][0][0]), 'legR': hd(tt['legR'][0][0]),
+              'torsoC': hd(tt['torso'][1][0]), 'head': hd(tt['torso'][2][0]), 'handL': hd(HL_) if MXF else None, 'handR': hd(HR_) if MXF else None}
+        rm = mwa @ rifle.matrix_basis; Jn['muzzle'] = Ej(rm @ Vector((0, 0, -0.75))); JALL[idx] = Jn; piv.rotation_euler = rz; vl.update()
     for d in dirs:
         piv.rotation_euler = (0, 0, math.pi / 2 + d * math.pi / 4); vl.update()
         color_mode(); scn.render.filepath = f'{OUT}/prev_{ANIM}{idx}_{d}.png'; bpy.ops.render.render(write_still=True)
@@ -212,4 +220,5 @@ for idx, ph in enumerate(PH):
             body.hide_render = False
             for o in partobj.values(): o.hide_render = True
             for o in rifle.children: o.hide_render = False
+import json as _j; _j.dump(JALL, open(f'{OUT}/joints.json', 'w')) if PARTS else None
 print('ALLDONE', flush=True)
