@@ -404,18 +404,20 @@ function addMx(T,mj,mc,mg){
   const dec=e=>{if(!e)return null;const r=[e[0],e[1],e[2],e[3]],col=cut(mc,r),g=cut(mg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
     let su=0,sv=0,sd=0,sz=0,c=0;for(let k=0;k<n;k++){if(!col[k])continue;const v=g[k];dep[k]=(v&255)/2-64;zh[k]=((v>>8)&255)/4;su+=k%r[2];sv+=(k/r[2])|0;sd+=dep[k];sz+=zh[k];c++;}
     return {ox:e[4],oy:e[5],w:r[2],h:r[3],col,dep,zh,cu:su/c,cv:sv/c,md:sd/c,mz:sz/c};};
-  const NP0=T.NP,list=[];for(const nm of ['walk','idle']){const m=mj.sets[nm];if(!m)continue;for(let k=0;k<m.n;k++)list.push([m,k,nm==='walk'?'mx'+k:'mxi']);}
-  const NP2=NP0+list.length,pn=mj.parts,N=mj.sets.walk.n;
+  const NP0=T.NP,list=[],PFX={walk:'mx',idle:'mxi',run:'mr',sneak:'ms',fire:'mf',reload:'mrl',death:'md'},cnt={};
+  for(const nm in PFX){const m=mj.sets[nm];if(!m)continue;cnt[nm]=m.n;for(let k=0;k<m.n;k++)list.push([m,k,PFX[nm]+(nm==='idle'?'':k)]);}
+  const NP2=NP0+list.length,pn=mj.parts;T.mxCnt=cnt;
   list.forEach((q,i)=>{T.P[q[2]]=NP0+i;T.poseNames.push(q[2]);});
   const mxF=[],mxO=[];
-  for(let d=0;d<8;d++)list.forEach(([m,k],i)=>{const im=pn.map((n,j)=>dec(m.frames[d*m.n+k][j]));mxF[d*list.length+i]=T.defs.map(df=>im[pn.indexOf(df.name)]);const r=im[pn.indexOf('rifle')];mxO[d*list.length+i]=r?{w_rifle:r,w_shotgun:r}:{};});
+  for(let d=0;d<8;d++)list.forEach(([m,k],i)=>{const im=pn.map((n,j)=>dec(m.frames[d*m.n+k][j]));mxF[d*list.length+i]=T.defs.map(df=>im[pn.indexOf(df.name)]);const r=im[pn.indexOf('rifle')],o=r?{w_rifle:r,w_shotgun:r}:{};
+    pn.forEach((n,j)=>{if(n.startsWith('cap_')&&im[j])o[n]=im[j];});mxO[d*list.length+i]=o;});
   for(const st in T.sets){const fs=[],os=[],js=[];
     for(let d=0;d<8;d++){for(let q=0;q<NP0;q++){fs[d*NP2+q]=T.sets[st][d*NP0+q];os[d*NP2+q]=T.ovl[st][d*NP0+q];}
       for(let i=0;i<list.length;i++){fs[d*NP2+NP0+i]=mxF[d*list.length+i];os[d*NP2+NP0+i]=mxO[d*list.length+i];}}
     for(let q=0;q<NP0;q++)js[q]=T.setJ[st][q];
     list.forEach(([m,k],i)=>{const J=m.joints[k],o={};for(const n of ['head','armL','armR','legL','legR','torsoC','handL','handR'])if(J[n])o[n]=J[n];js[NP0+i]=Object.assign({},T.setJ[st][0],o);});
     T.sets[st]=fs;T.ovl[st]=os;T.setJ[st]=js;}
-  T.NP=NP2;T.frames=T.sets.rifle;T.joints=T.setJ.rifle;T.mxN=N;
+  T.NP=NP2;T.frames=T.sets.rifle;T.joints=T.setJ.rifle;T.mxN=cnt.walk||0;
 }
 async function loadAssets(){
   const [wj,cj,ground,wc,wg,cc,cg,wm]=await Promise.all([
@@ -1332,7 +1334,7 @@ function kill(ch,dir){
 }
 const A3=[0,0,0],B3=[0,0,0];
 function sever(ch,pi,dir,pow){
-  if(!ch.att[pi])return;const def=ch.T.defs[pi],im=mergeIms(charIms(ch).filter(e=>e[1]===pi).map(e=>e[0]));ch.att[pi]=false;
+  if(!ch.att[pi])return;const def=ch.T.defs[pi],im=mergeIms(charIms(ch).filter(e=>e[1]===pi).map(e=>e[0]).concat(((ovlOf(ch)||{})['cap_'+def.name])||[]));ch.att[pi]=false;
   if(im){
     partCenter(ch,pi,A3);
     const dp={label:def.label,owner:ch.name,w:im.w,h:im.h,col:im.col.slice(),dep:im.dep,cu:im.cu,cv:im.cv,md:im.md,x:A3[0],y:A3[1],z:A3[2],ext:Math.min(im.w,im.h)/4+.5,
@@ -1700,8 +1702,19 @@ function playerLook(ch){
   if(st==='rifle'&&wn&&player.wm){const m=player.wm[w]||{},S=w==='shotgun'?'S':'';if(m.muzzle==='suppressor'&&!S)L.push('a_sup');if(m.muzzle==='muzzle_brake')L.push('a_brake'+S);if(m.rail==='laser')L.push('a_laser'+S);if(m.rail==='wlight')L.push('a_wlight'+S);}
   ch.ovlN=L;
 }
+function mxPose(ch){
+  if(!(MXON&&ch===player&&ch.T.mxN&&ch.aset==='rifle'))return null;const P=ch.T.P,C=ch.T.mxCnt,L=(n,k)=>P[n+Math.max(0,Math.min(C[{mr:'run',ms:'sneak',mf:'fire',mrl:'reload',md:'death',mx:'walk'}[n]]-1,Math.floor(k)))];
+  if(!ch.alive)return ch.deathSeq==='P'||!C.death?null:L('md',ch.dying/3);
+  if(ch.climb)return null;
+  if(ch.stance==='prone')return null;
+  if(ch.reload&&C.reload&&ch.stance!=='crouch')return L('mrl',ch.reload.t/ch.reload.dur*C.reload);
+  if(ch.recoil>0&&C.fire&&ch.stance==='stand'&&!ch.moving)return L('mf',ch.recoil>5?0:ch.recoil>3?1:ch.recoil>1.5?2:3);
+  if(ch.stance==='crouch'){if(ch.back)return null;return C.sneak?(ch.moving?L('ms',ch.anim/(STRIDE.sneak*4/C.sneak)):P.ms0):null;}
+  if(ch.moving){if(ch.back)return null;if(ch.gait==='run')return C.run?L('mr',ch.anim/(STRIDE.run*4/C.run)):null;return L('mx',ch.anim/(STRIDE.walk*4/C.walk));}
+  ch.legPose=null;return P.mxi!==undefined&&!ch.recoil?P.mxi:null;
+}
 function setPose(ch){
-  if(ch===player)playerLook(ch);
+  if(ch===player){playerLook(ch);const mp=mxPose(ch);if(mp!==null&&mp!==undefined){ch.pose=mp;if(ch.alive)ch.legPose=null;return;}}
   const P=ch.T.P,seq=(names,t)=>P[names[Math.min(names.length-1,Math.floor(t))]];
   if(ch.climb&&ch.alive&&P.climb1!==undefined){ch.pose=P['climb'+(1+(Math.floor(ch.climb.ph/9)%4))];return;}
   if(ch.kind==='spider'){
@@ -1736,9 +1749,8 @@ function setPose(ch){
   const rec=ch.recoil>0;
   if(ch.stance==='prone'){ch.pose=ch.moving?P['crawl'+(1+(Math.floor(ch.anim/STRIDE.crawl)%4))]:(rec?P.shootP:P.prone);return;}
   if(ch.stance==='crouch'){if(ch.moving){const ph=Math.floor(ch.anim/STRIDE.sneak)%4;ch.pose=P['sneak'+(1+ph)];ch.legPose=ch.back?P['sneak'+(4-ph)]:null;}else{ch.legPose=null;ch.pose=rec?P.shootC:P.crouch;}return;}
-  if(MXON&&ch===player&&ch.T.mxN&&ch.moving&&ch.gait!=='run'&&!ch.back&&ch.aset==='rifle'){ch.legPose=null;ch.pose=P['mx'+(Math.floor(ch.anim/(STRIDE.walk*.4))%ch.T.mxN)];return;}
   if(ch.moving){const run=ch.gait==='run',ph=Math.floor(ch.anim/(run?STRIDE.run:STRIDE.walk))%4,nm=run?'run':'walk';ch.pose=P[nm+(1+ph)];ch.legPose=ch.back?P[nm+(4-ph)]:null;return;}
-  ch.legPose=null;ch.pose=rec?P.shoot:(MXON&&ch===player&&ch.T.mxN&&ch.aset==='rifle'?P.mxi:P.idle);
+  ch.legPose=null;ch.pose=rec?P.shoot:P.idle;
 }
 function canStand(ch){return ch.kind==='human'&&ch.legsLost===0;}
 function setStance(ch,s){if(s!=='prone'&&!canStand(ch))s='prone';if(ch.stance!==s){ch.stance=s;if(ch===player)log({stand:'Wstajesz.',crouch:'Kucasz. Skradanie jest ciche i trudniej cię trafić.',prone:'Padasz na ziemię. Czołgasz się.'}[s]);}}
@@ -2153,7 +2165,8 @@ function mbb(sx,sy){if(sx<mbx0)mbx0=sx;if(sx>mbx1)mbx1=sx;if(sy<mby0)mby0=sy;if(
 function charIms(ch){const fr=frameOf(ch),L=[];let lf=null;
   if(ch.legDir!=null&&ch.alive){const lp=ch.legPose!=null?ch.legPose:ch.pose;lf=(ch.aset?ch.T.sets[ch.aset]:ch.T.frames)[ch.legDir*ch.T.NP+lp];}
   const LG=ch.T.pidx;for(let pi=0;pi<ch.T.np;pi++){if(!ch.att[pi])continue;const im=(lf&&(pi===LG.legL||pi===LG.legR))?lf[pi]:fr[pi];if(im)L.push([im,pi]);}
-  const ov=ovlOf(ch);if(ov&&ch.ovlN)for(const n of ch.ovlN){const im=ov[n];if(!im)continue;const pi=ch.T.pidx[ch.T.baseOf[n]];if(pi===undefined||!ch.att[pi])continue;L.push([im,pi,n.startsWith('w_')?1.2:n.startsWith('a_')?1.4:.9,n]);}return L;}
+  const ov=ovlOf(ch);if(ov&&ch.T.mxN){const ti=ch.T.pidx.torso;if(ch.att[ti])for(const d of ch.T.defs){const q=ch.T.pidx[d.name];if(q!==ti&&!ch.att[q]){const im=ov['cap_'+d.name];if(im)L.push([im,ti,1.3]);}}}
+  if(ov&&ch.ovlN)for(const n of ch.ovlN){const im=ov[n];if(!im)continue;const pi=ch.T.pidx[ch.T.baseOf[n]];if(pi===undefined||!ch.att[pi])continue;L.push([im,pi,n.startsWith('w_')?1.2:n.startsWith('a_')?1.4:.9,n]);}return L;}
 function charShadow(ch){
   for(const [im] of charIms(ch)){
     for(let v=0;v<im.h;v+=1)for(let u=(v&1);u<im.w;u+=2){const k=v*im.w+u;if(!im.col[k])continue;const z=ch.z+im.zh[k];const tx=Math.round(ch.ax+im.ox+u+1.8*z),ty=Math.round(ch.ay+im.oy+v+2.3*z);
@@ -2269,7 +2282,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={enter:n=>enterMap(n),get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -3773,7 +3786,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.7';
+const GAME_VERSION='0.15.8';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;

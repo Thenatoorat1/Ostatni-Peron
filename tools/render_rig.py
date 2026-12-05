@@ -169,6 +169,54 @@ def build_parts():
         bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(o.data); bm.free()
         o.hide_render = True; partobj[pn] = o
     print('PARTS built', {k: len(v.data.polygons) for k, v in partobj.items()})
+    build_caps(vp)
+capobj = {}
+def build_caps(vp):
+    """Zaślepki (kikuty): dla każdej pary tułów–kończyna płaska "tarcza" w miejscu cięcia, z tymi samymi wagami szkieletu co ciało."""
+    import bmesh
+    bm0 = bmesh.new(); bm0.from_mesh(body.data); bm0.faces.ensure_lookup_table(); bm0.edges.ensure_lookup_table()
+    fp = {}
+    for f in bm0.faces:
+        c = {}
+        for vv in f.verts: c[vp[vv.index]] = c.get(vp[vv.index], 0) + 1
+        fp[f.index] = max(c, key=c.get)
+    seam = {}
+    for e in bm0.edges:
+        if len(e.link_faces) != 2: continue
+        a, b = fp[e.link_faces[0].index], fp[e.link_faces[1].index]
+        if a != b and 'torso' in (a, b):
+            limb = b if a == 'torso' else a
+            if limb != 'torso': seam.setdefault(limb, []).append((e.verts[0].index, e.verts[1].index))
+    bm0.free()
+    for limb, edges in seam.items():
+        o = body.copy(); o.data = body.data.copy(); o.name = 'C_' + limb; scn.collection.objects.link(o)
+        o.parent = body.parent; o.matrix_parent_inverse = body.matrix_parent_inverse.copy()
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+        dl = bm.verts.layers.deform.active
+        bmesh.ops.delete(bm, geom=list(bm.faces), context='FACES_ONLY'); bm.verts.ensure_lookup_table()
+        # składowe spójne krawędzi szwu -> wachlarz trójkątów do środka każdej pętli
+        par = {}
+        def fnd(x):
+            while par.setdefault(x, x) != x: par[x] = par[par[x]]; x = par[x]
+            return x
+        for a, b in edges: par[fnd(a)] = fnd(b)
+        comps = {}
+        for a, b in edges: comps.setdefault(fnd(a), []).append((a, b))
+        nf = 0
+        for ce in comps.values():
+            bm.verts.ensure_lookup_table(); vs = sorted({i for e in ce for i in e}); cen = sum((bm.verts[i].co for i in vs), Vector()) / len(vs)
+            cv = bm.verts.new(cen); bm.verts.ensure_lookup_table()
+            if dl:
+                w = {}
+                for i in vs:
+                    for g, wt in bm.verts[i][dl].items(): w[g] = w.get(g, 0) + wt / len(vs)
+                for g, wt in w.items(): cv[dl][g] = wt
+            bm.verts.ensure_lookup_table()
+            for a, b in ce:
+                try: bm.faces.new((bm.verts[a], bm.verts[b], cv)); nf += 1
+                except ValueError: pass
+        bm.to_mesh(o.data); bm.free(); o.hide_render = True; capobj[limb] = o
+    print('CAPS built', {k: len(v.data.polygons) for k, v in capobj.items()})
 def depth_override():
     # kodowanie jak w render_char3.py (POS): R = ((x+y)*U + z*U*KZ + 64)/128, G = z*U*KZ/64
     m = bpy.data.materials.new('POS'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
@@ -185,11 +233,15 @@ def depth_override():
     cc = nt.nodes.new('ShaderNodeCombineColor'); nt.links.new(Rr, cc.inputs[0]); nt.links.new(Gc, cc.inputs[1]); cc.inputs[2].default_value = 0.5
     em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(cc.outputs[0], em.inputs[0]); em.inputs[1].default_value = 1
     out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs[0]); return m
+def flesh_override():
+    m = bpy.data.materials.new('FLESH'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (0.42, 0.045, 0.04, 1); em.inputs[1].default_value = 1
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs[0]); return m
 def render_set(path):
     scn.render.filepath = path; bpy.ops.render.render(write_still=True)
 scn.render.use_persistent_data = False
 JALL = {}
-if PARTS: build_parts(); DM = depth_override()
+if PARTS: build_parts(); DM = depth_override(); FM = flesh_override()
 for idx, ph in enumerate(PH):
     if MXF: RM.apply(arm, MXD, int(ph), vl); place_rifle_mx(); swing_done = True
     elif ANIM == 'walk': pose_walk(ph * math.pi / 4)
@@ -211,12 +263,23 @@ for idx, ph in enumerate(PH):
                 body.hide_render = True
                 for k, o in partobj.items(): o.hide_render = k not in names
                 for o in rifle.children: o.hide_render = 'rifle' not in names
-            for k in PN + ['rifle']:
+            for k in ([] if os.environ.get('CAPSONLY') else PN + ['rifle']):
                 vis([k]); scn.cycles.samples = 24; vl.material_override = None
                 render_set(f'{OUT}/part_{idx}_{d}_{k}.png')
                 vl.material_override = DM; scn.cycles.samples = 1; scn.cycles.filter_width = 0.01; scn.view_settings.view_transform = 'Raw'
                 render_set(f'{OUT}/partz_{idx}_{d}_{k}.png')
                 vl.material_override = None; scn.view_settings.view_transform = 'Standard'; scn.cycles.filter_width = 1.2
+            for k, co in capobj.items():
+                body.hide_render = True
+                for o in partobj.values(): o.hide_render = True
+                for o in rifle.children: o.hide_render = True
+                for o in capobj.values(): o.hide_render = o is not co
+                vl.material_override = FM; scn.cycles.samples = 4; scn.view_settings.view_transform = 'Raw'
+                render_set(f'{OUT}/part_{idx}_{d}_cap_{k}.png')
+                vl.material_override = DM; scn.cycles.samples = 1; scn.cycles.filter_width = 0.01
+                render_set(f'{OUT}/partz_{idx}_{d}_cap_{k}.png')
+                vl.material_override = None; scn.view_settings.view_transform = 'Standard'; scn.cycles.filter_width = 1.2
+            for o in capobj.values(): o.hide_render = True
             body.hide_render = False
             for o in partobj.values(): o.hide_render = True
             for o in rifle.children: o.hide_render = False

@@ -4,7 +4,7 @@ import sys, os, json, numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from pack_mx import load, tile, PN
-SS = 3; PARTS = list(PN)
+SS = 3; PARTS = list(PN) + ['cap_armL', 'cap_armR', 'cap_legL', 'cap_legR', 'cap_head']
 tiles = []
 def add(c, g):
     rgb, m, dep, zh = tile(c, g, SS)
@@ -20,7 +20,7 @@ for a in sys.argv[2:]:
     J = json.load(open(f'{R}/joints.json')); frames = [None] * (8 * n)
     for d in range(8):
         for i in range(n):
-            rd = (6 - d) % 8; frames[d * n + i] = [add(load(f'{R}/part_{i}_{rd}_{k}.png'), load(f'{R}/partz_{i}_{rd}_{k}.png')) for k in PARTS]
+            rd = (6 - d) % 8; frames[d * n + i] = [add(load(f'{R}/part_{i}_{rd}_{k}.png'), load(f'{R}/partz_{i}_{rd}_{k}.png')) if os.path.exists(f'{R}/part_{i}_{rd}_{k}.png') else None for k in PARTS]
     out['sets'][name] = {'n': n, 'frames': frames, 'joints': [J[str(i)] for i in range(n)]}
 W = 2048; x = y = rowh = 0; pos = {}
 for i in sorted(range(len(tiles)), key=lambda i: -tiles[i][0].shape[0]):
