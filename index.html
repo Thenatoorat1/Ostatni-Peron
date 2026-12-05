@@ -250,7 +250,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <div class="vol"><label>Muzyka <b id="vMusicT"></b></label><input type="range" id="vMusic" min="0" max="100"></div>
       <div class="vol"><label>Efekty <b id="vSfxT"></b></label><input type="range" id="vSfx" min="0" max="100"></div>
       <div class="vol"><label>Głosy postaci <b id="vVoiceT"></b></label><input type="range" id="vVoice" min="0" max="150"></div>
-      <div class="pbtn"><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button></div>
+      <div class="pbtn"><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
       <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
@@ -909,7 +909,7 @@ function placeCanvas(){
   let left=r.width/2-camX*s,top=r.height/2-camY*s;
   if(w<=r.width)left=(r.width-w)/2;else left=Math.min(0,Math.max(r.width-w,left));
   if(h<=r.height)top=(r.height-h)/2;else top=Math.min(0,Math.max(r.height-h,top));
-  cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=left+'px';cv.style.top=top+'px';
+  cv.style.width=w+'px';cv.style.height=h+'px';cv.style.left=left+'px';cv.style.top=top+'px';if(typeof HQ!=='undefined'&&HQ.cv){const q=HQ.cv.style;q.width=w+'px';q.height=h+'px';q.left=left+'px';q.top=top+'px';}
   // the part of the frame buffer that is on screen (with a margin for the camera easing): only that is copied and uploaded
   const m=28;VIS[0]=Math.max(0,Math.floor(-left/s)-m);VIS[1]=Math.max(0,Math.floor(-top/s)-m);VIS[2]=Math.min(BW,Math.ceil((r.width-left)/s)+m);VIS[3]=Math.min(BH,Math.ceil((r.height-top)/s)+m);
 }
@@ -2268,7 +2268,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={enter:n=>enterMap(n),get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -3284,6 +3284,88 @@ async function caveRenderHR(S,wx0,wy0,wz0,sw,sh,hiTex,noCry){const cry=[];
   Object.assign(CT,save);
   return {w:W2,h:H2,X0,Y0,cry,png:cvs.toDataURL('image/png'),liq:lc.toDataURL('image/png')};
 }
+// ================= "Jakość jaskini: wysoka" =================
+// Skały, podłoga, woda i kwas są liczone w 2× większej rozdzielczości (prawdziwe tekstury, gładkie brzegi cieczy). Oświetlenie, cienie, postacie i efekty
+// zostają w zwykłej rozdzielczości gry: z każdej klatki bierzemy jasność/kolor światła i nakładamy na szczegółowe tło.
+const HQ={on:false,S:2,ok:false,ver:0,hi:null,ref:null,cv:null,cx:null,img:null,u32:null,busy:false,shown:false,t:0,bw:0,bh:0,pct:0};
+try{HQ.on=localStorage.getItem('op_hq')==='1';}catch(e){}
+function hqMark(){HQ.ok=false;HQ.ver++;if(HQ.on&&CAVE.rh){clearTimeout(HQ.t);HQ.t=setTimeout(hqBuild,500);}}
+function hqActive(){return HQ.on&&HQ.ok&&CUR==='jaskinia'&&HQ.bw===BW&&HQ.bh===BH;}
+function hqSync(){const a=hqActive();cv.style.opacity=a?'0':'1';if(HQ.cv)HQ.cv.style.display=a?'block':'none';if(a)placeCanvas();}
+async function hqBuild(){
+  if(HQ.busy){HQ.t=setTimeout(hqBuild,600);return;}if(!HQ.on||!CAVE.rh)return;HQ.busy=true;const ver=HQ.ver;if(typeof log==='function'&&!HQ.told){HQ.told=true;log('Jakość jaskini: wysoka — przygotowuję szczegółowe tło (kilka sekund).');}
+  try{
+    const S=HQ.S,N=CAVE.N,rh=smoothRH(CAVE.rh,N),LQ=smoothMask(CAVE.fl,CAVE.mt,N),sv=CAVE.sv,fl=CAVE.fl,mt=CAVE.mt,tc=[0,0,0],bw=BW,bh=BH,ox=OX,oy=OY;
+    const [r,f,c,t,m]=await Promise.all(['rock','floor','conc','tile','metal'].map(k=>loadTexImg('tools/proto_hires/tex_'+k+'.jpg')));
+    const TS={0:r,1:f,2:c,3:CT.water,4:CT.acid,6:t,8:CT.grate,9:CT.moss};
+    const W2=bw*S,H2=bh*S,col=new Uint32Array(W2*H2),dep=new Float32Array(W2*H2).fill(-1e9);
+    for(let cy=0;cy<N-1;cy++){
+      if((cy&7)===0){HQ.pct=cy/N;await new Promise(r=>setTimeout(r,0));if(ver!==HQ.ver)return;}
+      for(let cx=0;cx<N-1;cx++){
+        const i=cy*N+cx,h00=rh[i],h10=rh[i+1],h01=rh[i+N],h11=rh[i+N+1],zmn=Math.min(h00,h10,h01,h11),zmx=Math.max(h00,h10,h01,h11),D=zmx-zmn;
+        const sxc=(cx-cy)*2+ox,syc=cx+cy-2*zmx+oy;if(sxc<-8||sxc>bw+8||syc>bh+8||syc+2*D<-8)continue;
+        const n=Math.max(6,Math.min(150,Math.ceil(D*2.6)))*S,s00=sv[i],s10=sv[i+1],s01=sv[i+N],s11=sv[i+N+1];
+        const f0=fl[i],m8=(mt[i]===8&&(f0&1))||(mt[i+1]===8&&(fl[i+1]&1))||(mt[i+N]===8&&(fl[i+N]&1))||(mt[i+N+1]===8&&(fl[i+N+1]&1));
+        const gxx=(h10+h11-h00-h01)*.5,gyy=(h01+h11-h00-h10)*.5;
+        for(let a=0;a<n;a++){const u=(a+.5)/n;for(let b=0;b<n;b++){const v=(b+.5)/n;
+          const z=h00+(h10-h00)*u+(h01-h00)*v+(h00-h10-h01+h11)*u*v,wx=cx+.5+u,wy=cy+.5+v;
+          const slopeS=Math.abs((h10-h00)+(h00-h10-h01+h11)*v)+Math.abs((h01-h00)+(h00-h10-h01+h11)*u),steepS=slopeS>2.4;
+          const sx=Math.floor(((wx-wy)*2+ox)*S),sy=Math.floor((wx+wy-2*z+oy)*S);if(sx<0||sy<0||sx>=W2||sy>=H2)continue;
+          const p=sy*W2+sx,dd=wx+wy+z;if(dd<=dep[p]&&col[p])continue;
+          const ci=(v>.5?i+N:i)+(u>.5?1:0);let mat=(fl[ci]&1)?mt[ci]:0;if(steepS&&!m8)mat=0;else if(m8)mat=8;
+          const T=TS[(mat===3||mat===4)?1:mat]||r;
+          if(steepS&&mat===0){if(Math.abs(gxx)>Math.abs(gyy))tex(T,wy+z*.3,z*.9,2.1,tc);else tex(T,wx+z*.3,z*.9,2.1,tc);}
+          else if(mat===0)tex(T,wx,wy+z*.6,2.1,tc);else tex(T,wx,wy,2.7,tc);
+          let sh=s00+(s10-s00)*u+(s01-s00)*v+(s00-s10-s01+s11)*u*v;
+          if(!steepS){
+            const lq=j=>LQ[j]*1.9,q00=lq(i),q10=lq(i+1),q01=lq(i+N),q11=lq(i+N+1),lv=q00+(q10-q00)*u+(q01-q00)*v+(q00-q10-q01+q11)*u*v;
+            if(lv>.2){const acid=mt[i]===4||mt[i+1]===4||mt[i+N]===4||mt[i+N+1]===4,sm=(a0,b0,x)=>{const t2=Math.min(1,Math.max(0,(x-a0)/(b0-a0)));return t2*t2*(3-2*t2);},
+              ed=sm(.42,.52,lv)*(1-sm(.9,2.4,slopeS)),dp=sm(.5,1.15,lv),wet=sm(.22,.5,lv)*(1-ed);
+              if(wet>0){const k=1-.38*wet;tc[0]*=k;tc[1]*=k;tc[2]*=k*1.04;}
+              if(ed>0){
+                const h1=Math.sin(wx*1.7+Math.sin(wy*1.1)*1.5)*.5+Math.sin(wy*2.3-wx*1.3)*.35+Math.sin((wx+wy)*3.1)*.15,
+                  h2=Math.sin(wy*1.9+Math.sin(wx*1.3)*1.4)*.5+Math.sin(wx*2.7+wy*1.1)*.35+Math.sin((wx-wy)*2.6)*.15,rp=h1*.6+h2*.4,
+                  sh0=acid?[120,205,55]:[70,140,142],dc=acid?[14,62,14]:[6,44,58],
+                  cr=sh0[0]+(dc[0]-sh0[0])*dp+rp*(acid?10:12),cg=sh0[1]+(dc[1]-sh0[1])*dp+rp*14,cb=sh0[2]+(dc[2]-sh0[2])*dp+rp*(acid?6:16),
+                  sp=Math.pow(Math.max(0,rp-.5)/.5,3),fr=(1-dp*.55)*22,rim=Math.exp(-Math.pow((lv-.5)/.09,2)),al=ed*(.7+.28*dp);
+                const lr=cr+sp*190+fr*.5+rim*70,lg=cg+sp*215+fr+rim*85,lb=cb+sp*220+fr*1.2+rim*80;
+                tc[0]=tc[0]*(1-al)+lr*al;tc[1]=tc[1]*(1-al)+lg*al;tc[2]=tc[2]*(1-al)+lb*al;sh=sh*(1-ed)+(acid?.98+.1*rp:.82+.1*rp)*ed;}}}
+          else if(mat===4)sh=Math.max(sh,.95);
+          col[p]=rgbq(tc[0]*sh,tc[1]*sh,tc[2]*sh);dep[p]=dd;
+        }}
+      }
+    }
+    const oc=[0,0,0],put=(wx,wy,z,b,face,u,v)=>{const sx=Math.floor(((wx-wy)*2+ox)*S),sy=Math.floor((wx+wy-2*z+oy)*S);if(sx<0||sy<0||sx>=W2||sy>=H2)return;const p=sy*W2+sx,dd=wx+wy+z;if(dd<=dep[p])return;
+      boxCol(b.m,face,u,v,b,oc);col[p]=rgbq(oc[0],oc[1],oc[2]);dep[p]=dd;};
+    for(const b of CAVE.boxes){if(b.tag==='door'&&CAVEST.door)continue;const zb=b.z0-1.6,st=.28/S;
+      for(let x=b.x0;x<b.x1;x+=st)for(let y=b.y0;y<b.y1;y+=st)put(x+.01,y+.01,b.z1,b,0,x-b.x0,y-b.y0);
+      for(let y=b.y0;y<b.y1;y+=st)for(let z=b.z1;z>zb;z-=st)put(b.x1-.01,y+.01,z,b,1,y-b.y0,z-b.z0);
+      for(let x=b.x0;x<b.x1;x+=st)for(let z=b.z1;z>zb;z-=st)put(x+.01,b.y1-.01,z,b,2,x-b.x0,z-b.z0);}
+    for(let y=1;y<H2-1;y++)for(let x=1;x<W2-1;x++){const p=y*W2+x;if(col[p])continue;let best=-1,bd=-1e9;for(const q of [p-1,p+1,p-W2,p+W2])if(col[q]&&dep[q]>bd){bd=dep[q];best=q;}if(best>=0&&col[p-1]&&col[p+1]&&col[p-W2]&&col[p+W2]){col[p]=col[best];dep[p]=dep[best];}}
+    if(ver!==HQ.ver||!HQ.on)return;
+    // zwykła rozdzielczość z tego samego obrazu: odniesienie do liczenia światła
+    const ref=new Uint32Array(bw*bh),S2=S*S;
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let R=0,G=0,B=0,k=0;for(let dy=0;dy<S;dy++){const o=(y*S+dy)*W2+x*S;for(let dx=0;dx<S;dx++){const c=col[o+dx];if(c){R+=c&255;G+=(c>>8)&255;B+=(c>>16)&255;k++;}}}
+      ref[y*bw+x]=k?(0xff000000|((B/k|0)<<16)|((G/k|0)<<8)|(R/k|0))>>>0:0;}
+    HQ.hi=col;HQ.ref=ref;HQ.bw=bw;HQ.bh=bh;
+    if(!HQ.cv){HQ.cv=document.createElement('canvas');HQ.cv.id='cH';HQ.cv.style.cssText='position:absolute;display:none;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges';cv.parentNode.insertBefore(HQ.cv,cv);HQ.cx=HQ.cv.getContext('2d');}
+    HQ.cv.width=W2;HQ.cv.height=H2;HQ.img=HQ.cx.createImageData(W2,H2);HQ.u32=new Uint32Array(HQ.img.data.buffer);
+    HQ.ok=true;hqSync();if(typeof log==='function')log('Jakość jaskini: wysoka — gotowe.');
+  }finally{HQ.busy=false;}
+}
+function hqPresent(){
+  if(!hqActive())return;
+  const S=HQ.S,x0=VIS[0],y0=VIS[1],w=VIS[2]-x0,h=VIS[3]-y0;if(w<=0||h<=0)return;
+  const F=new Uint32Array(ctx.getImageData(x0,y0,w,h).data.buffer),hi=HQ.hi,ref=HQ.ref,out=HQ.u32,W2=BW*S;
+  for(let y=0;y<h;y++){const ly=y0+y;for(let x=0;x<w;x++){const lx=x0+x,p=ly*BW+lx,f=F[y*w+x],o0=ly*S*W2+lx*S;
+    const rf=ref[p];
+    if(fPick[p]!==0||!rf){for(let dy=0;dy<S;dy++){const o=o0+dy*W2;for(let dx=0;dx<S;dx++)out[o+dx]=f;}continue;}
+    let kr=(f&255)/Math.max(14,rf&255),kg=((f>>8)&255)/Math.max(14,(rf>>8)&255),kb=((f>>16)&255)/Math.max(14,(rf>>16)&255);
+    kr=kr>2.6?2.6:kr;kg=kg>2.6?2.6:kg;kb=kb>2.6?2.6:kb;
+    for(let dy=0;dy<S;dy++){const o=o0+dy*W2;for(let dx=0;dx<S;dx++){const c=hi[o+dx];if(!c){out[o+dx]=f;continue;}
+      let R=(c&255)*kr,G=((c>>8)&255)*kg,B=((c>>16)&255)*kb;R=R>255?255:R;G=G>255?255:G;B=B>255?255:B;out[o+dx]=0xff000000|((B|0)<<16)|((G|0)<<8)|(R|0);}}}}
+  HQ.cx.putImageData(HQ.img,0,0,x0*S,y0*S,w*S,h*S);
+}
 function caveBuild(){
   caveTextures();const J=CAVE.j,N=CAVE.N,n=N*N,fh=CAVE.fh,fl=CAVE.fl;
   CAVE.boxes=J.boxes.map(b=>Object.assign({},b));
@@ -3305,7 +3387,8 @@ function caveBuild(){
     sv[i]=(.5+.8*dif)*ao;}
   CAVE.rh=rh;CAVE.sv=sv;CAVE.dist=dist;caveBlock();
 }
-function caveRender(L){
+function caveRender(L){caveRender0(L);if(typeof hqMark==='function')hqMark();}
+function caveRender0(L){
   const N=CAVE.N,rh=CAVE.rh,sv=CAVE.sv,fl=CAVE.fl,mt=CAVE.mt,col=L.col,dep=L.dep,zh=L.zh,mm=L.mt,tc=[0,0,0];
   col.fill(0);zh.fill(0);mm.fill(1);for(let y=0;y<BH;y++)dep.fill(y+.5-OY,y*BW,(y+1)*BW);
   const TS={0:CT.rock,1:CT.dirt,2:CT.slab,3:CT.water,4:CT.acid,6:CT.tile,8:CT.grate,9:CT.moss},MS={0:4,1:1,2:4,3:1,4:1,6:2,8:8,9:1};
@@ -3649,7 +3732,7 @@ function frame(now){
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
    else for(let y=y0;y<y1;y++){const a=y*BW+x0,b=y*BW+x1;fCol.set(sCol.subarray(a,b),a);fDep.set(sDep.subarray(a,b),a);fZ.set(sZ.subarray(a,b),a);fPick.set(sObj.subarray(a,b),a);shMark.fill(0,a,b);}}
   drawWorld();
-  fireFx();ctx.putImageData(img,0,0,VIS[0],VIS[1],VIS[2]-VIS[0],VIS[3]-VIS[1]);drawFx();drawBoom();
+  fireFx();ctx.putImageData(img,0,0,VIS[0],VIS[1],VIS[2]-VIS[0],VIS[3]-VIS[1]);drawFx();drawBoom();{const a=hqActive();if(a!==HQ.shown){HQ.shown=a;hqSync();}}hqPresent();
   if(fireGain){const v=muted?0:Math.min(.9,fireAmt/30);fireGain.gain.value+=(v-fireGain.gain.value)*.08;}
   {const sb=document.querySelectorAll('#stance button');sb.forEach(b=>b.classList.toggle('on',b.dataset.s===player.stance));}
   if(zoomTgt!==null){zoom+=(zoomTgt-zoom)*.09;if(Math.abs(zoomTgt-zoom)<.01){zoom=zoomTgt;zoomTgt=null;}}
@@ -3665,7 +3748,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.5';
+const GAME_VERSION='0.15.6';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -3699,6 +3782,7 @@ for(const [id,k] of VOL_UI){const el=document.getElementById(id);
 document.getElementById('pResume').addEventListener('click',()=>{if(setFromTitle)closeSettings();else setPause(false);});
 document.getElementById('pMute').addEventListener('click',()=>{muted=!muted;applyMute();syncVolUI();});
 const mxBtn=document.getElementById('pMx');const mxUI=()=>{mxBtn.textContent='Nowy chód (test): '+(MXON?'wł.':'wył.');};mxUI();mxBtn.addEventListener('click',()=>{MXON=!MXON;try{localStorage.setItem('op_mx',MXON?'1':'0');}catch(e){}mxUI();});
+const hqBtn=document.getElementById('pHQ');const hqUI=()=>{hqBtn.textContent='Jakość jaskini: '+(HQ.on?'wysoka':'zwykła');};hqUI();hqBtn.addEventListener('click',()=>{HQ.on=!HQ.on;try{localStorage.setItem('op_hq',HQ.on?'1':'0');}catch(e){}hqUI();if(HQ.on){if(CAVE.rh&&CUR==='jaskinia'){log('Jakość jaskini: wysoka — przygotowuję, to potrwa kilka sekund…');hqMark();}}else{HQ.ver++;HQ.ok=false;HQ.hi=null;HQ.ref=null;HQ.img=null;HQ.u32=null;}});
 document.getElementById('pReset').addEventListener('click',()=>{setPause(false);reset();});
 // music gets quieter while somebody speaks, so the voices are clear
 function updDuck(){if(!musicGain||!AC)return;const t=muted?0:VOL.music*.5*(performance.now()<voiceUntil?.3:1);musicGain.gain.value+=(t-musicGain.gain.value)*.1;}
