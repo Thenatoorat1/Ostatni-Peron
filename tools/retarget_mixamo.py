@@ -4,23 +4,52 @@
 import bpy, math
 from mathutils import Vector, Matrix
 
-def _map():
-    m = {'tripo::0_Right_Limb_0': ('Spine', 'Spine1'), 'tripo::0_Right_Limb_1': ('Spine1', 'Spine2'),
-         'tripo::Head_0': ('Spine2', 'Neck'), 'tripo::Head_1': ('Neck', 'Head'), 'tripo::Head_2': ('Head', 'HeadTop_End')}
-    for side, legs, arm in (('Left', '0_Left', ['bone_6', 'bone_7', 'bone_8', 'bone_9']),
-                            ('Right', '1_Left', ['tripo::Spine_0', 'tripo::Spine_1', 'bone_27', 'bone_28'])):
-        s = side
-        for i, (a, b) in enumerate([(s + 'UpLeg', s + 'Leg'), (s + 'Leg', s + 'Foot'), (s + 'Foot', s + 'ToeBase'), (s + 'ToeBase', s + 'Toe_End')]):
-            m[f'tripo::{legs}_Limb_{i}'] = (a, b)
-        for i, (a, b) in enumerate([(s + 'Shoulder', s + 'Arm'), (s + 'Arm', s + 'ForeArm'), (s + 'ForeArm', s + 'Hand'), (s + 'Hand', s + 'HandMiddle1')]):
-            m[arm[i]] = (a, b)
-    return m
-MAP = _map()
-ORDER = ['tripo::0_Right_Limb_0', 'tripo::0_Right_Limb_1', 'tripo::Head_0', 'tripo::Head_1', 'tripo::Head_2',
-         'bone_6', 'bone_7', 'bone_8', 'bone_9', 'tripo::Spine_0', 'tripo::Spine_1', 'bone_27', 'bone_28'] + \
-        [f'tripo::{l}_Limb_{i}' for l in ('0_Left', '1_Left') for i in range(4)]
+def _nm(n): return n if n.startswith('bone_') else 'tripo::' + n
 
-def load(fbx, arm):
+def _chain(names, segs):
+    return [(_nm(n), seg) for n, seg in zip(names, segs) if n]
+
+def _leg(side, names):      # udo, goleń, stopa, palce
+    s = side
+    return _chain(names, [(s + 'UpLeg', s + 'Leg'), (s + 'Leg', s + 'Foot'), (s + 'Foot', s + 'ToeBase'), (s + 'ToeBase', s + 'Toe_End')])
+def _arm(side, names):      # obojczyk, ramię, przedramię, dłoń
+    s = side
+    return _chain(names, [(s + 'Shoulder', s + 'Arm'), (s + 'Arm', s + 'ForeArm'), (s + 'ForeArm', s + 'Hand'), (s + 'Hand', s + 'HandMiddle1')])
+def _spine(names):          # kręgosłup od miednicy do głowy (5 odcinków: Spine, Spine1, Spine2, Neck, Head)
+    return _chain(names, [('Spine', 'Spine1'), ('Spine1', 'Spine2'), ('Spine2', 'Neck'), ('Neck', 'Head'), ('Head', 'HeadTop_End')])
+
+# tabele ręczne per rig (Tripo nadaje różną topologię kości każdemu modelowi); y+ = lewa strona postaci
+TABLES = {
+ 'gracz2_rig': dict(
+    torso=_chain(['0_Right_Limb_0', '0_Right_Limb_1', 'Head_0', 'Head_1', 'Head_2'], [('Spine', 'Spine1'), ('Spine1', 'Spine2'), ('Spine2', 'Neck'), ('Neck', 'Head'), ('Head', 'HeadTop_End')]),
+    armL=_arm('Left', ['bone_6', 'bone_7', 'bone_8', 'bone_9']), armR=_arm('Right', ['Spine_0', 'Spine_1', 'bone_27', 'bone_28']),
+    legL=_leg('Left', ['0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2', '0_Left_Limb_3']), legR=_leg('Right', ['1_Left_Limb_0', '1_Left_Limb_1', '1_Left_Limb_2', '1_Left_Limb_3']),
+    hands=('bone_28', 'bone_9')),
+ 'stroj_kurtka_rig': dict(
+    torso=_chain(['0_Left_Limb_1', '0_Left_Limb_2', '0_Left_Limb_3', 'Head_0', 'Head_1'], [('Spine', 'Spine1'), ('Spine1', 'Spine2'), ('Spine2', 'Neck'), ('Neck', 'Head'), ('Head', 'HeadTop_End')]),
+    armL=_arm('Left', ['bone_15', 'bone_16', 'bone_17', None]), armR=_arm('Right', ['0_Left_Limb_4', '0_Left_Limb_5', '0_Left_Limb_6', '0_Left_Limb_7']),
+    legL=_leg('Left', ['bone_2', 'bone_3', 'bone_4', 'bone_5']), legR=_leg('Right', ['bone_6', 'bone_7', 'bone_8', 'bone_9']),
+    hands=('0_Left_Limb_7', 'bone_17')),
+ 'stroj_peleryna_rig': dict(
+    torso=_spine(['Spine_0', 'Spine_1', 'Head_0', 'Head_1', 'Head_2']),
+    armL=_arm('Left', ['bone_6', '0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2']), armR=_arm('Right', ['1_Right_Limb_0', '1_Right_Limb_1', '1_Right_Limb_2', '1_Right_Limb_3']),
+    legL=_leg('Left', ['1_Left_Limb_0', '1_Left_Limb_1', '1_Left_Limb_2', '1_Left_Limb_3']),
+    legR=_chain(['0_Right_Limb_0', '0_Right_Limb_1', '0_Right_Limb_2'], [('RightUpLeg', 'RightLeg'), ('RightLeg', 'RightFoot'), ('RightLeg', 'RightFoot')]),
+    hands=('1_Right_Limb_3', '0_Left_Limb_2')),
+ 'stroj_plaszcz_rig': dict(
+    torso=_spine(['Spine_0', 'Spine_1', 'Spine_2', 'Head_0', 'Head_1']),
+    armL=_arm('Left', ['Spine_3', '0_Right_Limb_0', '0_Right_Limb_1', '0_Right_Limb_2']) + _chain(['Spine_4', 'Spine_5'], [('LeftArm', 'LeftForeArm'), ('LeftForeArm', 'LeftHand')]),
+    armR=_arm('Right', ['1_Left_Limb_0', 'bone_16', 'bone_17', 'bone_18']) + _chain(['1_Left_Limb_1', 'bone_14', '1_Left_Limb_2'], [('RightArm', 'RightForeArm'), ('RightForeArm', 'RightHand'), ('RightForeArm', 'RightHand')]),
+    legL=_leg('Left', ['1_Right_Limb_0', '1_Right_Limb_1', '1_Right_Limb_2', '1_Right_Limb_3']), legR=_leg('Right', ['0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2', '0_Left_Limb_3']),
+    hands=('bone_18', '0_Right_Limb_2')),
+}
+def tables(key):
+    t = TABLES[key]; order = []; mp = {}
+    for part in ('torso', 'armL', 'armR', 'legL', 'legR'):
+        for n, seg in t[part]: order.append(n); mp[n] = seg
+    return mp, order, tuple(_nm(h) for h in t['hands'])
+
+def load(fbx, arm, key='gracz2_rig'):
     """czyta pozycje stawów Mixamo dla każdej klatki, obrócone tak, by postać patrzyła w +X i skalowane do nóg Tripo"""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=fbx)
@@ -43,13 +72,15 @@ def load(fbx, arm):
     # skala: długość nogi Mixamo -> długość nogi Tripo
     j = J[0]; mxl = (j['LeftUpLeg'] - j['LeftLeg']).length + (j['LeftLeg'] - j['LeftFoot']).length
     pb = arm.pose.bones
-    tl = pb['tripo::0_Left_Limb_0'].length + pb['tripo::0_Left_Limb_1'].length
+    legn = [n for n, sg in tables(key)[0].items() if sg[0] == 'LeftUpLeg' or sg[0] == 'LeftLeg'][:2]
+    tl = sum(pb[n].length for n in legn)
     k = tl / mxl
     mean_h = sum(j['Hips'].z for j in J) / len(J)
     out = []
     for j in J:
         out.append({'p': {n: R @ p for n, p in j.items() if n != '_tip'}, 'dz': (j['Hips'].z - mean_h) * k})
-    return {'frames': out, 'k': k, 'rest_root': pb['tripo::Root'].matrix.translation.copy()}
+    mp, order, hands = tables(key)
+    return {'frames': out, 'k': k, 'MAP': mp, 'ORDER': order, 'hands': hands}
 
 def apply(arm, data, frame, vl, bob=1.0):
     pb = arm.pose.bones
@@ -57,8 +88,8 @@ def apply(arm, data, frame, vl, bob=1.0):
     vl.update()
     fr = data['frames'][frame % len(data['frames'])]; P = fr['p']
     r = pb['tripo::Root']; M = r.matrix.copy(); M.translation += Vector((0, 0, fr['dz'] * bob)); r.matrix = M; vl.update()
-    for n in ORDER:
-        a, b = MAP[n]; d = (P[b] - P[a])
+    for n in data['ORDER']:
+        a, b = data['MAP'][n]; d = (P[b] - P[a])
         if d.length < 1e-6: continue
         d.normalize(); pbn = pb[n]; M = pbn.matrix.copy(); R3 = M.to_3x3()
         cur = (R3 @ Vector((0, 1, 0))).normalized()

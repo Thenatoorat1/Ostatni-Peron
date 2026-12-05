@@ -107,9 +107,10 @@ AAA = .35
 MXF = os.environ.get('MX')
 if MXF:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import retarget_mixamo as RM
-    reset(); MXD = RM.load(MXF, arm)
+    KEY = os.path.basename(GLB)[:-4]
+    reset(); MXD = RM.load(MXF, arm, KEY); HR_, HL_ = MXD['hands']
     def place_rifle_mx():
-        hr = pb['bone_28']; hl = pb['bone_9']
+        hr = pb[HR_]; hl = pb[HL_]
         pr = (hr.head + hr.tail) * .5; pl = (hl.head + hl.tail) * .5
         ax = (pl - pr)
         if ax.length < 1e-5: ax = Vector((.3, 0, -1))
