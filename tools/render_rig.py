@@ -170,13 +170,21 @@ def build_parts():
         o.hide_render = True; partobj[pn] = o
     print('PARTS built', {k: len(v.data.polygons) for k, v in partobj.items()})
 def depth_override():
-    m = bpy.data.materials.new('depthmat'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
-    geo = nt.nodes.new('ShaderNodeNewGeometry'); dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
-    dot.inputs[1].default_value = (Dc.x, Dc.y, Dc.z)
-    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value = -2.0; mr.inputs[2].default_value = 2.0; mr.inputs[3].default_value = 0; mr.inputs[4].default_value = 1
-    em = nt.nodes.new('ShaderNodeEmission'); out = nt.nodes.new('ShaderNodeOutputMaterial')
-    nt.links.new(geo.outputs['Position'], dot.inputs[0]); nt.links.new(dot.outputs['Value'], mr.inputs[0])
-    nt.links.new(mr.outputs[0], em.inputs['Color']); nt.links.new(em.outputs[0], out.inputs['Surface']); return m
+    # kodowanie jak w render_char3.py (POS): R = ((x+y)*U + z*U*KZ + 64)/128, G = z*U*KZ/64
+    m = bpy.data.materials.new('POS'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    geo = nt.nodes.new('ShaderNodeNewGeometry'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(geo.outputs['Position'], sep.inputs[0])
+    def mth(op, a_, b_):
+        n = nt.nodes.new('ShaderNodeMath'); n.operation = op
+        for i, v in enumerate((a_, b_)):
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: nt.links.new(v, n.inputs[i])
+        return n.outputs[0]
+    xy = mth('ADD', sep.outputs[0], sep.outputs[1])
+    dep = mth('ADD', mth('MULTIPLY', xy, U), mth('MULTIPLY', sep.outputs[2], U * KZ))
+    Rr = mth('MULTIPLY', mth('ADD', dep, 64), 1 / 128); Gc = mth('MULTIPLY', sep.outputs[2], U * KZ / 64)
+    cc = nt.nodes.new('ShaderNodeCombineColor'); nt.links.new(Rr, cc.inputs[0]); nt.links.new(Gc, cc.inputs[1]); cc.inputs[2].default_value = 0.5
+    em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(cc.outputs[0], em.inputs[0]); em.inputs[1].default_value = 1
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs[0]); return m
 def render_set(path):
     scn.render.filepath = path; bpy.ops.render.render(write_still=True)
 scn.render.use_persistent_data = False
