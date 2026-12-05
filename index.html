@@ -1012,7 +1012,8 @@ function stairZ(b,x,y){const s=b.stairs,dx=s.high[0]-s.low[0],dy=s.high[1]-s.low
 function stepSnd(ch,base){ // krok zależny od podłoża (jaskinia: skała / płytki / krata / woda); poza jaskinią dotychczasowy dźwięk
   if(CUR==='jaskinia'&&typeof CAVE!=='undefined'&&CAVE.mt&&base.indexOf('kroki')===0&&base!=='kroki_snieg'){const N=CAVE.N,i=(ch.y|0)*N+(ch.x|0);if(i>=0&&i<N*N){const m=(CAVE.fl[i]&1)?CAVE.mt[i]:0,k=m===3||m===4?'woda':m===8?'krata':m===6?'plytki':'skala';return 'kroki_'+k+'_'+(1+(Math.random()*2|0));}}
   return base;}
-function clothRustle(ch){if(ch!==player)return;const c=cloakCloth();if(c&&Math.random()<.5)sfx('szelest_plaszcz',ch.x,ch.y,ch.z,.12);}
+const RUSTLE={hunter_cloak:'szelest_plaszcz',raincoat:'szelest_peleryna',jacket:'szelest_kurtka'};
+function clothRustle(ch){if(ch!==player||Math.random()>=.5)return;const e=player.eq,id=e.outer?e.outer.id:e.body?e.body.id:null,n=RUSTLE[id];if(n)sfx(n,ch.x,ch.y,ch.z,.12);}
 function surfaces(b,x,y,out){
   out.length=0;
   if(!interiorOf(b,x,y)){for(const d of b.doors)if(d.open&&inR(d.rect,x,y)){out.push(0);break;}if(b.roofWalk)out.push(b.top);return out;}
@@ -1266,7 +1267,7 @@ function equipFrom(g,it){
   const d=IT[it.id],slot=d.cloth?d.cloth.slot:d.light?'light':'melee';const old=player.eq[slot];if(slot==='light'){player.lightOn=false;player.lightFuel=0;}
   g.items.splice(g.items.indexOf(it),1);player.eq[slot]={id:it.id,q:1};
   if(old&&addItem(g,old.id,1)){addItem(player.inv,old.id,1);}
-  sfx(it.id==='gasmask'?'maska_zaloz':d.cloth?'ubranie':'podniesienie',player.x,player.y,player.z,.7);log(it.id==='gasmask'?`Zakładasz maskę gazową. Filtr: ${Math.round(player.filter||0)}%.`:`Zakładasz: ${d.n}.`);
+  sfx(it.id==='gasmask'?'maska_zaloz':d.cloth?'ubranie':'podniesienie',player.x,player.y,player.z,.7);if(RUSTLE[it.id])sfx(RUSTLE[it.id],player.x,player.y,player.z,.5);log(it.id==='gasmask'?`Zakładasz maskę gazową. Filtr: ${Math.round(player.filter||0)}%.`:`Zakładasz: ${d.n}.`);
 }
 function unequip(slot,g){const e=player.eq[slot];if(!e)return false;if(addItem(g||player.inv,e.id,1))return false;player.eq[slot]=null;if(IT[e.id].cloth)sfx('ubranie',player.x,player.y,player.z,.6);return true;}
 
@@ -2273,7 +2274,7 @@ window.__op={enter:n=>enterMap(n),get HQ(){return HQ},get zoom(){return zoom},ge
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
 function log(m,cls){const d=document.createElement('div');d.textContent='• '+m;if(cls)d.className=cls;logEl.appendChild(d);while(logEl.children.length>5)logEl.removeChild(logEl.firstChild);[...logEl.children].forEach((c,i,a)=>{if(i<a.length-2&&c.className!=='hit')c.className='old';});}
-function setW(i){cur=i;document.querySelectorAll('#weapons button').forEach(b=>b.classList.toggle('on',+b.dataset.w===i));}
+function setW(i){const was=cur;cur=i;try{if(player&&ready&&i!==was&&WEAP[i]&&WEAP[i].gun){sfx('bron_wyciagniecie',player.x,player.y,player.z,.6);if(modsOf(WEAP[i].id).rail==='laser')setTimeout(()=>sfx('laser_wlacz',player.x,player.y,player.z,.5),350);}}catch(e){}document.querySelectorAll('#weapons button').forEach(b=>b.classList.toggle('on',+b.dataset.w===i));}
 document.querySelectorAll('#weapons button').forEach(b=>b.addEventListener('click',()=>setW(+b.dataset.w)));
 // ================= inventory and loot window (grid, drag and drop, rotate with R) =================
 const invEl=document.getElementById('inv'),gPl=document.getElementById('gPlayer'),gCo=document.getElementById('gCont'),paneCont=document.getElementById('paneCont'),infoEl=document.getElementById('itemInfo'),slotsEl=document.getElementById('slots');
@@ -2401,12 +2402,12 @@ let pend=null;
 addEventListener('pointermove',e=>{if(pend&&!drag&&Math.hypot(e.clientX-pend.x,e.clientY-pend.y)>5){const b=pend.box;pend=null;startDrag({button:0,preventDefault(){},clientX:e.clientX,clientY:e.clientY},b);}if(drag)moveGhost(e);});
 addEventListener('pointerup',()=>{pend=null;if(drag)endDrag();});
 function openUI(cont){
-  uiOpen=true;uiCont=cont||null;invEl.hidden=false;paneCont.hidden=!uiCont;
+  if(!uiOpen){try{sfx('plecak_szelest',player.x,player.y,player.z,.5);}catch(e){}}uiOpen=true;uiCont=cont||null;invEl.hidden=false;paneCont.hidden=!uiCont;
   if(uiCont)document.getElementById('contName').textContent=uiCont.name;
   const avail=Math.min(stage.clientWidth-60,980);const cols=player.inv.w+(uiCont?uiCont.g.w:0)+5;CELLPX=Math.max(24,Math.min(44,Math.floor(avail/cols),Math.floor((stage.clientHeight-330)/Math.max(player.inv.h,uiCont?uiCont.g.h:0))));
   for(const k in keys)keys[k]=false;refreshUI();infoEl.innerHTML='<p class="hint">Najedź na przedmiot, żeby zobaczyć opis.</p>';
 }
-function closeUI(){wmOpen=null;selIt=null;document.getElementById('wmPop').hidden=true;if(drag){drag.ghost.remove();drag=null;}uiOpen=false;uiCont=null;invEl.hidden=true;updAmmoUI();}
+function closeUI(){if(uiOpen){try{sfx('plecak_zapiecie',player.x,player.y,player.z,.5);}catch(e){}}wmOpen=null;selIt=null;document.getElementById('wmPop').hidden=true;if(drag){drag.ghost.remove();drag=null;}uiOpen=false;uiCont=null;invEl.hidden=true;updAmmoUI();}
 document.getElementById('bTakeAll').addEventListener('click',takeAll);
 document.getElementById('bInvClose').addEventListener('click',closeUI);
 document.getElementById('bInv').addEventListener('click',()=>{if(!ready)return;uiOpen?closeUI():openUI(null);});
@@ -2721,7 +2722,7 @@ const capOf=w=>gunStat(w,'cap',GUN[w].cap);
 function initGunState(){player.wm={rifle:{optic:'scope'},shotgun:{}};player.mag={rifle:capOf('rifle'),shotgun:capOf('shotgun')};player.reload=null;player.batt=100;player.lightOn=false;player.lightFuel=0;player.charge={strap_light:70,strap_led:180};player.lightManualOff=false;player.autoLit=false;player.flkOn=true;player.flatWarn=0;}
 function installMod(g,it,w){
   const m=MODS[it.id];if(!m)return false;w=w||m.w.find(x=>countItem(player.inv,x))||m.w[0];if(!m.w.includes(w)){log(`${IT[it.id].n} nie pasuje do: ${GUN[w].n.toLowerCase()}.`);return false;}
-  const old=player.wm[w][m.slot];g.items.splice(g.items.indexOf(it),1);player.wm[w][m.slot]=it.id;
+  const old=player.wm[w][m.slot];g.items.splice(g.items.indexOf(it),1);player.wm[w][m.slot]=it.id;if(it.id==='laser')sfx('laser_wlacz',player.x,player.y,player.z,.5);
   if(old&&addItem(g,old,1))addItem(player.inv,old,1);
   if(m.slot==='mag'){const c=capOf(w);if(player.mag[w]>c){addItem(player.inv,GUN[w].ammo,player.mag[w]-c);player.mag[w]=c;}}
   sfx('montaz',player.x,player.y,player.z,.8);log(`${GUN[w].n}: zakładasz ${IT[it.id].n.toLowerCase()}.`);updAmmoUI();return true;}
@@ -2731,7 +2732,7 @@ function startReload(w,quiet){
   if(player.reload)return;const need=capOf(w)-player.mag[w],have=countItem(player.inv,GUN[w].ammo);
   if(need<=0){if(!quiet)log('Broń jest załadowana.');return;}if(!have){if(!quiet)log(`Brak ${w==='rifle'?'nabojów 7,62':'śrutu'}.`);sfx('bron_pusta',player.x,player.y,player.z,.7);return;}
   const n=Math.min(need,have),dur=w==='shotgun'?gunStat('shotgun','perShell',GUN.shotgun.perShell)*n:gunStat('rifle','reload',GUN.rifle.reload);
-  player.reload={w,t:0,dur,n};sfx('magazynek',player.x,player.y,player.z,.75);log(`Przeładowujesz ${GUN[w].n.toLowerCase()}…`);noise(player.x,player.y,player.z,22,player);
+  player.reload={w,t:0,dur,n};sfx(w==='rifle'?'przeladowanie_karabin':'magazynek',player.x,player.y,player.z,.75);log(`Przeładowujesz ${GUN[w].n.toLowerCase()}…`);noise(player.x,player.y,player.z,22,player);
 }
 function updReload(ts){const r=player.reload;if(!r)return;r.t+=ts;if(r.t<r.dur)return;const got=r.n-(takeItem(player.inv,GUN[r.w].ammo,r.n)?0:r.n);player.mag[r.w]+=r.n;player.reload=null;updAmmoUI();}
 // ---- the player's light: item in the light slot or the light on the gun ----
@@ -3287,18 +3288,19 @@ async function caveRenderHR(S,wx0,wy0,wz0,sw,sh,hiTex,noCry){const cry=[];
 // ================= "Jakość jaskini: wysoka" =================
 // Skały, podłoga, woda i kwas są liczone w 2× większej rozdzielczości (prawdziwe tekstury, gładkie brzegi cieczy). Oświetlenie, cienie, postacie i efekty
 // zostają w zwykłej rozdzielczości gry: z każdej klatki bierzemy jasność/kolor światła i nakładamy na szczegółowe tło.
-const HQ={on:false,S:2,ok:false,ver:0,hi:null,ref:null,cv:null,cx:null,img:null,u32:null,busy:false,shown:false,t:0,bw:0,bh:0,pct:0};
+const HQ={on:false,S:2,ok:false,ver:0,hi:null,ref:null,cv:null,cx:null,img:null,u32:null,busy:false,shown:false,hideBox:false,t:0,bw:0,bh:0,pct:0,cs:null,glow:null,mist:null,spr:null};
 try{HQ.on=localStorage.getItem('op_hq')==='1';}catch(e){}
-function hqMark(){HQ.ok=false;HQ.ver++;if(HQ.on&&CAVE.rh){clearTimeout(HQ.t);HQ.t=setTimeout(hqBuild,500);}}
+function hqMark(){HQ.ok=false;HQ.hideBox=false;HQ.ver++;if(HQ.on&&CAVE.rh){clearTimeout(HQ.t);HQ.t=setTimeout(hqBuild,500);}}
 function hqActive(){return HQ.on&&HQ.ok&&CUR==='jaskinia'&&HQ.bw===BW&&HQ.bh===BH;}
 function hqSync(){const a=hqActive();cv.style.opacity=a?'0':'1';if(HQ.cv)HQ.cv.style.display=a?'block':'none';if(a)placeCanvas();}
 async function hqBuild(){
   if(HQ.busy){HQ.t=setTimeout(hqBuild,600);return;}if(!HQ.on||!CAVE.rh)return;HQ.busy=true;const ver=HQ.ver;if(typeof log==='function'&&!HQ.told){HQ.told=true;log('Jakość jaskini: wysoka — przygotowuję szczegółowe tło (kilka sekund).');}
   try{
-    const S=HQ.S,N=CAVE.N,rh=smoothRH(CAVE.rh,N),LQ=smoothMask(CAVE.fl,CAVE.mt,N),sv=CAVE.sv,fl=CAVE.fl,mt=CAVE.mt,tc=[0,0,0],bw=BW,bh=BH,ox=OX,oy=OY;
+    const S=HQ.S,S2=S*S,N=CAVE.N,rh=smoothRH(CAVE.rh,N),LQ=smoothMask(CAVE.fl,CAVE.mt,N),sv=CAVE.sv,fl=CAVE.fl,mt=CAVE.mt,tc=[0,0,0],bw=BW,bh=BH,ox=OX,oy=OY;
     const [r,f,c,t,m]=await Promise.all(['rock','floor','conc','tile','metal'].map(k=>loadTexImg('tools/proto_hires/tex_'+k+'.jpg')));
     const TS={0:r,1:f,2:c,3:CT.water,4:CT.acid,6:t,8:CT.grate,9:CT.moss};
-    const W2=bw*S,H2=bh*S,col=new Uint32Array(W2*H2),dep=new Float32Array(W2*H2).fill(-1e9);
+    if(!HQ.spr){HQ.spr=[];for(const k of ['cyan','violet'])for(let q=1;q<=4;q++){try{const im=new Image();im.src=ASSET+'jaskinia/krysztaly/'+k+'_'+q+'.png';await im.decode();const cc=document.createElement('canvas');cc.width=im.naturalWidth;cc.height=im.naturalHeight;const g=cc.getContext('2d');g.drawImage(im,0,0);HQ.spr.push({k,w:cc.width,h:cc.height,d:new Uint32Array(g.getImageData(0,0,cc.width,cc.height).data.buffer)});}catch(e){}}}
+    const W2=bw*S,H2=bh*S,col=new Uint32Array(W2*H2),dep=new Float32Array(W2*H2).fill(-1e9),LIQ=new Uint8Array(W2*H2);
     for(let cy=0;cy<N-1;cy++){
       if((cy&7)===0){HQ.pct=cy/N;await new Promise(r=>setTimeout(r,0));if(ver!==HQ.ver)return;}
       for(let cx=0;cx<N-1;cx++){
@@ -3329,7 +3331,7 @@ async function hqBuild(){
                   cr=sh0[0]+(dc[0]-sh0[0])*dp+rp*(acid?10:12),cg=sh0[1]+(dc[1]-sh0[1])*dp+rp*14,cb=sh0[2]+(dc[2]-sh0[2])*dp+rp*(acid?6:16),
                   sp=Math.pow(Math.max(0,rp-.5)/.5,3),fr=(1-dp*.55)*22,rim=Math.exp(-Math.pow((lv-.5)/.09,2)),al=ed*(.7+.28*dp);
                 const lr=cr+sp*190+fr*.5+rim*70,lg=cg+sp*215+fr+rim*85,lb=cb+sp*220+fr*1.2+rim*80;
-                tc[0]=tc[0]*(1-al)+lr*al;tc[1]=tc[1]*(1-al)+lg*al;tc[2]=tc[2]*(1-al)+lb*al;sh=sh*(1-ed)+(acid?.98+.1*rp:.82+.1*rp)*ed;}}}
+                tc[0]=tc[0]*(1-al)+lr*al;tc[1]=tc[1]*(1-al)+lg*al;tc[2]=tc[2]*(1-al)+lb*al;sh=sh*(1-ed)+(acid?.98+.1*rp:.82+.1*rp)*ed;if(ed>.5&&dp>.05)LIQ[sy*W2+sx]=(acid?128:0)|Math.min(127,(ed*(.4+.6*dp))*127)|0;}}}
           else if(mat===4)sh=Math.max(sh,.95);
           col[p]=rgbq(tc[0]*sh,tc[1]*sh,tc[2]*sh);dep[p]=dd;
         }}
@@ -3337,33 +3339,56 @@ async function hqBuild(){
     }
     const oc=[0,0,0],put=(wx,wy,z,b,face,u,v)=>{const sx=Math.floor(((wx-wy)*2+ox)*S),sy=Math.floor((wx+wy-2*z+oy)*S);if(sx<0||sy<0||sx>=W2||sy>=H2)return;const p=sy*W2+sx,dd=wx+wy+z;if(dd<=dep[p])return;
       boxCol(b.m,face,u,v,b,oc);col[p]=rgbq(oc[0],oc[1],oc[2]);dep[p]=dd;};
-    for(const b of CAVE.boxes){if(b.tag==='door'&&CAVEST.door)continue;const zb=b.z0-1.6,st=.28/S;
+    for(const b of CAVE.boxes){if(b.tag==='door'&&CAVEST.door)continue;if(b.m==='crystal')continue;const zb=b.z0-1.6,st=.28/S;
       for(let x=b.x0;x<b.x1;x+=st)for(let y=b.y0;y<b.y1;y+=st)put(x+.01,y+.01,b.z1,b,0,x-b.x0,y-b.y0);
       for(let y=b.y0;y<b.y1;y+=st)for(let z=b.z1;z>zb;z-=st)put(b.x1-.01,y+.01,z,b,1,y-b.y0,z-b.z0);
       for(let x=b.x0;x<b.x1;x+=st)for(let z=b.z1;z>zb;z-=st)put(x+.01,b.y1-.01,z,b,2,x-b.x0,z-b.z0);}
     for(let y=1;y<H2-1;y++)for(let x=1;x<W2-1;x++){const p=y*W2+x;if(col[p])continue;let best=-1,bd=-1e9;for(const q of [p-1,p+1,p-W2,p+W2])if(col[q]&&dep[q]>bd){bd=dep[q];best=q;}if(best>=0&&col[p-1]&&col[p+1]&&col[p-W2]&&col[p+W2]){col[p]=col[best];dep[p]=dep[best];}}
     if(ver!==HQ.ver||!HQ.on)return;
     // zwykła rozdzielczość z tego samego obrazu: odniesienie do liczenia światła
-    const ref=new Uint32Array(bw*bh),S2=S*S;
+    const ref=new Uint32Array(bw*bh);
     for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let R=0,G=0,B=0,k=0;for(let dy=0;dy<S;dy++){const o=(y*S+dy)*W2+x*S;for(let dx=0;dx<S;dx++){const c=col[o+dx];if(c){R+=c&255;G+=(c>>8)&255;B+=(c>>16)&255;k++;}}}
       ref[y*bw+x]=k?(0xff000000|((B/k|0)<<16)|((G/k|0)<<8)|(R/k|0))>>>0:0;}
+    // kryształy jako sprite'y 3D (osobna warstwa, świecą własnym światłem) + poświata na podłodze
+    const cs=new Uint32Array(W2*H2),glow=new Uint8Array(bw*bh*3),gacc=new Float32Array(bw*bh*3);let ci=0;
+    if(HQ.spr.length)for(const b of CAVE.boxes){if(b.m!=='crystal')continue;const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,z=b.z0,hh=b.z1-b.z0,sc=Math.max(.7,Math.min(1.7,hh/8.5)),k=ci++,sp=HQ.spr[(k&1?0:4)+((k*7+(k>>1))&3)];if(!sp)continue;
+      const sxc=((cx-cy)*2+ox)*S,syc=(cx+cy-2*z+oy)*S,dd=cx+cy+z+3,ax=sp.w/2,ay=sp.h*.78125;
+      for(let dy=-Math.ceil(ay*sc);dy<=Math.ceil((sp.h-ay)*sc);dy++)for(let dx=-Math.ceil(ax*sc);dx<=Math.ceil(ax*sc);dx++){
+        const u=(ax+dx/sc)|0,v=(ay+dy/sc)|0;if(u<0||v<0||u>=sp.w||v>=sp.h)continue;const c=sp.d[v*sp.w+u];if((c>>>24)<110)continue;
+        const X=Math.round(sxc+dx),Y=Math.round(syc+dy);if(X<0||Y<0||X>=W2||Y>=H2)continue;const q=Y*W2+X;if(dd<dep[q])continue;cs[q]=(c|0xff000000)>>>0;}
+      const gx=sxc/S,gy=syc/S-16*sc,rad=26*sc,cr=sp.k==='cyan'?[70,200,255]:[160,90,255];
+      for(let y=Math.max(0,(gy-rad)|0);y<Math.min(bh,gy+rad);y++)for(let x=Math.max(0,(gx-rad)|0);x<Math.min(bw,gx+rad);x++){const d=Math.hypot(x-gx,(y-gy)/.75)/rad;if(d>=1)continue;const a=(1-d)*(1-d)*.55,o=(y*bw+x)*3;gacc[o]+=cr[0]*a;gacc[o+1]+=cr[1]*a;gacc[o+2]+=cr[2]*a;}}
+    for(let i=0;i<gacc.length;i++)glow[i]=gacc[i]>255?255:gacc[i];
+    // mgła nad wodą i kwasem: maska w zwykłej rozdzielczości, rozciągnięta w górę
+    const mist=new Uint8Array(bw*bh),m0=new Float32Array(bw*bh);
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let sA=0,sW=0;for(let dy=0;dy<S;dy++){const o=(y*S+dy)*W2+x*S;for(let dx=0;dx<S;dx++){const l=LIQ[o+dx];if(l){if(l&128)sA+=l&127;else sW+=l&127;}}}m0[y*bw+x]=Math.max(sA,sW)/S2/127;if(sA>sW)m0[y*bw+x]+=2;}
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let best=0,acid=0;for(let dy=0;dy<=11;dy++){const yy=y+dy;if(yy>=bh)break;const v=m0[yy*bw+x],a=v>=2,vv=(a?v-2:v)*(1-dy/13);if(vv>best){best=vv;acid=a?1:0;}}mist[y*bw+x]=best>.04?((acid?128:0)|Math.min(127,best*127))|0:0;}
+    HQ.cs=cs;HQ.glow=glow;HQ.mist=mist;
     HQ.hi=col;HQ.ref=ref;HQ.bw=bw;HQ.bh=bh;
     if(!HQ.cv){HQ.cv=document.createElement('canvas');HQ.cv.id='cH';HQ.cv.style.cssText='position:absolute;display:none;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges';cv.parentNode.insertBefore(HQ.cv,cv);HQ.cx=HQ.cv.getContext('2d');}
     HQ.cv.width=W2;HQ.cv.height=H2;HQ.img=HQ.cx.createImageData(W2,H2);HQ.u32=new Uint32Array(HQ.img.data.buffer);
     HQ.ok=true;hqSync();if(typeof log==='function')log('Jakość jaskini: wysoka — gotowe.');
   }finally{HQ.busy=false;}
 }
+function hqRelow(){caveRender0(objs[0].layers[0]);dirty(0,0,BW,BH);computeShadows();compose(0,0,BW-1,BH-1);}
 function hqPresent(){
   if(!hqActive())return;
   const S=HQ.S,x0=VIS[0],y0=VIS[1],w=VIS[2]-x0,h=VIS[3]-y0;if(w<=0||h<=0)return;
-  const F=new Uint32Array(ctx.getImageData(x0,y0,w,h).data.buffer),hi=HQ.hi,ref=HQ.ref,out=HQ.u32,W2=BW*S;
+  const F=new Uint32Array(ctx.getImageData(x0,y0,w,h).data.buffer),hi=HQ.hi,ref=HQ.ref,out=HQ.u32,W2=BW*S,cs=HQ.cs,gl=HQ.glow,ms=HQ.mist,tt=performance.now()/1000,pul=.85+.15*Math.sin(tt*2.1);
+  if(!HQ.nz){const n=new Float32Array(128*128);for(let i=0;i<n.length;i++)n[i]=Math.random();const sm=new Float32Array(n.length);for(let y=0;y<128;y++)for(let x=0;x<128;x++){let a=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)a+=n[((y+dy)&127)*128+((x+dx)&127)];sm[y*128+x]=a/49;}let mn=1,mx=0;for(const v of sm){if(v<mn)mn=v;if(v>mx)mx=v;}for(let i=0;i<sm.length;i++)sm[i]=(sm[i]-mn)/(mx-mn);HQ.nz=sm;}
+  const nz=HQ.nz;
   for(let y=0;y<h;y++){const ly=y0+y;for(let x=0;x<w;x++){const lx=x0+x,p=ly*BW+lx,f=F[y*w+x],o0=ly*S*W2+lx*S;
     const rf=ref[p];
     if(fPick[p]!==0||!rf){for(let dy=0;dy<S;dy++){const o=o0+dy*W2;for(let dx=0;dx<S;dx++)out[o+dx]=f;}continue;}
     let kr=(f&255)/Math.max(14,rf&255),kg=((f>>8)&255)/Math.max(14,(rf>>8)&255),kb=((f>>16)&255)/Math.max(14,(rf>>16)&255);
-    kr=kr>2.6?2.6:kr;kg=kg>2.6?2.6:kg;kb=kb>2.6?2.6:kb;
-    for(let dy=0;dy<S;dy++){const o=o0+dy*W2;for(let dx=0;dx<S;dx++){const c=hi[o+dx];if(!c){out[o+dx]=f;continue;}
-      let R=(c&255)*kr,G=((c>>8)&255)*kg,B=((c>>16)&255)*kb;R=R>255?255:R;G=G>255?255:G;B=B>255?255:B;out[o+dx]=0xff000000|((B|0)<<16)|((G|0)<<8)|(R|0);}}}}
+    const fr=f&255,fg=(f>>8)&255,fb=(f>>16)&255,rr=rf&255,rg=(rf>>8)&255,rb=(rf>>16)&255;kr=kr>1.4?1.4:kr;kg=kg>1.4?1.4:kg;kb=kb>1.4?1.4:kb;
+    const g3=p*3,gR=gl[g3]*pul,gG=gl[g3+1]*pul,gB=gl[g3+2]*pul,mv=ms[p],mk=mv&127?(mv&127)/127:0,lk=Math.min(1,Math.max(.12,(kr+kg+kb)/3));
+    for(let dy=0;dy<S;dy++){const o=o0+dy*W2;for(let dx=0;dx<S;dx++){const cc=cs[o+dx];if(cc){const q=pul*1.05;let R=(cc&255)*q,G=((cc>>8)&255)*q,B=((cc>>16)&255)*q;out[o+dx]=0xff000000|((B>255?255:B|0)<<16)|((G>255?255:G|0)<<8)|(R>255?255:R|0);continue;}
+      const c=hi[o+dx];if(!c){out[o+dx]=f;continue;}
+      let R=fr+((c&255)-rr)*kr+gR,G=fg+(((c>>8)&255)-rg)*kg+gG,B=fb+(((c>>16)&255)-rb)*kb+gB;R=R<0?0:R;G=G<0?0:G;B=B<0?0:B;
+      if(mk){const X=lx*S+dx,Y=ly*S+dy,a=mk*Math.max(0,Math.min(1,(nz[((Y>>2)-((tt*9)|0)&127)*128+(((X>>2)+(tt*14|0))&127)]*.7+nz[(((Y>>3)+(tt*4|0))&127)*128+(((X>>3)-(tt*6|0))&127)]*.6-.5)*2.2))*.42;
+        const mc=mv&128?[150,255,160]:[200,235,235];R=R*(1-a)+mc[0]*a*lk;G=G*(1-a)+mc[1]*a*lk;B=B*(1-a)+mc[2]*a*lk;}
+      R=R>255?255:R;G=G>255?255:G;B=B>255?255:B;out[o+dx]=0xff000000|((B|0)<<16)|((G|0)<<8)|(R|0);}}}}
   HQ.cx.putImageData(HQ.img,0,0,x0*S,y0*S,w*S,h*S);
 }
 function caveBuild(){
@@ -3417,7 +3442,7 @@ function caveRender0(L){
   // props
   const oc=[0,0,0],put=(wx,wy,z,b,face,u,v)=>{const sx=Math.floor((wx-wy)*2+OX),sy=Math.floor(wx+wy-2*z+OY);if(sx<0||sy<0||sx>=BW||sy>=BH)return;const p=sy*BW+sx,dd=wx+wy+z;if(dd<=dep[p])return;
     boxCol(b.m,face,u,v,b,oc);col[p]=rgbq(oc[0],oc[1],oc[2]);dep[p]=dd;zh[p]=z;mm[p]=b.m==='crate'||b.m==='desk'||b.m==='rail'||b.m==='bag'?6:b.m==='console'||b.m==='server'||b.m==='door'||b.m==='locker'||b.m==='reactor'?8:b.m==='conc'?2:1;};
-  for(const b of CAVE.boxes){if(b.tag==='door'&&CAVEST.door)continue;const w=b.x1-b.x0,d=b.y1-b.y0,zb=b.z0-1.6,st=.28;
+  for(const b of CAVE.boxes){if(b.tag==='door'&&CAVEST.door)continue;if(HQ.hideBox&&b.m==='crystal')continue;const w=b.x1-b.x0,d=b.y1-b.y0,zb=b.z0-1.6,st=.28;
     for(let x=b.x0;x<b.x1;x+=st)for(let y=b.y0;y<b.y1;y+=st)put(x+.01,y+.01,b.z1,b,0,x-b.x0,y-b.y0);
     for(let y=b.y0;y<b.y1;y+=st)for(let z=b.z1;z>zb;z-=st)put(b.x1-.01,y+.01,z,b,1,y-b.y0,z-b.z0);
     for(let x=b.x0;x<b.x1;x+=st)for(let z=b.z1;z>zb;z-=st)put(x+.01,b.y1-.01,z,b,2,x-b.x0,z-b.z0);}
@@ -3732,7 +3757,7 @@ function frame(now){
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
    else for(let y=y0;y<y1;y++){const a=y*BW+x0,b=y*BW+x1;fCol.set(sCol.subarray(a,b),a);fDep.set(sDep.subarray(a,b),a);fZ.set(sZ.subarray(a,b),a);fPick.set(sObj.subarray(a,b),a);shMark.fill(0,a,b);}}
   drawWorld();
-  fireFx();ctx.putImageData(img,0,0,VIS[0],VIS[1],VIS[2]-VIS[0],VIS[3]-VIS[1]);drawFx();drawBoom();{const a=hqActive();if(a!==HQ.shown){HQ.shown=a;hqSync();}}hqPresent();
+  fireFx();ctx.putImageData(img,0,0,VIS[0],VIS[1],VIS[2]-VIS[0],VIS[3]-VIS[1]);drawFx();drawBoom();{const a=hqActive();if(a!==HQ.shown){HQ.shown=a;hqSync();}if(a&&!HQ.hideBox){HQ.hideBox=true;hqRelow();}}hqPresent();
   if(fireGain){const v=muted?0:Math.min(.9,fireAmt/30);fireGain.gain.value+=(v-fireGain.gain.value)*.08;}
   {const sb=document.querySelectorAll('#stance button');sb.forEach(b=>b.classList.toggle('on',b.dataset.s===player.stance));}
   if(zoomTgt!==null){zoom+=(zoomTgt-zoom)*.09;if(Math.abs(zoomTgt-zoom)<.01){zoom=zoomTgt;zoomTgt=null;}}
@@ -3748,7 +3773,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.6';
+const GAME_VERSION='0.15.7';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -3782,7 +3807,7 @@ for(const [id,k] of VOL_UI){const el=document.getElementById(id);
 document.getElementById('pResume').addEventListener('click',()=>{if(setFromTitle)closeSettings();else setPause(false);});
 document.getElementById('pMute').addEventListener('click',()=>{muted=!muted;applyMute();syncVolUI();});
 const mxBtn=document.getElementById('pMx');const mxUI=()=>{mxBtn.textContent='Nowy chód (test): '+(MXON?'wł.':'wył.');};mxUI();mxBtn.addEventListener('click',()=>{MXON=!MXON;try{localStorage.setItem('op_mx',MXON?'1':'0');}catch(e){}mxUI();});
-const hqBtn=document.getElementById('pHQ');const hqUI=()=>{hqBtn.textContent='Jakość jaskini: '+(HQ.on?'wysoka':'zwykła');};hqUI();hqBtn.addEventListener('click',()=>{HQ.on=!HQ.on;try{localStorage.setItem('op_hq',HQ.on?'1':'0');}catch(e){}hqUI();if(HQ.on){if(CAVE.rh&&CUR==='jaskinia'){log('Jakość jaskini: wysoka — przygotowuję, to potrwa kilka sekund…');hqMark();}}else{HQ.ver++;HQ.ok=false;HQ.hi=null;HQ.ref=null;HQ.img=null;HQ.u32=null;}});
+const hqBtn=document.getElementById('pHQ');const hqUI=()=>{hqBtn.textContent='Jakość jaskini: '+(HQ.on?'wysoka':'zwykła');};hqUI();hqBtn.addEventListener('click',()=>{HQ.on=!HQ.on;try{localStorage.setItem('op_hq',HQ.on?'1':'0');}catch(e){}hqUI();if(HQ.on){if(CAVE.rh&&CUR==='jaskinia'){log('Jakość jaskini: wysoka — przygotowuję, to potrwa kilka sekund…');hqMark();}}else{HQ.ver++;HQ.ok=false;if(HQ.hideBox&&CUR==='jaskinia'){HQ.hideBox=false;hqRelow();}HQ.hideBox=false;HQ.hi=null;HQ.ref=null;HQ.img=null;HQ.u32=null;}});
 document.getElementById('pReset').addEventListener('click',()=>{setPause(false);reset();});
 // music gets quieter while somebody speaks, so the voices are clear
 function updDuck(){if(!musicGain||!AC)return;const t=muted?0:VOL.music*.5*(performance.now()<voiceUntil?.3:1);musicGain.gain.value+=(t-musicGain.gain.value)*.1;}
