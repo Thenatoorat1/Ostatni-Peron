@@ -135,7 +135,52 @@ if MXF:
         Mx = Matrix(((x.x, y.x, z.x, 0), (x.y, y.y, z.y, 0), (x.z, y.z, z.z, 0), (0, 0, 0, 1)))
         rifle.matrix_basis = Matrix.Translation(pr + ax * .03) @ Mx
 ANIM = os.environ.get('ANIM', 'walk'); PH = [float(x) for x in os.environ.get('PHASES', '0').split(',')]
+
+# ---- tryb PARTS=1: render osobnych części ciała (kolor + głębokość) pod system części silnika
+PARTS = os.environ.get('PARTS') == '1'
+PN = ['legL', 'legR', 'torso', 'armL', 'armR', 'head']
+partobj = {}
+def build_parts():
+    import bmesh
+    t = RM.TABLES[KEY]; bp = {}
+    for pn in ('armL', 'armR', 'legL', 'legR'):
+        for n, seg in t[pn]: bp[n] = pn
+    for n, seg in t['torso']: bp[n] = 'head' if seg[0] in ('Neck', 'Head') else 'torso'
+    def part_of(b):
+        while b is not None:
+            if b.name in bp: return bp[b.name]
+            b = b.parent
+        return 'torso'
+    gp = {vg.index: part_of(arm.data.bones.get(vg.name)) if arm.data.bones.get(vg.name) else 'torso' for vg in body.vertex_groups}
+    vp = []
+    for v in body.data.vertices:
+        acc = {}
+        for g in v.groups: acc[gp[g.group]] = acc.get(gp[g.group], 0) + g.weight
+        vp.append(max(acc, key=acc.get) if acc else 'torso')
+    for pn in PN:
+        o = body.copy(); o.data = body.data.copy(); o.name = 'P_' + pn; scn.collection.objects.link(o)
+        o.parent = body.parent; o.matrix_parent_inverse = body.matrix_parent_inverse.copy()
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+        kill = []
+        for f in bm.faces:
+            c = {}
+            for vv in f.verts: c[vp[vv.index]] = c.get(vp[vv.index], 0) + 1
+            if max(c, key=c.get) != pn: kill.append(f)
+        bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(o.data); bm.free()
+        o.hide_render = True; partobj[pn] = o
+    print('PARTS built', {k: len(v.data.polygons) for k, v in partobj.items()})
+def depth_override():
+    m = bpy.data.materials.new('depthmat'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    geo = nt.nodes.new('ShaderNodeNewGeometry'); dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
+    dot.inputs[1].default_value = (Dc.x, Dc.y, Dc.z)
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value = -2.0; mr.inputs[2].default_value = 2.0; mr.inputs[3].default_value = 0; mr.inputs[4].default_value = 1
+    em = nt.nodes.new('ShaderNodeEmission'); out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(geo.outputs['Position'], dot.inputs[0]); nt.links.new(dot.outputs['Value'], mr.inputs[0])
+    nt.links.new(mr.outputs[0], em.inputs['Color']); nt.links.new(em.outputs[0], out.inputs['Surface']); return m
+def render_set(path):
+    scn.render.filepath = path; bpy.ops.render.render(write_still=True)
 scn.render.use_persistent_data = False
+if PARTS: build_parts(); DM = depth_override()
 for idx, ph in enumerate(PH):
     if MXF: RM.apply(arm, MXD, int(ph), vl); place_rifle_mx(); swing_done = True
     elif ANIM == 'walk': pose_walk(ph * math.pi / 4)
@@ -145,4 +190,18 @@ for idx, ph in enumerate(PH):
     for d in dirs:
         piv.rotation_euler = (0, 0, math.pi / 2 + d * math.pi / 4); vl.update()
         color_mode(); scn.render.filepath = f'{OUT}/prev_{ANIM}{idx}_{d}.png'; bpy.ops.render.render(write_still=True)
+        if PARTS:
+            def vis(names):
+                body.hide_render = True
+                for k, o in partobj.items(): o.hide_render = k not in names
+                for o in rifle.children: o.hide_render = 'rifle' not in names
+            for k in PN + ['rifle']:
+                vis([k]); scn.cycles.samples = 24; vl.material_override = None
+                render_set(f'{OUT}/part_{idx}_{d}_{k}.png')
+                vl.material_override = DM; scn.cycles.samples = 1; scn.cycles.filter_width = 0.01; scn.view_settings.view_transform = 'Raw'
+                render_set(f'{OUT}/partz_{idx}_{d}_{k}.png')
+                vl.material_override = None; scn.view_settings.view_transform = 'Standard'; scn.cycles.filter_width = 1.2
+            body.hide_render = False
+            for o in partobj.values(): o.hide_render = True
+            for o in rifle.children: o.hide_render = False
 print('ALLDONE', flush=True)
