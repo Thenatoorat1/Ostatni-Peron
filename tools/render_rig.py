@@ -104,12 +104,29 @@ def place_rifle(swing=0.0):
     rifle.matrix_basis = Matrix.Translation(hp + Vector((0.0, 0, 0))) @ R
 
 AAA = .35
+MXF = os.environ.get('MX')
+if MXF:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import retarget_mixamo as RM
+    reset(); MXD = RM.load(MXF, arm)
+    def place_rifle_mx():
+        hr = pb['bone_28']; hl = pb['bone_9']
+        pr = (hr.head + hr.tail) * .5; pl = (hl.head + hl.tail) * .5
+        ax = (pl - pr)
+        if ax.length < 1e-5: ax = Vector((.3, 0, -1))
+        ax.normalize(); z = -ax                       # muzzle = -z
+        up = Vector((0, 0, 1)); x = (up - z * up.dot(z))
+        if x.length < 1e-4: x = Vector((1, 0, 0))
+        x.normalize(); y = z.cross(x)
+        Mx = Matrix(((x.x, y.x, z.x, 0), (x.y, y.y, z.y, 0), (x.z, y.z, z.z, 0), (0, 0, 0, 1)))
+        rifle.matrix_basis = Matrix.Translation(pr + ax * .03) @ Mx
 ANIM = os.environ.get('ANIM', 'walk'); PH = [float(x) for x in os.environ.get('PHASES', '0').split(',')]
 scn.render.use_persistent_data = False
 for idx, ph in enumerate(PH):
-    if ANIM == 'walk': pose_walk(ph * math.pi / 4)
+    if MXF: RM.apply(arm, MXD, int(ph), vl); place_rifle_mx(); swing_done = True
+    elif ANIM == 'walk': pose_walk(ph * math.pi / 4)
     else: reset()
-    place_rifle((AAA * math.sin(ph * math.pi / 4)) * (-1 if RIFLE_HAND == 'bone_9' else 1) if ANIM == 'walk' else 0); vl.update()
+    if not MXF: place_rifle((AAA * math.sin(ph * math.pi / 4)) * (-1 if RIFLE_HAND == 'bone_9' else 1) if ANIM == 'walk' else 0)
+    vl.update()
     for d in dirs:
         piv.rotation_euler = (0, 0, math.pi / 2 + d * math.pi / 4); vl.update()
         color_mode(); scn.render.filepath = f'{OUT}/prev_{ANIM}{idx}_{d}.png'; bpy.ops.render.render(write_still=True)
