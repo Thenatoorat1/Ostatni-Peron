@@ -42,6 +42,12 @@ TABLES = {
     armR=_arm('Right', ['1_Left_Limb_0', 'bone_16', 'bone_17', 'bone_18']) + _chain(['1_Left_Limb_1', 'bone_14', '1_Left_Limb_2'], [('RightArm', 'RightForeArm'), ('RightForeArm', 'RightHand'), ('RightForeArm', 'RightHand')]),
     legL=_leg('Left', ['1_Right_Limb_0', '1_Right_Limb_1', '1_Right_Limb_2', '1_Right_Limb_3']), legR=_leg('Right', ['0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2', '0_Left_Limb_3']),
     hands=('bone_18', '0_Right_Limb_2')),
+ 'szkielet_rig2': dict(
+    torso=_chain(['0_Right_Limb_0', '0_Right_Limb_1', '0_Right_Limb_2', '0_Right_Limb_3', '0_Right_Limb_4', 'Head_0'], [('Hips', 'Spine'), ('Spine', 'Spine1'), ('Spine1', 'Spine2'), ('Spine2', 'Neck'), ('Neck', 'Head'), ('Head', 'HeadTop_End')]),
+    armL=_arm('Left', ['0_Right_Limb_5', '0_Right_Limb_6', '0_Right_Limb_7', '0_Right_Limb_8']), armR=_arm('Right', ['Spine_0', 'bone_7', 'bone_8', None]),
+    legL=_chain(['0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2'], [('LeftUpLeg', 'LeftLeg'), ('LeftLeg', 'LeftFoot'), ('LeftLeg', 'LeftFoot')]),
+    legR=_leg('Right', ['1_Left_Limb_0', '1_Left_Limb_1', '1_Left_Limb_2', '1_Left_Limb_3']),
+    hands=('bone_8', '0_Right_Limb_8')),
 }
 def tables(key):
     t = TABLES[key]; order = []; mp = {}
