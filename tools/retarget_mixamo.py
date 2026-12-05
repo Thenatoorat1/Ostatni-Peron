@@ -45,8 +45,9 @@ TABLES = {
 }
 def tables(key):
     t = TABLES[key]; order = []; mp = {}
+    import os; drop = int(os.environ.get('MX_DROP', 0))
     for part in ('torso', 'armL', 'armR', 'legL', 'legR'):
-        for n, seg in t[part]: order.append(n); mp[n] = seg
+        for n, seg in (t[part][:len(t[part]) - drop] if part.startswith('leg') and drop else t[part]): order.append(n); mp[n] = seg
     return mp, order, tuple(_nm(h) for h in t['hands'])
 
 def load(fbx, arm, key='gracz2_rig'):

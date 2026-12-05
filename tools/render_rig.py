@@ -16,6 +16,20 @@ for o in list(bpy.data.objects):
 arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
 body = max([o for o in bpy.data.objects if o.type == 'MESH'], key=lambda o: len(o.data.vertices))
 vl.update()
+# czyszczenie błędnych wag auto-rigu: kość nie może wpływać na wierzchołki dalej niż MAXD od swojego odcinka (np. kości dłoni ciągnące buty)
+def clean_weights(maxd=float(os.environ.get('WCLEAN', 0.30))):
+    Mi = arm.matrix_world.inverted() @ body.matrix_world; seg = {}
+    for b in arm.data.bones: seg[b.name] = (b.head_local.copy(), b.tail_local.copy())
+    n = 0
+    for v in body.data.vertices:
+        p = Mi @ v.co
+        for g in list(v.groups):
+            nm = body.vertex_groups[g.group].name
+            if nm not in seg: continue
+            a, bb = seg[nm]; ab = bb - a; t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9))); d = (p - (a + ab * t)).length
+            if d > maxd: body.vertex_groups[g.group].remove([v.index]); n += 1
+    print('WCLEAN removed', n)
+clean_weights()
 W = np.array([(body.matrix_world @ v.co)[:] for v in body.data.vertices])
 ext = W.max(0) - W.min(0); s = SIZE / ext[2]
 root = bpy.data.objects.new('ROOT', None); scn.collection.objects.link(root)        # obrót kierunku (dir)
