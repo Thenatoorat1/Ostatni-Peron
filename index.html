@@ -1214,7 +1214,7 @@ const LOOT={
   kitchen:[['canned_food',3],['canned_meat',2],['sardines',2],['crackers',2],['tea_bags',1],['vodka',1.5],['kitchen_knife',1],['water_bottle',2],['soda_can',1],['canned_soup',2]],
   med:[['bandage',3],['painkillers',2],['antibiotics',1],['disinfectant',1.5],['first_aid_kit',.6]],
   tools:[['duct_tape',2],['rope',1.5],['nuts_bolts',2],['batteries',1.5],['glue',1],['copper_wire',1.5],['scrap_metal',2],['crowbar',.7],['pipe_wrench',.6],['steel_pipe',.7],['hatchet',.5]],
-  military:[['ammo_762',3],['ammo_shell',2.5],['grenade',1],['molotov',1.2],['charge',.4],['mre',1.5],['dog_tags',1],['walkie_talkie',.6],['bandage',1.5]],
+  military:[['android_arm',.22],['ammo_762',3],['ammo_shell',2.5],['grenade',1],['molotov',1.2],['charge',.4],['mre',1.5],['dog_tags',1],['walkie_talkie',.6],['bandage',1.5]],
   clothes:[['jacket',1.2],['hat',1.5],['gloves',1.5],['raincoat',1],['rags',2]],
   shop:[['chocolate',2],['energy_bar',2],['soda_can',2],['canned_soup',1.5],['crackers',1.5],['batteries',1],['water_bottle',1.5],['vodka',1],['painkillers',.6]],
   car:[['fuel_can',2.5],['rope',1],['duct_tape',1],['map',.8],['rags',1],['first_aid_kit',.5],['ammo_shell',1],['gloves',.6]],
@@ -1247,7 +1247,7 @@ function initContainers(){
   const dr=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Wrak drona bojowego');
   if(dr){dr.fixed='drone';if(WST.drone){dr.g.items=[];dr.searched=true;}else{for(const [id,q] of [['drone_core',1],['servos',1],['armor_plate',1],['target_mod',1],['energy_cell',6]])addItem(dr.g,id,q);}}
   const rb=conts.find(c=>c.kind==='obj'&&objs[c.oi].name==='Wrak robota');
-  if(rb){rb.fixed='robot';if(WST.robot){rb.g.items=[];rb.searched=true;}else{addItem(rb.g,'gas_filter',1);addItem(rb.g,'copper_wire',2);}}
+  if(rb){rb.fixed='robot';if(WST.robot){rb.g.items=[];rb.searched=true;}else{addItem(rb.g,'gas_filter',1);addItem(rb.g,'copper_wire',2);addItem(rb.g,'android_arm',1);}}
   // the gas mask: in a military crate in the far south-east corner, as far from the acid as the map allows
   let mc=null,md=1e9;for(const c of conts){if(c.kind!=='obj'||objs[c.oi].name!=='Skrzynie')continue;const f=objs[c.oi].fp,d=Math.hypot((f[0]+f[2])/2-W,(f[1]+f[3])/2-D*.76);if(d<md){md=d;mc=c;}}
   if(mc){mc.fixed='mask';mc.name='Skrzynia wojskowa';if(WST.mask){mc.g.items=[];mc.searched=true;}else{mc.g=mkGrid(6,4,'Skrzynia wojskowa');addItem(mc.g,'gasmask',1);addItem(mc.g,'gas_filter',1);addItem(mc.g,'ammo_762',8);}}
@@ -1278,8 +1278,8 @@ function enemyKit(ch){
 // player inventory and equipment
 function playerKit(){
   player.inv=mkGrid(14,9,'Plecak');player.eq={head:null,body:null,outer:null,hands:null,melee:{id:'kitchen_knife',q:1},light:{id:'strap_light',q:1}};
-  for(const [id,q] of [['rifle',1],['shotgun',1],['ammo_762',30],['minigun',1],['bazooka',1],['gearrifle',1],['rocket',6],['energy_cell',12],['ammo_762',40],['ammo_shell',10],['grenade',2],['molotov',2],['charge',1],['android_arm',1],['bandage',2],['water_bottle',1],['canned_food',1]])addItem(player.inv,id,q);
-  initStats(player);player.armChg=4;player.grip=false;
+  for(const [id,q] of [['rifle',1],['shotgun',1],['ammo_762',30],['minigun',1],['bazooka',1],['gearrifle',1],['rocket',6],['energy_cell',12],['ammo_762',40],['ammo_shell',10],['grenade',2],['molotov',2],['charge',1],['bandage',2],['water_bottle',1],['canned_food',1]])addItem(player.inv,id,q);
+  initStats(player);player.armChg=0;player.armFound=0;player.grip=false;
   player.tb=37;player.bleed=0;player.wet=0;player.food=0;player.drunk=0;player.steady=0;player.warmT=0;
 }
 function insulation(ch){let s=0;for(const k of ['head','body','outer','hands']){const e=ch.eq&&ch.eq[k];if(e)s+=IT[e.id].cloth.ins;}return Math.min(.82,s);}
@@ -1323,10 +1323,11 @@ let UO=[190,190];const U=(x,y)=>[x+UO[0],y+UO[1]];
 function spawnChars(keep){
   const P0=U(214,268);
   if(keep){player=keep;Object.assign(player,{x:P0[0],y:P0[1],z:0,vx:0,vy:0,vz:0,dir:4,burn:0,webT:0,leap:null,moving:false});}else player=mkChar('Ty','ty',P0[0],P0[1],0,4,1);
-  const e1=mkChar('Złomiarz','zlom',...U(112,184),0,7,2),e2=mkChar('Złomiarz','zlom',...U(158,178),0,7,2),e3=mkChar('Złomiarz na dachu','zlom',...U(226,72),36.2,7,2);e3.acc=.015;e3.roof=true;
+  const e1=mkChar('Złomiarz','zlom',...U(112,184),0,7,2),e2=mkChar('Złomiarz','zlom',...U(158,178),0,7,2),e3=mkChar('Złomiarz na dachu','zlom',...U(226,72),36.2,7,2);e3.acc=.015;e3.roof=true;e3.carryArm=true;
   const d=mkChar('Zdziczały pies','pies',...U(140,206),0,7,2);d.canShoot=false;[d.tx,d.ty]=U(150,215);[d.hx,d.hy]=U(150,220);
   chars=[player,e1,e2,e3,d];
   for(const c of chars)if(c!==player)enemyKit(c);
+  for(const c of chars)if(c.carryArm&&c.inv)addItem(c.inv,'android_arm',1);
   spawnCamp();spawnHunter();spawnSkel();
   if(RET){RET=false;const m=CAMP.mouth;let done=false;for(let rr=10;rr<40&&!done;rr+=4)for(let a=0;a<6.28&&!done;a+=.4){const x=m[0]+Math.cos(a)*rr,y=m[1]+Math.sin(a)*rr;if(walkAll(x,y,0,2.5)!==null&&!bldAt(x,y)){player.x=x;player.y=y;done=true;}}}
   if(!keep)playerKit();
@@ -3810,7 +3811,7 @@ function frame(now){
      if(mgSpin>=1){if(!mgLoop){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}mgLoop=loopStart('mg_loop',.95);}if(cool<=0&&mx>=0)playerFire(mx,my);}}
    else{if(mgSpin>.3){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}sfx('mg_spindown',player&&player.x,player&&player.y,player&&player.z,.8);}if(mgLoop){loopStop(mgLoop);mgLoop=null;}mgSpin=0;
      if(mgHeld&&player&&countItem(player.inv,'ammo_762')<=0){mgHeld=false;log('Działko puste. Brak nabojów 7,62.');}}}
-  radioTick(ts);if(!paused&&!dlgOpen&&!craftOpen&&!uiOpen)updStatus(ts);else if(player)updStatus(0);if(!uiOpen&&!aimMode&&!paused&&!dlgOpen&&!craftOpen){campTick(ts);baseTick(ts);zoneTick(ts);baseChores(ts);torchTick(ts);hunterTick();skelTick(ts);updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updCave(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
+  radioTick(ts);if(!paused&&!dlgOpen&&!craftOpen&&!uiOpen)updStatus(ts);else if(player)updStatus(0);if(!uiOpen&&!aimMode&&!paused&&!dlgOpen&&!craftOpen){campTick(ts);baseTick(ts);zoneTick(ts);baseChores(ts);torchTick(ts);hunterTick();skelTick(ts);armTick();updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updCave(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
   updOverlay();updBreath();updNightAudio();updDuck();
   flushDirty(ts);
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
@@ -3832,7 +3833,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.16';
+const GAME_VERSION='0.15.17';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4342,10 +4343,12 @@ NEWIC.hunter_cloak=ASSET+'przedmioty/hunter_cloak.png';NEWIC_SZ.hunter_cloak=[2,
 // cyborg's signature item: cybernetic MMA gloves (hands slot). With no melee weapon equipped they turn fists into a strong strike.
 // Obtained from the cyborg: quest reward or loot from her body (hook in the cyborg NPC when she is added).
 Object.assign(IT,{cyber_mma_gloves:{n:'Cybernetyczne rękawice MMA',c:'Ubranie',d:'Beznapalcowe rękawice z wzmocnionymi knykciami i zielonymi obwodami. Zakłada się na dłonie. Bez broni białej w ręku ciosy pięścią są znacznie mocniejsze (kick-boxerski styl cyborga) i wzmacniają chwyt.',cloth:{slot:'hands',ins:.05,steady:true},fist:{dmg:30,reach:5.5,snd:'wrecz'}}});
-Object.assign(IT,{android_arm:{n:'Ręka androida',c:'Broń biała',d:'Odcięta ręka androida z własnym zasilaniem. W melee slocie służy jak ciężka pałka. Gdy jest naładowana: T — chwyć jej dłoń drugą ręką (oburącz) i wciskaj palcem spust w dłoni — z dłoni strzela niebieski promień (po jednym ładunku na strzał, pełne zasilanie = 4 strzały). Y — wymień zasilanie (zużywa ogniwo energetyczne). Pusta nadal bije jak pałka albo można ją wyrzucić.',melee:{dmg:30,reach:7,snd:'lom'}}});
+Object.assign(IT,{android_arm:{n:'Ręka androida',c:'Broń biała',d:'Odcięta ręka androida z własnym zasilaniem. W melee slocie służy jak ciężka pałka. Znaleziona ma zwykle jeden ładunek. Gdy jest naładowana: T — chwyć jej dłoń drugą ręką (oburącz) i wciskaj palcem spust w dłoni — z dłoni strzela niebieski promień (po jednym ładunku na strzał, pełne zasilanie = 4 strzały). Y — wymień zasilanie (zużywa ogniwo energetyczne). Pusta nadal bije jak pałka albo można ją wyrzucić.',melee:{dmg:30,reach:7,snd:'lom'}}});
 Object.assign(WT,{android_arm:3.2});
 NEWIC.android_arm=ASSET+'przedmioty/android_arm.png';NEWIC_SZ.android_arm=[2,2];
 const ARM_MAX=4;
+function armTick(){if(!player||!player.inv)return;let n=countItem(player.inv,'android_arm');if(player.eq&&player.eq.melee&&player.eq.melee.id==='android_arm')n+=player.eq.melee.q||1;
+  if(n>(player.armFound||0)){const add=n-(player.armFound||0);player.armFound=n;player.armChg=Math.min(ARM_MAX,(player.armChg||0)+add);log(add>1?'Ręce androida mają po jednym ładunku.':'Ręka androida ma resztkę zasilania: jeden ładunek na strzał. Więcej da ogniwo energetyczne (Y).','hit');}}
 function armEq(){return player&&player.eq&&player.eq.melee&&player.eq.melee.id==='android_arm';}
 function armLog(){updAmmoUI();}
 function armGrip(on){
