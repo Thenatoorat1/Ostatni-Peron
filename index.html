@@ -10,10 +10,46 @@
     <div class="tbtn">
       <button class="go" id="tStart" disabled>Wczytywanie…</button>
       <button id="tSet">Ustawienia</button>
+      <button id="tGlos" disabled>Glosariusz (tymczasowy)</button><!-- GLOSARIUSZ -->
     </div>
   </div>
   <div class="foot">Ostatni Peron · wersja demonstracyjna · Enter — start</div>
 </div>
+
+<!-- GLOSARIUSZ START (tymczasowy: do usunięcia po skończeniu gry — usuń ten blok, przycisk #tGlos i blok JS "GLOSARIUSZ") -->
+<style>
+#glos{position:fixed;inset:0;z-index:150;background:#0b0907f2;color:#f1e4c2;font-family:var(--f-ui,'Barlow Condensed',sans-serif);display:grid;grid-template-columns:260px 1fr;grid-template-rows:auto 1fr}
+#glos[hidden]{display:none}
+#glos h2{grid-column:1/3;margin:0;padding:12px 18px;font-size:26px;letter-spacing:.2em;border-bottom:1px solid #5a4a2a;display:flex;justify-content:space-between;align-items:center}
+#glos h2 button{min-height:36px;font-size:18px;padding:0 16px;color:#f1e4c2;background:#2a2114;border:1px solid #8a6a2a;cursor:pointer;letter-spacing:.1em}
+#glList{overflow:auto;border-right:1px solid #5a4a2a;padding:8px}
+#glList button{display:block;width:100%;text-align:left;margin:0 0 4px;padding:8px 10px;font-size:20px;color:#f1e4c2;background:#1c160d;border:1px solid #3a2e1a;cursor:pointer;letter-spacing:.05em;text-transform:none;min-height:0}
+#glList button.on{background:#4a3a1c;border-color:#ffb23a}
+#glMain{overflow:auto;padding:14px 18px;display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:18px;align-content:start}
+#glMain img{width:100%;border:1px solid #5a4a2a;background:#000}
+#glMain h3{margin:0 0 6px;font-size:30px;color:#ffb23a;letter-spacing:.08em}
+#glMain p{margin:0 0 10px;font-family:'Barlow Condensed',sans-serif;font-size:19px;line-height:1.35;color:#d8c9a2}
+#glView{background:#2a2418;border:1px solid #5a4a2a;image-rendering:pixelated;width:min(100%,400px);aspect-ratio:10/9}
+#glView{width:min(100%,480px)}
+#glClips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+#glClips button{min-height:0;padding:4px 10px;font-size:17px;color:#f1e4c2;background:#2a2114;border:1px solid #5a4a2a;cursor:pointer;text-transform:none;letter-spacing:.03em}
+#glClips button.on{background:#6a4a14;border-color:#ffb23a}
+#glClips .grp{flex-basis:100%;font-size:15px;color:#a8946a;margin-top:4px}
+#glCtl{display:flex;gap:12px;align-items:center;font-size:18px;flex-wrap:wrap}
+@media(max-width:700px){#glos{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}#glList{max-height:140px;border-right:0;border-bottom:1px solid #5a4a2a}#glMain{grid-template-columns:1fr}}
+</style>
+<div id="glos" hidden>
+  <h2><span>GLOSARIUSZ · tymczasowy podgląd postaci</span><button id="glClose">Zamknij (Esc)</button></h2>
+  <div id="glList"></div>
+  <div id="glMain">
+    <div><img id="glImg" alt=""><img id="glImg2" alt="" hidden style="margin-top:8px"></div>
+    <div><h3 id="glName"></h3><p id="glDesc"></p>
+      <canvas id="glView" width="240" height="216"></canvas>
+      <div id="glCtl"><label>Kierunek <input type="range" id="glDir" min="0" max="7" value="3"></label><label><input type="checkbox" id="glRot"> obracaj</label><span id="glInfo"></span></div>
+      <div id="glClips"></div></div>
+  </div>
+</div>
+<!-- GLOSARIUSZ END -->
 <title>Ostatni Peron — Demo</title><link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=VT323&display=swap">
@@ -2283,7 +2319,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={get TYPES(){return TYPES},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -3787,11 +3823,11 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.9';
+const GAME_VERSION='0.15.10';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
-function titleReady(){paused=true;tStart.disabled=false;tStart.textContent='Rozpocznij przygodę';tStart.focus();}
+function titleReady(){document.getElementById('tGlos').disabled=false;paused=true;tStart.disabled=false;tStart.textContent='Rozpocznij przygodę';tStart.focus();}
 function startGame(){if(!ready||!titleOpen)return;titleOpen=false;initAudio();titleEl.classList.add('gone');paused=false;for(const k in keys)keys[k]=false;
   try{sfx('portal_otwarcie',player.x,player.y,player.z,.6);}catch(e){}setTimeout(()=>{dustOn=false;},1000);}
 let pauseHome=null;
@@ -3799,6 +3835,47 @@ function openSettings(){setFromTitle=true;pauseHome=pauseEl.parentNode;document.
   document.getElementById('pResume').lastChild.textContent='Wróć';document.getElementById('pReset').hidden=true;pauseEl.querySelector('p').textContent='Ustawienia zapamiętuje przeglądarka. W grze otworzysz je klawiszem Esc.';pauseEl.hidden=false;document.getElementById('pResume').focus();}
 function closeSettings(){setFromTitle=false;pauseEl.hidden=true;if(pauseHome)pauseHome.appendChild(pauseEl);pauseEl.classList.remove('fromTitle');pauseEl.querySelector('h2').textContent='PAUZA';
   document.getElementById('pResume').lastChild.textContent='Wróć do gry';document.getElementById('pReset').hidden=false;pauseEl.querySelector('p').textContent='Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.';tStart.focus();}
+
+/* GLOSARIUSZ START (tymczasowy — usunąć razem z blokiem HTML #glos i przyciskiem #tGlos) */
+const GL=[
+ {k:'ty',n:'Ty (gracz)',img:'ty',d:'Bohater gry: wędrowiec z karabinem, który schodzi z ostatniego peronu na pustkowie. Nowy model ma osobne części ciała, więc kończyny można odstrzelić, i warianty ubrań: kurtka, peleryna przeciwdeszczowa i płaszcz myśliwego.'},
+ {k:'zlom',n:'Złomiarz',d:'Ludzki wróg z pustkowia. Zbiera złom, strzela i pilnuje swoich śmietnisk. Używa tego samego szkieletu póz co gracz (stoi, chodzi, biega, kuca, czołga się, strzela).'},
+ {k:'pies',n:'Zdziczały pies',d:'Ogłodzony pies z ruin. Szybki, gryzie i ściga po zapachu.'},
+ {k:'pajak',n:'Zmutowany pająk',d:'Duży pająk z jaskiń. Gryzie, pluje jadem, skacze i chodzi po ścianach.'},
+ {k:'tik',n:'Mechaniczny kleszcz',d:'Mała maszyna-pasożyt. Potrafi się schować pod pancerzem, skakać i wgryzać.'},
+ {k:'cz',n:'Zombie-droid',img:'cz',d:'Droid serwisowy z Głębi, przejęty przez coś, co każe mu chodzić i gryźć.'},
+ {k:'cp',n:'Cyber-pies',img:'cp',d:'Pies z wszczepami z jaskiń. Szybszy i twardszy od zwykłego.'},
+ {k:'sg',n:'Strażnik „Głębi”',img:'sg',d:'Maszyna pilnująca wejścia do bunkra. Walczy tylko wręcz.'},
+ {k:'cs',n:'Pająk-cyborg',img:'cs',d:'Pająk z metalowymi odnóżami. Odmiana jaskiniowego pająka z modułami.'},
+ {k:'sz',n:'Mutant-szczur',img:'sz',d:'Szczur z jaskiń powiększony przez promieniowanie.'},
+ {k:'zk',n:'Żuk kwasowy',img:'zk',d:'Żuk żyjący przy kwasowych oczkach. Jego ugryzienie pali.'},
+ {k:null,n:'Myśliwy (NPC)',img:'mysliwy',d:'Postać z obozu. Daje misję i płaszcz myśliwego. Na razie tylko grafika.'},
+ {k:null,n:'Cyborg (w przygotowaniu)',img:'cyborg',img2:'cyborg_sheet',d:'Nowa postać: rude kręcone włosy, jedna strona głowy z tytanowej blachy z zielonym okiem cyborga, prawa dłoń robotyczna, skórzana kurtka z ćwiekami, spodnie z kieszeniami i wojskowe buty. Model 3D i rig są gotowe, animacje w przygotowaniu.'}];
+const GL_N={idle:'Spoczynek',walk:'Chód',run:'Bieg',sneak:'Skradanie',crawl:'Czołganie',bite:'Atak',spit:'Plucie',jump:'Skok',d:'Śmierć',dA:'Śmierć (przód)',dB:'Śmierć (tył)',climb:'Wspinaczka',wu:'Ściana w górę',wd:'Ściana w dół',hide:'Schowanie',crouch:'Kucanie',prone:'Leżenie',shoot:'Strzał',shootC:'Strzał z kucania',shootP:'Strzał z leżenia',mx:'Chód (nowy model)',mxi:'Spoczynek (nowy model)',mr:'Bieg (nowy model)',ms:'Skradanie (nowy model)',mf:'Strzał (nowy model)',mrl:'Przeładowanie (nowy model)',md:'Śmierć (nowy model)'},GL_O={'':'',k:' · kurtka',p:' · peleryna',c:' · płaszcz'};
+let glCur=null,glClip=null,glT0=0,glOn=false;const glCache={},glCv=document.getElementById('glView'),glx=glCv.getContext('2d');
+function glClips(T){const g={},ord=[];
+  T.poseNames.forEach((nm,i)=>{let m=/^(mxi|mx|mr|ms|mf|mrl|md)(\d*)([kpc]?)$/.exec(nm),b,o='';
+    if(m){b=m[1];o=m[3];}else{m=/^([A-Za-z]+?)(\d*)$/.exec(nm);b=m?m[1]:nm;}
+    const key=b+'|'+o;if(!g[key]){g[key]={b,o,f:[],name:(GL_N[b]||b)+GL_O[o]};ord.push(key);}g[key].f.push(i);});
+  return ord.map(k=>g[k]);}
+function glImg(T,d,p){const key=T.key+'|'+d+'|'+p;if(glCache[key]!==undefined)return glCache[key];
+  const fr=(T.sets?T.sets.rifle:T.frames)[d*T.NP+p],L=fr?fr.filter(Boolean):[];return glCache[key]=mergeIms(L);}
+function glSel(i){const e=GL[i];glCur=e;document.querySelectorAll('#glList button').forEach((b,j)=>b.classList.toggle('on',i===j));
+  document.getElementById('glName').textContent=e.n;document.getElementById('glDesc').textContent=e.d;
+  const im=document.getElementById('glImg'),im2=document.getElementById('glImg2');im.hidden=!e.img;if(e.img)im.src='assets/glosariusz/'+e.img+'.webp';im2.hidden=!e.img2;if(e.img2)im2.src='assets/glosariusz/'+e.img2+'.webp';
+  const cl=document.getElementById('glClips');cl.innerHTML='';glClip=null;const T=e.k&&TYPES[e.k];
+  glCv.style.display=T?'':'none';document.getElementById('glCtl').style.display=T?'':'none';
+  if(!T)return;e.cl=glClips(T);e.cl.forEach((c,ci)=>{const b=document.createElement('button');b.textContent=c.name+(c.f.length>1?' ('+c.f.length+')':'');b.onclick=()=>{glClip=c;glT0=performance.now();cl.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};cl.appendChild(b);});let di=e.cl.findIndex(c=>c.b==='mx'&&c.o==='');if(di<0)di=e.cl.findIndex(c=>c.b==='walk');cl.children[di<0?0:di].click();}
+function glDraw(t){if(!glOn)return;requestAnimationFrame(glDraw);if(!glCur||!glCur.k||!glClip)return;const T=TYPES[glCur.k],c=glClip,rot=document.getElementById('glRot').checked,sl=document.getElementById('glDir');
+  if(rot)sl.value=((t/700)|0)%8;const d=+sl.value,fi=c.f.length>1?(((t-glT0)/110)|0)%c.f.length:0,im=glImg(T,d,c.f[fi]);
+  glx.clearRect(0,0,glCv.width,glCv.height);if(!im)return;const id=glx.createImageData(im.w,im.h);new Uint32Array(id.data.buffer).set(im.col);
+  const tmp=glDraw.t||(glDraw.t=document.createElement('canvas'));tmp.width=im.w;tmp.height=im.h;tmp.getContext('2d').putImageData(id,0,0);
+  glx.imageSmoothingEnabled=false;glx.drawImage(tmp,Math.round(120+im.ox*2),Math.round(200+im.oy*2),im.w*2,im.h*2);document.getElementById('glInfo').textContent=c.name+' · klatka '+(fi+1)+'/'+c.f.length;}
+(function(){const L=document.getElementById('glList');GL.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.n;b.onclick=()=>glSel(i);L.appendChild(b);});
+  const op=()=>{document.getElementById('glos').hidden=false;glOn=true;glSel(glCur?GL.indexOf(glCur):0);requestAnimationFrame(glDraw);},cl=()=>{document.getElementById('glos').hidden=true;glOn=false;};
+  document.getElementById('tGlos').addEventListener('click',op);document.getElementById('glClose').addEventListener('click',cl);
+  addEventListener('keydown',e=>{if(glOn&&e.key==='Escape'){cl();e.stopPropagation();}},true);})();
+/* GLOSARIUSZ END */
 tStart.addEventListener('click',startGame);
 document.getElementById('tSet').addEventListener('click',openSettings);
 // drifting embers and ash over the title art
