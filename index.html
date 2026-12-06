@@ -3251,7 +3251,7 @@ function caveRotData(){const N=CAVE.N,J=CAVE.j;
   CAVE.rot=(CAVE.rot+1)%4;ROT=CAVE.rot;}
 let caveRotBusy=false;
 function caveRotate(dir){if(caveRotBusy||mapBusy||!ready||!player||!player.alive)return;caveRotBusy=true;fadeTo(true);
-  setTimeout(()=>{try{const n=dir>0?1:3;for(let i=0;i<n;i++)caveRot1();log(`Kamera jaskini: obrót ${CAVE.rot*90}°.`);}finally{fadeTo(false);caveRotBusy=false;}},330);}
+  setTimeout(()=>{try{const n=dir>0?1:3;for(let i=0;i<n;i++)caveRot1();log(`Kamera jaskini: obrót ${CAVE.rot*90}°.`);}finally{fadeTo(false);caveRotBusy=false;setTimeout(()=>{if(!caveRotBusy)fadeTo(false);},2500);}},330);}
 function caveRot1(){const N=CAVE.N,rp2=(x,y)=>[N-y,x],rx=(o,kx,ky)=>{const r=rp2(o[kx],o[ky]);o[kx]=r[0];o[ky]=r[1];};
   for(const ch of chunks)shatter(ch);chunks=[];
   chars.forEach(ch=>{rx(ch,'x','y');rx(ch,'tx','ty');rx(ch,'hx','hy');if(ch.gx!==undefined)rx(ch,'gx','gy');if(ch.wp)ch.wp=ch.wp.map(p=>rp2(p[0],p[1]));ch.cover=null;ch.think=0;ch.path=null;ch.dir=(ch.dir+2)%8;ch.legDir=null;});
@@ -3339,8 +3339,8 @@ async function caveRenderHR(S,wx0,wy0,wz0,sw,sh,hiTex,noCry){const cry=[];
 // ================= "Jakość jaskini: wysoka" =================
 // Skały, podłoga, woda i kwas są liczone w 2× większej rozdzielczości (prawdziwe tekstury, gładkie brzegi cieczy). Oświetlenie, cienie, postacie i efekty
 // zostają w zwykłej rozdzielczości gry: z każdej klatki bierzemy jasność/kolor światła i nakładamy na szczegółowe tło.
-const HQ={on:false,S:2,ok:false,ver:0,hi:null,ref:null,cv:null,cx:null,img:null,u32:null,busy:false,shown:false,hideBox:false,t:0,bw:0,bh:0,pct:0,cs:null,glow:null,mist:null,spr:null};
-try{HQ.on=localStorage.getItem('op_hq')==='1';}catch(e){}
+const HQ={on:true,S:2,ok:false,ver:0,hi:null,ref:null,cv:null,cx:null,img:null,u32:null,busy:false,shown:false,hideBox:false,t:0,bw:0,bh:0,pct:0,cs:null,glow:null,mist:null,spr:null};
+try{HQ.on=localStorage.getItem('op_hq')!=='0';}catch(e){}
 function hqMark(){HQ.ok=false;HQ.hideBox=false;HQ.ver++;if(HQ.on&&CAVE.rh){clearTimeout(HQ.t);HQ.t=setTimeout(hqBuild,500);}}
 function hqActive(){return HQ.on&&HQ.ok&&CUR==='jaskinia'&&HQ.bw===BW&&HQ.bh===BH;}
 function hqSync(){const a=hqActive();cv.style.opacity=a?'0':'1';if(HQ.cv)HQ.cv.style.display=a?'block':'none';if(a)placeCanvas();}
@@ -3824,7 +3824,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.13';
+const GAME_VERSION='0.15.14';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
