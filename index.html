@@ -462,7 +462,7 @@ async function loadAssets(){
   PRISTINE=MAPS.ulica=makeWorld(wj,ground,wc,wg,wm);
   // where things of the street map are (written by tools/expand_street.py)
   try{const m=await fetch(ASSET+'ulica_meta.json').then(r=>r.json());UO=m.off;EXIT_PT=m.exit;DRONE_PT=U(44,160);SKEL_C=m.drone?m.drone.slice():null;CAMP0.mouth=m.mouth;CAMP0.burn=m.burn;CAMP0.c=m.camp;}catch(e){}
-  await loadItems();await loadPlants();
+  await loadItems();await loadPlants();await loadPackSprites();
   // characters
   const dec=e=>{
       if(!e)return null;const r=cj.rects[e[0]],col=cut(cc,r),g=cut(cg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
@@ -1216,13 +1216,13 @@ const LOOT={
   kitchen:[['canned_food',3],['canned_meat',2],['sardines',2],['crackers',2],['tea_bags',1],['vodka',1.5],['kitchen_knife',1],['water_bottle',2],['soda_can',1],['canned_soup',2]],
   med:[['bandage',3],['painkillers',2],['antibiotics',1],['disinfectant',1.5],['first_aid_kit',.6]],
   tools:[['duct_tape',2],['rope',1.5],['nuts_bolts',2],['batteries',1.5],['glue',1],['copper_wire',1.5],['scrap_metal',2],['crowbar',.7],['pipe_wrench',.6],['steel_pipe',.7],['hatchet',.5]],
-  military:[['android_arm',.22],['ammo_762',3],['ammo_shell',2.5],['grenade',1],['molotov',1.2],['charge',.4],['mre',1.5],['dog_tags',1],['walkie_talkie',.6],['bandage',1.5]],
-  clothes:[['jacket',1.2],['hat',1.5],['gloves',1.5],['raincoat',1],['rags',2]],
+  military:[['plecak_p3',.45],['plecak_p3b',.18],['plecak_p3c',.07],['plecak_p4',.1],['android_arm',.22],['ammo_762',3],['ammo_shell',2.5],['grenade',1],['molotov',1.2],['charge',.4],['mre',1.5],['dog_tags',1],['walkie_talkie',.6],['bandage',1.5]],
+  clothes:[['jacket',1.2],['hat',1.5],['gloves',1.5],['raincoat',1],['rags',2],['plecak_p1',.7],['plecak_p2',.4]],
   shop:[['chocolate',2],['energy_bar',2],['soda_can',2],['canned_soup',1.5],['crackers',1.5],['batteries',1],['water_bottle',1.5],['vodka',1],['painkillers',.6]],
-  car:[['fuel_can',2.5],['rope',1],['duct_tape',1],['map',.8],['rags',1],['first_aid_kit',.5],['ammo_shell',1],['gloves',.6]],
+  car:[['plecak_p2',.25],['fuel_can',2.5],['rope',1],['duct_tape',1],['map',.8],['rags',1],['first_aid_kit',.5],['ammo_shell',1],['gloves',.6]],
   barrel:[['fuel_can',.8],['scrap_metal',2],['rags',1.5],['nuts_bolts',1.5],['copper_wire',1],['ammo_762',.6],['molotov',.4]],
   trash:[['rags',3],['soda_can',2],['crackers',1],['scrap_metal',2],['batteries',1],['glue',.8],['copper_wire',1.2],['duct_tape',.8],['canned_food',.5],['water_bottle',.4],['family_photo',.3]],
-  personal:[['family_photo',1],['locket',.8],['painkillers',1],['vodka',1],['hat',.8],['gloves',.6],['chocolate',1],['map',.5],['jacket',.5]],
+  personal:[['plecak_p1',.35],['plecak_p2',.15],['family_photo',1],['locket',.8],['painkillers',1],['vodka',1],['hat',.8],['gloves',.6],['chocolate',1],['map',.5],['jacket',.5]],
 };
 function rollLoot(g,tables,n){
   const pool=[];for(const t of tables)for(const e of LOOT[t])pool.push(e);if(!pool.length)return;const tot=pool.reduce((a,e)=>a+e[1],0);
@@ -1279,7 +1279,7 @@ function enemyKit(ch){
 }
 // player inventory and equipment
 function playerKit(){
-  player.inv=mkGrid(14,9,'Plecak');player.eq={head:null,body:null,outer:null,hands:null,melee:{id:'kitchen_knife',q:1},light:{id:'strap_light',q:1}};
+  player.inv=mkGrid(14,9,'Plecak');player.eq={head:null,body:null,outer:null,hands:null,pack:{id:'plecak_p2',q:1},melee:{id:'kitchen_knife',q:1},light:{id:'strap_light',q:1}};
   for(const [id,q] of [['rifle',1],['shotgun',1],['ammo_762',30],['minigun',1],['bazooka',1],['gearrifle',1],['rocket',6],['energy_cell',12],['ammo_762',40],['ammo_shell',10],['grenade',2],['molotov',2],['charge',1],['bandage',2],['water_bottle',1],['canned_food',1]])addItem(player.inv,id,q);
   initStats(player);player.armChg=0;player.armFound=0;player.grip=false;
   player.tb=37;player.bleed=0;player.wet=0;player.food=0;player.drunk=0;player.steady=0;player.warmT=0;
@@ -1308,12 +1308,13 @@ function useItem(g,it,ch){
   return true;
 }
 function equipFrom(g,it){
-  const d=IT[it.id],slot=d.cloth?d.cloth.slot:d.light?'light':'melee';const old=player.eq[slot];if(slot==='light'){player.lightOn=false;player.lightFuel=0;}
+  const d=IT[it.id],slot=d.cloth?d.cloth.slot:d.light?'light':'melee';const old=player.eq[slot];if(slot==='pack'){const t={items:player.inv.items.filter(o=>o!==it)},nd=packDim(it.id),ex=old?[{id:old.id,q:1,x:99,y:99,r:0}]:null;if(!regridPlan(t,nd.w,nd.h,ex)){log('Za dużo rzeczy w plecaku — ten plecak ich nie pomieści.');return;}}if(slot==='light'){player.lightOn=false;player.lightFuel=0;}
   g.items.splice(g.items.indexOf(it),1);player.eq[slot]={id:it.id,q:1};
   if(old&&addItem(g,old.id,1)){addItem(player.inv,old.id,1);}
+  if(slot==='pack'){if(!packApplyDims(player))log('Uwaga: rzeczy nie mieszczą się w nowym plecaku.');}
   sfx(it.id==='gasmask'?'maska_zaloz':d.cloth?'ubranie':'podniesienie',player.x,player.y,player.z,.7);if(RUSTLE[it.id])sfx(RUSTLE[it.id],player.x,player.y,player.z,.5);log(it.id==='gasmask'?`Zakładasz maskę gazową. Filtr: ${Math.round(player.filter||0)}%.`:`Zakładasz: ${d.n}.`);
 }
-function unequip(slot,g){const e=player.eq[slot];if(!e)return false;if(addItem(g||player.inv,e.id,1))return false;player.eq[slot]=null;if(IT[e.id].cloth)sfx('ubranie',player.x,player.y,player.z,.6);return true;}
+function unequip(slot,g){const e=player.eq[slot];if(!e)return false;if(slot==='pack'){const nd=PACK0;if(!regridPlan(player.inv,nd.w,nd.h,g&&g!==player.inv?null:[{id:e.id,q:1,x:99,y:99,r:0}])){log('Nie zdejmiesz plecaka: rzeczy nie zmieszczą się w kieszeniach.');return false;}}if(addItem(g||player.inv,e.id,1))return false;player.eq[slot]=null;if(slot==='pack')packApplyDims(player);if(IT[e.id].cloth)sfx('ubranie',player.x,player.y,player.z,.6);return true;}
 
 // ================= characters runtime =================
 let chars=[],player=null,detached=[],emitters=[],refs=[];
@@ -2232,6 +2233,7 @@ function drawChar(ch){
         if(d>fDep[p]){fDep[p]=d;fCol[p]=c;fPick[p]=pk;fZ[p]=ch.z+im.zh[k];cMask[p]=team;}
         else if(team<3&&!xMask[p])xMask[p]=team;}}
   }
+  drawPack(ch,cd,team,cf);
   ch.bb=[b0,b1,b2,b3];
   for(const j of ch.wounds){charPoint(ch,j,A3);const Q=proj(...A3),sx=Math.round(Q[0]),sy=Math.round(Q[1]),d=A3[0]+A3[1]+A3[2]+1.5;
     for(let q=0;q<4;q++){const X=sx+(q&1)-1,Y=sy+(q>>1);if(X<1||Y<1||X>=BW-1||Y>=BH-1)continue;const p=Y*BW+X;if(d>fDep[p]-4&&cMask[p]){fCol[p]=q===0?0xff3048c8:0xff10108a;}}}
@@ -2329,7 +2331,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={rostGate,get RUDA(){return RUDA},get ROST(){return ROST},rostJoin,rostSwitch,spawnRuda,rudaSpar,rostTick,get chars(){return chars},get pl(){return player},get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={equipFrom,unequip,openUI:()=>{try{openUI()}catch(e){}},get PKIM(){return PKIM},get PACKS(){return PACKS},regridPlan,packApplyDims,get ZAW(){return ZAW},zawNode,rostGate,get RUDA(){return RUDA},get ROST(){return ROST},rostJoin,rostSwitch,spawnRuda,rudaSpar,rostTick,get chars(){return chars},get pl(){return player},get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -2415,7 +2417,7 @@ document.getElementById('bSplit').addEventListener('click',()=>{if(!selIt||selIt
 document.getElementById('bTrash').addEventListener('click',()=>{if(!selIt)return;const g=player.inv;g.items.splice(g.items.indexOf(selIt),1);log(`Wyrzucasz: ${IT[selIt.id].n}.`);selIt=null;refreshUI();});
 function refreshUI(){if(!uiOpen)return;renderGrid(gPl,player.inv);if(uiCont){renderGrid(gCo,uiCont.g);}renderSlots();updAmmoUI();}
 function showInfo(id,q){const d=IT[id];let u='';if(d.use){const p=[];if(d.use.heal)p.push(`leczy ${d.use.heal}`);if(d.use.healAll)p.push(`leczy całe ciało ${d.use.healAll}`);if(d.use.food)p.push('grzeje od środka');if(d.use.warm)p.push('rozgrzewa');if(d.use.drunk)p.push('upaja');u=p.join(', ');}
-  if(d.cloth)u=`izolacja ${Math.round(d.cloth.ins*100)}%${d.cloth.rain?', chroni przed deszczem':''}${d.cloth.steady?', stabilne ręce':''}${d.cloth.camo?`, maskowanie -${Math.round((1-d.cloth.camo)*100)}% (w bezruchu -${Math.round((1-d.cloth.camo*d.cloth.still)*100)}%), kroki -${Math.round((1-d.cloth.quiet)*100)}%`:''}`;
+  if(d.cloth&&d.cloth.pack)u=`pojemność ${d.cloth.pack.w}×${d.cloth.pack.h} pól, udźwig +${d.cloth.pack.kg} kg`;else if(d.cloth)u=`izolacja ${Math.round(d.cloth.ins*100)}%${d.cloth.rain?', chroni przed deszczem':''}${d.cloth.steady?', stabilne ręce':''}${d.cloth.camo?`, maskowanie -${Math.round((1-d.cloth.camo)*100)}% (w bezruchu -${Math.round((1-d.cloth.camo*d.cloth.still)*100)}%), kroki -${Math.round((1-d.cloth.quiet)*100)}%`:''}`;
   if(d.melee)u=`obrażenia ${d.melee.dmg}, zasięg ${d.melee.reach/10} m${d.melee.stealth?', cicha śmierć od tyłu':''}`;
   if(d.light)u=d.light.dyn?`ładowana korbką (przytrzymaj K) · naładowanie ${Math.round(100*((player.charge&&player.charge[id])||0)/d.light.dyn.cap)}%`:d.light.batt?'na baterie':'pali się '+Math.round(d.light.burn/3600)+' min';
   if(MODS[id])u='pasuje do: '+MODS[id].w.map(w=>GUN[w].n.toLowerCase()).join(', ')+(MODS[id].batt?' · na baterie':'');
@@ -2451,7 +2453,7 @@ function endDrag(){
   if(!drag)return;const t=dropTarget(),it=drag.it;drag.ghost.remove();if(drag.box)drag.box.style.opacity='';
   if(t&&t.slot){if(slotOk(it.id,t.slot)&&drag.g){if(t.slot.startsWith('wm:'))installMod(drag.g,it,t.slot.split(':')[1]);else equipFrom(drag.g,it);}}
   else if(t&&t.g){
-    if(drag.slot){if(fits(t.g,it.id,t.x,t.y,drag.r)){t.g.items.push({id:it.id,q:1,x:t.x,y:t.y,r:drag.r});player.eq[drag.slot]=null;}}
+    if(drag.slot==='pack'){log('Plecak zdejmiesz podwójnym kliknięciem w slocie.');}else if(drag.slot){if(fits(t.g,it.id,t.x,t.y,drag.r)){t.g.items.push({id:it.id,q:1,x:t.x,y:t.y,r:drag.r});player.eq[drag.slot]=null;}}
     else{const same=t.g.items.find(o=>o!==it&&o.id===it.id&&o.q<(IT[o.id].stack||1)&&t.x>=o.x&&t.x<o.x+iw(o)&&t.y>=o.y&&t.y<o.y+ih(o));
       if(same){const m=Math.min(IT[it.id].stack-same.q,it.q);same.q+=m;it.q-=m;if(!it.q)drag.g.items.splice(drag.g.items.indexOf(it),1);}
       else if(fits(t.g,it.id,t.x,t.y,drag.r,it)){if(t.g!==drag.g){drag.g.items.splice(drag.g.items.indexOf(it),1);t.g.items.push(it);sfx('podniesienie',player.x,player.y,player.z,.4);}it.x=t.x;it.y=t.y;it.r=drag.r;}}
@@ -2621,7 +2623,7 @@ addEventListener('resize',fit);new ResizeObserver(fit).observe(stage);
 
 let ready=false;
 function reset(keep){
-  if(!keep){Object.assign(CAVEST,{dead:{},grids:{},srch:{},door:false,bury:false,tags:false,log:false,guard:false,quest:false});RET=false;Object.assign(HUNT,{met:false,story:false,got:false,done:false,dead:false,mapTaken:false});skelReset();rudaReset();rostReset();WST={drone:false,robot:false,mask:false};BASE=newBase();conts=[];Object.assign(SIG,{found:0,done:false,on:false});}
+  if(!keep){Object.assign(CAVEST,{dead:{},grids:{},srch:{},door:false,bury:false,tags:false,log:false,guard:false,quest:false});RET=false;Object.assign(HUNT,{met:false,story:false,got:false,done:false,dead:false,mapTaken:false});skelReset();rudaReset();rostReset();ZAW.sold={};ZAW.met=false;WST={drone:false,robot:false,mask:false};BASE=newBase();conts=[];Object.assign(SIG,{found:0,done:false,on:false});}
   TORCHES=[];if(craftOpen){closeCraft();closeRadio();}
   {const wp=document.getElementById('weapons');if(wp){wp.classList.toggle('stowed',CUR==='baza');wp.title=CUR==='baza'?'W bazie broń jest schowana':'';}}
   if(!keep&&CUR!=='ulica'){CUR='ulica';UNDER=false;PRISTINE=MAPS.ulica;}
@@ -2658,7 +2660,7 @@ function gainXP(k,a){
     if(k==='end'){const f=p.sta/p.staMax;p.staMax=70+p.st.end*8;p.sta=f*p.staMax;}if(uiOpen)refreshUI();}
 }
 function loadKg(ch){let s=0;if(ch.inv)for(const it of ch.inv.items)s+=wtOf(it.id)*it.q;if(ch.eq)for(const k in ch.eq){const e=ch.eq[k];if(e)s+=wtOf(e.id);}if(ch.wm)for(const w in ch.wm)for(const sl in ch.wm[w]){const id=ch.wm[w][sl];s+=wtOf(id)+((MODS[id]&&MODS[id].wt)||0);}if(ch.mag)s+=ch.mag.rifle*wtOf('ammo_762')+ch.mag.shotgun*wtOf('ammo_shell');return Math.max(0,s);}
-const capKg=ch=>ch===player?40+ch.st.str*6:10+ch.st.str*4;
+const capKg=ch=>ch===player?28+ch.st.str*6+(packOf(ch)?packOf(ch).kg:0):10+ch.st.str*4;
 let loadCache=0,loadT=0;
 function encumb(){loadT--;if(loadT<=0){loadT=20;loadCache=loadKg(player)/capKg(player);}return loadCache;}
 function encSpeed(r){return r<=.5?1:r<=1?1-(r-.5)*.5:Math.max(.3,.75-(r-1)*1.2);}
@@ -4063,7 +4065,7 @@ function openDlg(ch){DCUR=DLG;dlgOpen=true;dlgCh=ch;for(const k in keys)keys[k]=
   document.getElementById('dlgImg').src=ASSET+'portret_kreska.jpg';document.getElementById('dlgName').textContent='KRESKA';dlgEl.hidden=false;dlgNode('start');}
 function closeDlg(){dlgEl.hidden=true;dlgOpen=false;dlgVoice(null);const ch=dlgCh;
   if(ch&&ch.camp==='kreska'&&campQ.got&&!campQ.warned){campQ.warned=true;setTimeout(()=>{if(ch.alive&&CUR==='ulica')sayLine(ch,'kr_ostrzezenie','Nie kręć się tu za długo. Z tej jaskini czasem coś patrzy.');},400);}}
-function talkCamp(ch){if(ch.camp==='kreska'){openDlg(ch);return;}
+function talkCamp(ch){if(ch.camp==='kreska'){openDlg(ch);return;}if(ch.camp==='zawias'){openDlgZ(ch);return;}
   const L=['Gadaj z Kreską. Ja tu liczę śrubki.','Noga? Własna robota. Druga też by się przydała.','Słyszysz to buczenie? Ja słyszę. W blasze.'];sayLine(ch,null,L[(rnd()*L.length)|0]);}
 addEventListener('keydown',e=>{
   if(titleOpen){if(setFromTitle){if(e.key==='Escape')closeSettings();else if(e.key.toLowerCase()==='m'){muted=!muted;applyMute();syncVolUI();}}else if(e.key==='Enter'&&document.activeElement!==document.getElementById('tSet'))startGame();else if(e.key==='Enter')openSettings();if(e.key!=='Tab'){e.stopImmediatePropagation();e.preventDefault();}return;}
@@ -4618,7 +4620,7 @@ function openDlgR(ch){DCUR=RDLG;dlgOpen=true;dlgCh=ch;for(const k in keys)keys[k
   document.getElementById('dlgImg').src=ASSET+'portret_ruda.jpg';document.getElementById('dlgName').textContent='RUDA';dlgEl.hidden=false;dlgNode('start');}
 // ---- second playable character: roster, fatigue, chores in the base ----
 function rostMakeRuda(){const r=mkChar('Ruda','ruda',0,0,0,0,1);r.ruda=true;r.key='ruda';r.aset='rifle';r.fat=0;
-  r.inv=mkGrid(12,7,'Plecak Rudej');r.eq={head:null,body:null,outer:null,hands:{id:'cyber_mma_gloves',q:1},melee:null,light:{id:'strap_light',q:1}};
+  r.inv=mkGrid(12,8,'Plecak Rudej');r.eq={head:null,body:null,outer:null,hands:{id:'cyber_mma_gloves',q:1},pack:{id:'plecak_p1',q:1},melee:null,light:{id:'strap_light',q:1}};
   for(const [id,q] of [['bandage',3],['first_aid_kit',1],['water_bottle',1],['canned_food',2],['ammo_762',20],['energy_cell',3]])addItem(r.inv,id,q);
   const sv=player;player=r;try{initStats(r);r.st={str:6,agi:6,int:3,end:5};staInit(r);initGunState();}finally{player=sv;}
   Object.assign(r,{filter:60,tb:37,bleed:0,wet:0,food:0,drunk:0,steady:0,warmT:0,armChg:0,armFound:0,grip:false,curW:5});return r;}
@@ -4682,6 +4684,66 @@ function rostHud(){let el=document.getElementById('rost');if(!ROST.joined||!play
   if(!el){el=document.createElement('div');el.id='rost';el.style.cssText='position:fixed;left:12px;bottom:58px;z-index:20;background:rgba(10,12,10,.72);border:1px solid #6a7a5a;color:#d8e0c8;font:12px/1.35 monospace;padding:4px 8px;border-radius:3px;pointer-events:none';document.body.appendChild(el);}
   const f=Math.round(player.fat||0),o=rostOther(),st=o?(o.rs==='sleep'?'śpi':o.rs==='work'?'pracuje':'czeka'):'';
   el.hidden=false;el.innerHTML=`<b>${lbl(player)}</b> · zmęczenie <span style="color:${f>=100?'#ff6a4a':f>=70?'#e8c060':'#9fd07a'}">${f}%</span>`+(o?`<br>${lbl(o)}: ${st}, ${Math.round(o.fat||0)}%`:'');}
+
+// ================= plecaki: pojemność, udźwig, widoczne na plecach, handel u Zawiasa =================
+const PACKS={
+  plecak_p1:{n:'Płócienny plecak',v:'p1',w:12,h:8,kg:6,bk:3,d:'Mały, łatany plecak z płótna. Starczy na najpotrzebniejsze rzeczy (ok. 20 l).'},
+  plecak_p2:{n:'Plecak turystyczny',v:'p2',w:14,h:9,kg:12,bk:3.6,d:'Większy plecak z karimatą, bocznymi kieszeniami i pasem biodrowym (ok. 40 l).'},
+  plecak_p3:{n:'Plecak wojskowy MOLLE',v:'p3',w:15,h:9,kg:16,bk:3.4,d:'Wojskowy plecak z panelem MOLLE (ok. 45 l). Wytrzymały, nie przemaka.'},
+  plecak_p3b:{n:'Plecak wojskowy +2 kieszenie',v:'p3b',w:15,h:10,kg:18,bk:3.4,d:'Wojskowy plecak z dopiętymi dwiema kieszeniami MOLLE (narzędzia i apteczka).'},
+  plecak_p3c:{n:'Plecak wojskowy +4 kieszenie',v:'p3c',w:15,h:11,kg:20,bk:3.4,d:'Wojskowy plecak oblepiony kieszeniami MOLLE: narzędzia, manierka, dwie apteczki.'},
+  plecak_p4:{n:'Plecak górski',v:'p4',w:17,h:12,kg:28,bk:4.4,d:'Duży górski plecak (ok. 70 l) z uchwytami na czekan i karimatą. Dźwiga prawie wszystko.'}};
+const PACK0={w:7,h:4,kg:0};
+const PICSZ={plecak_p1:[2,2],plecak_p2:[2,3],plecak_p3:[3,3],plecak_p3b:[3,3],plecak_p3c:[3,3],plecak_p4:[3,4]};
+for(const id in PACKS){const p=PACKS[id];IT[id]={n:p.n,c:'Ubranie',d:p.d+` Pojemność ${p.w}×${p.h}, udźwig +${p.kg} kg.`,cloth:{slot:'pack',ins:0,pack:p}};WT[id]=p.kg>20?1.8:p.kg>10?1.3:.8;NEWIC[id]=ASSET+'przedmioty/'+id+'.png';NEWIC_SZ[id]=PICSZ[id];}
+SLOTS.push(['pack','Plecak']);SLOT_R.push('pack');
+const packOf=ch=>{const e=ch&&ch.eq&&ch.eq.pack;return e&&PACKS[e.id]||null;};
+const packDim=id=>id?PACKS[id]:PACK0;
+// does everything in the grid fit into new w×h? (try the current positions, then repack the biggest first); returns the new item list or null
+function regridPlan(g,nw,nh,extra){
+  const items=g.items.concat(extra||[]);if(items.every(o=>o.x+iw(o)<=nw&&o.y+ih(o)<=nh))return items.map(o=>Object.assign({},o));
+  const t={w:nw,h:nh,items:[]};
+  for(const o of items.slice().sort((a,b)=>iw(b)*ih(b)-iw(a)*ih(a))){const q=addItem(t,o.id,o.q);if(q)return null;}
+  return t.items;}
+function regridApply(g,nw,nh,plan){g.w=nw;g.h=nh;g.items.length=0;for(const o of plan)g.items.push(o);}
+// swapping a pack: new dims must hold everything (old pack goes back to the bag/stash)
+function packSwapOk(ch,newId,oldId,intoInv){const d=packDim(newId);const ex=oldId&&intoInv?[{id:oldId,q:1,x:99,y:99,r:0}]:null;return regridPlan(ch.inv,d.w,d.h,ex)!==null;}
+function packApplyDims(ch){const d=packDim(ch.eq.pack&&ch.eq.pack.id);if(ch.inv.w===d.w&&ch.inv.h===d.h)return true;const pl=regridPlan(ch.inv,d.w,d.h);if(!pl)return false;regridApply(ch.inv,d.w,d.h,pl);return true;}
+// look: sprites from assets/plecaki.png (24×32, 8 directions, row per variant)
+const PKIM={};
+async function loadPackSprites(){try{const A=await loadPix(ASSET+'plecaki.png');const V=['p1','p2','p3','p3b','p3c','p4'];
+  V.forEach((v,r)=>{PKIM[v]=[];for(let k=0;k<8;k++){const col=cut(A,[k*24,r*32,24,32]);let x0=99,x1=-1,y0=99,y1=-1;for(let q=0;q<col.length;q++)if(col[q]){const x=q%24,y=(q/24)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    PKIM[v][k]={w:24,h:32,col,cx:(x0+x1+1)/2,cy:(y0+y1+1)/2};}});}catch(e){console.warn('plecaki',e);}}
+const PKP=[0,0,0];
+function drawPack(ch,cd,team,cf){
+  const pk=packOf(ch);if(!pk||!ch.alive&&ch.deathSeq==='B'||!ch.att[ch.T.pidx.torso])return;const sp=PKIM[pk.v];if(!sp)return;
+  const im=sp[(6-ch.dir+8)%8];if(!im)return;
+  charPoint(ch,'torsoC',PKP);const th=ch.dir*Math.PI/4,fx=-Math.sin(th),fy=Math.cos(th),lying=ch.stance==='prone'||!ch.alive;
+  const bk=lying?0:pk.bk,up=lying?2.2:-.3,X=PKP[0]-fx*bk,Y=PKP[1]-fy*bk,Z=PKP[2]+up;
+  const S=proj(X,Y,Z),bob=ch.moving&&!lying?Math.abs(Math.sin(ch.anim*.9))*.8:0,sx0=Math.round(S[0]-im.cx),sy0=Math.round(S[1]-im.cy-bob),dd=X+Y+Z+.6;
+  for(let v=0;v<im.h;v++){const sy=sy0+v;if(sy<1||sy>=BH-1)continue;let k=v*im.w,p=sy*BW+sx0;
+    for(let u=0;u<im.w;u++,k++,p++){let c=im.col[k];if(!c)continue;const sx=sx0+u;if(sx<1||sx>=BW-1)continue;if(cf)c=darkP(c,cf);
+      mbb(sx,sy);if(dd>fDep[p]){fDep[p]=dd;fCol[p]=c;fPick[p]=-(refs.length+1);fZ[p]=Z;cMask[p]=team;}else if(team<3&&!xMask[p])xMask[p]=team;}}
+}
+// ---- Zawias handluje plecakami za złom (wymiana, bez pieniędzy) ----
+const ZAW={sold:{}};
+const ZPRICE={plecak_p1:[['scrap_metal',3],['rags',2]],plecak_p2:[['scrap_metal',6],['nuts_bolts',2]],plecak_p3:[['scrap_metal',10],['rags',4],['duct_tape',2]],plecak_p3b:[['scrap_metal',13],['rags',4],['duct_tape',3],['batteries',1]],plecak_p3c:[['scrap_metal',16],['rags',5],['duct_tape',4],['first_aid_kit',1]],plecak_p4:[['scrap_metal',22],['copper_wire',5],['duct_tape',4],['rope',2]]};
+const zTxt=l=>l.map(([id,q])=>`${IT[id].n} ×${q}`).join(', ');
+const zCan=id=>ZPRICE[id].every(([it,q])=>countItem(player.inv,it)>=q);
+function zawNode(id){
+  if(id==='start')return {t:ZAW.met?'No, szukasz czegoś na plecy? Mam kilka sztuk, ze wszystkiego trochę. Płacisz złomem, szmatami i tym, co się przydaje. Pieniędzy nikt tu nie liczy.':(ZAW.met=true,'Cześć. Zawias. Nogę mam ze stali, głowę w połowie też, ale oczy mam dobre: widzę, że dźwigasz za dużo w rękach. Trochę plecaków się po tych ruinach nazbierało i trochę zrobiłem sam. Wymieniam je na złom.'),
+    o:[['Pokaż, co masz.','shop'],['Co ci się stało w głowę?','story'],['Bywaj.','bye']]};
+  if(id==='story')return {t:'Zawalił się strop w hucie, jeszcze przed wszystkim. Pół czaszki mi wzięło. Spawacz z naszego obozu zrobił mi blachę i oko z lampki rowerowej. Działa, ale w deszczu skrzypi jak drzwi. Najgorsze, że w nocy słyszę radio. Nawet bez radia.',o:[['Pokaż, co masz.','shop'],['Dobra, bywaj.','bye']]};
+  if(id==='shop')return {t:'Co bierzesz? Każdy plecak mam tylko raz.',o:[...Object.keys(ZPRICE).filter(k=>!ZAW.sold[k]).map(k=>[`${PACKS[k].n} (${PACKS[k].w}×${PACKS[k].h}, +${PACKS[k].kg} kg): ${zTxt(ZPRICE[k])}${zCan(k)?'':' — brakuje'}`,'buy:'+k]),['Wystarczy.','start']]};
+  if(id.startsWith('buy:')){const k=id.slice(4);if(ZAW.sold[k])return {t:'Ten już poszedł.',o:[['Wróć.','shop']]};
+    if(!zCan(k))return {t:'Nie masz tyle. Potrzebuję: '+zTxt(ZPRICE[k])+'. Poszukaj w skrzyniach i wrakach.',o:[['Wróć.','shop']]};
+    const room=packRoom();if(!room)return {t:'Nie masz gdzie go schować. Zrób miejsce w plecaku, to ci go dam.',o:[['Wróć.','shop']]};
+    for(const [it,q] of ZPRICE[k])takeItem(player.inv,it,q);addItem(player.inv,k,1);ZAW.sold[k]=1;sfx('podniesienie',player.x,player.y,player.z,.6);log(`Zawias wymienia: ${PACKS[k].n}.`,'hit');if(uiOpen)refreshUI();
+    return {t:'Trzymaj. Dobrze go załóż, bo tamten ci się przekrzywi. Rób z nim, co chcesz, tylko nie wkładaj do niego bomb.',o:[['Dzięki.','shop']]};}
+  return {t:'…',o:[['Bywaj.','bye']]};}
+function packRoom(){const g=player.inv;const t={w:g.w,h:g.h,items:g.items.map(o=>Object.assign({},o))};return !addItem(t,'plecak_p3',1);}
+function openDlgZ(ch){DCUR=new Proxy({},{get:(o,k)=>()=>zawNode(k)});dlgOpen=true;dlgCh=ch;for(const k in keys)keys[k]=false;mgHeld=false;
+  document.getElementById('dlgImg').src=ASSET+'portret_zawias.jpg';document.getElementById('dlgName').textContent='ZAWIAS';dlgEl.hidden=false;dlgNode('start');}
 
 function tintHunter(n){if(n==='torso'||n==='armL'||n==='armR'||n==='legL'||n==='legR'||n==='head')return (c,k)=>{const h=((k*2654435761)>>>13)%7;return h<2?tintTo(c,74,84,48):h<4?tintTo(c,92,78,52):h<5?tintTo(c,56,64,40):tintTo(c,82,88,58);};return null;}
 
