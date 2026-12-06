@@ -111,7 +111,14 @@ def build_rifle():
     part('box', (.022 * FACE, 0, -.025), (.02, .014, .05), STEEL)    # montaż lunety
 FACE = 1.0     # kierunek "przód" postaci w przestrzeni szkieletu (+X)
 RIFLE_HAND = os.environ.get('RIFLE_HAND', 'bone_9')
-build_rifle()
+def build_pistol():
+    for o in list(rifle.children): bpy.data.objects.remove(o)
+    part('box', (.012, 0, -.075), (.034, .030, .17), STEEL)          # suwadło
+    part('cyl', (.006, 0, -.175), (.014, .014, .04), STEEL)          # wylot lufy
+    part('box', (-.040, 0, -.012), (.070, .028, .040), WOOD)         # chwyt
+    part('box', (-.012, 0, -.045), (.012, .022, .05), STEEL)         # kabłąk
+PISTOL = os.environ.get('PISTOL') == '1'; MUZ = .20 if PISTOL else .75
+build_pistol() if PISTOL else build_rifle()
 def place_rifle(swing=0.0):
     b = pb[RIFLE_HAND]; hp = (b.head + b.tail) * .5
     R = Matrix.Rotation(FWD * swing, 4, LAT)
@@ -127,13 +134,14 @@ if MXF:
         hr = pb[HR_]; hl = pb[HL_]
         pr = (hr.head + hr.tail) * .5; pl = (hl.head + hl.tail) * .5
         ax = (pl - pr)
+        if PISTOL: ax = -(hr.head - hr.parent.head) if hr.parent else ax
         if ax.length < 1e-5: ax = Vector((.3, 0, -1))
         ax.normalize(); z = -ax                       # muzzle = -z
         up = Vector((0, 0, 1)); x = (up - z * up.dot(z))
         if x.length < 1e-4: x = Vector((1, 0, 0))
         x.normalize(); y = z.cross(x)
         Mx = Matrix(((x.x, y.x, z.x, 0), (x.y, y.y, z.y, 0), (x.z, y.z, z.z, 0), (0, 0, 0, 1)))
-        rifle.matrix_basis = Matrix.Translation(pr + ax * .03) @ Mx
+        rifle.matrix_basis = Matrix.Translation(pr + ax * (.0 if PISTOL else .03)) @ Mx
 ANIM = os.environ.get('ANIM', 'walk'); PH = [float(x) for x in os.environ.get('PHASES', '0').split(',')]
 
 # ---- tryb PARTS=1: render osobnych części ciała (kolor + głębokość) pod system części silnika
@@ -254,7 +262,7 @@ for idx, ph in enumerate(PH):
         tt = RM.TABLES[KEY]; hd = lambda n: Ej(mwa @ arm.pose.bones[n].head)
         Jn = {'armL': hd(tt['armL'][1][0]), 'armR': hd(tt['armR'][1][0]), 'legL': hd(tt['legL'][0][0]), 'legR': hd(tt['legR'][0][0]),
               'torsoC': hd(tt['torso'][1][0]), 'head': hd(tt['torso'][2][0]), 'handL': hd(HL_) if MXF else None, 'handR': hd(HR_) if MXF else None}
-        rm = mwa @ rifle.matrix_basis; Jn['muzzle'] = Ej(rm @ Vector((0, 0, -0.75))); JALL[idx] = Jn; piv.rotation_euler = rz; vl.update()
+        rm = mwa @ rifle.matrix_basis; Jn['muzzle'] = Ej(rm @ Vector((0, 0, -MUZ))); JALL[idx] = Jn; piv.rotation_euler = rz; vl.update()
     for d in dirs:
         piv.rotation_euler = (0, 0, math.pi / 2 + (d + int(os.environ.get('DSHIFT', 0))) * math.pi / 4); vl.update()
         color_mode(); scn.render.filepath = f'{OUT}/prev_{ANIM}{idx}_{d}.png'; bpy.ops.render.render(write_still=True)
