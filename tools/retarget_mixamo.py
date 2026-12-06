@@ -25,11 +25,13 @@ TABLES = {
     armL=_arm('Left', ['bone_6', 'bone_7', 'bone_8', 'bone_9']), armR=_arm('Right', ['Spine_0', 'Spine_1', 'bone_27', 'bone_28']),
     legL=_leg('Left', ['0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2', '0_Left_Limb_3']), legR=_leg('Right', ['1_Left_Limb_0', '1_Left_Limb_1', '1_Left_Limb_2', '1_Left_Limb_3']),
     hands=('bone_28', 'bone_9')),
- 'cyborg_rig': dict(
-    torso=_spine(['0_Right_Limb_0', '0_Right_Limb_1', '0_Right_Limb_2', 'Head_0', 'Head_1']),
-    armL=_arm('Left', ['Spine_0', 'bone_7', 'bone_8', 'bone_9']), armR=_arm('Right', ['0_Right_Limb_3', '0_Right_Limb_4', '0_Right_Limb_5', '0_Right_Limb_6']),
-    legL=_leg('Left', ['1_Left_Limb_0', '1_Left_Limb_1', '1_Left_Limb_2', '1_Left_Limb_3']), legR=_leg('Right', ['0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2', '0_Left_Limb_3']),
-    hands=('0_Right_Limb_6', 'bone_9')),
+ 'cyborg_rig': dict(   # rig 2 (lekka siatka 30k): brak osobnych kości głowy; Head_0/Head_1 to obojczyk i ramię po stronie y-
+    torso=_chain(['0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2'], [('Spine', 'Spine1'), ('Spine1', 'Spine2'), ('Spine2', 'Neck')]),
+    armL=_arm('Left', ['0_Left_Limb_3', '0_Left_Limb_4', '0_Left_Limb_5', '0_Left_Limb_6']),
+    armR=_chain(['Head_0', 'Head_1', 'bone_23', 'bone_37', 'bone_24'], [('RightShoulder', 'RightArm'), ('RightArm', 'RightForeArm'), ('RightForeArm', 'RightHand'), ('RightForeArm', 'RightHand'), ('RightHand', 'RightHandMiddle1')]),
+    legL=_leg('Left', ['1_Left_Limb_0', '1_Left_Limb_1', '1_Left_Limb_2', '1_Left_Limb_3']),
+    legR=_chain(['0_Right_Limb_0', '0_Right_Limb_1', 'bone_44', '0_Right_Limb_2', '0_Right_Limb_3'], [('RightUpLeg', 'RightLeg'), ('RightLeg', 'RightFoot'), ('RightLeg', 'RightFoot'), ('RightFoot', 'RightToeBase'), ('RightToeBase', 'RightToe_End')]),
+    hands=('bone_24', '0_Left_Limb_6')),
  'stroj_kurtka_rig': dict(
     torso=_chain(['0_Left_Limb_1', '0_Left_Limb_2', '0_Left_Limb_3', 'Head_0', 'Head_1'], [('Spine', 'Spine1'), ('Spine1', 'Spine2'), ('Spine2', 'Neck'), ('Neck', 'Head'), ('Head', 'HeadTop_End')]),
     armL=_arm('Left', ['bone_15', 'bone_16', 'bone_17', None]), armR=_arm('Right', ['0_Left_Limb_4', '0_Left_Limb_5', '0_Left_Limb_6', '0_Left_Limb_7']),
