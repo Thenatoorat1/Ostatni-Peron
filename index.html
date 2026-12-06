@@ -440,7 +440,7 @@ function addMx(T,mj,mc,mg,sfx=''){
   const dec=e=>{if(!e)return null;const r=[e[0],e[1],e[2],e[3]],col=cut(mc,r),g=cut(mg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
     let su=0,sv=0,sd=0,sz=0,c=0;for(let k=0;k<n;k++){if(!col[k])continue;const v=g[k];dep[k]=(v&255)/2-64;zh[k]=((v>>8)&255)/4;su+=k%r[2];sv+=(k/r[2])|0;sd+=dep[k];sz+=zh[k];c++;}
     return {ox:e[4],oy:e[5],w:r[2],h:r[3],col,dep,zh,cu:su/c,cv:sv/c,md:sd/c,mz:sz/c};};
-  const NP0=T.NP,list=[],PFX={sidle:'si',attack:'sa',walk:'mx',idle:'mxi',run:'mr',sneak:'ms',fire:'mf',reload:'mrl',death:'md',pcrawl:'mpc',pidle:'mpi',pfire:'mpf',caim:'mca',climb:'mcl',dback:'mdb'},SING={idle:1,pidle:1,caim:1},cnt={};
+  const NP0=T.NP,list=[],PFX={sidle:'si',attack:'sa',walk:'mx',idle:'mxi',run:'mr',sneak:'ms',fire:'mf',reload:'mrl',death:'md',pcrawl:'mpc',pidle:'mpi',pfire:'mpf',caim:'mca',climb:'mcl',dback:'mdb',uwalk:'uw',urun:'ur',uidle:'ui',punch:'pu',kick:'ki',dodge:'dg',jump:'jp'},SING={idle:1,pidle:1,caim:1},cnt={};
   for(const nm in PFX){const m=mj.sets[nm];if(!m)continue;cnt[nm]=m.n;for(let k=0;k<m.n;k++)list.push([m,k,PFX[nm]+(SING[nm]?'':k)+sfx]);}
   const NP2=NP0+list.length,pn=mj.parts;T.mxCnt=Object.assign(T.mxCnt||{},cnt);
   list.forEach((q,i)=>{T.P[q[2]]=NP0+i;T.poseNames.push(q[2]);});
@@ -492,11 +492,13 @@ async function loadAssets(){
     }else{T.frames=t.frames.map(fr=>fr.map(dec));T.joints=t.joints;}
     TYPES[key]=T;
   }
+  {const b=TYPES.ty;if(b&&b.sets)TYPES.ruda=Object.assign({},b,{key:'ruda',name:'Ruda',P:Object.assign({},b.P),poseNames:b.poseNames.slice(),sets:Object.assign({},b.sets),ovl:Object.assign({},b.ovl),setJ:Object.assign({},b.setJ),mxCnt:{}});}
   {const b=TYPES.ty;if(b&&b.sets)TYPES.szkielet=Object.assign({},b,{key:'szkielet',name:'Rdzeń',P:Object.assign({},b.P),poseNames:b.poseNames.slice(),sets:Object.assign({},b.sets),ovl:Object.assign({},b.ovl),setJ:Object.assign({},b.setJ),mxCnt:{}});}
   try{const mj=await fetch(ASSET+'chars_mx.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_color.png'),loadPix(ASSET+'chars_mx_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx',e);}
   try{const mj=await fetch(ASSET+'chars_mx_x.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_x_color.png'),loadPix(ASSET+'chars_mx_x_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx_x',e);}
   for(const [sf,fn] of [['k','k'],['p','p'],['c','c']]){try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES.ty,mj,mc,mg,sf);}catch(e){}}
   if(TYPES.szkielet){try{const mj=await fetch(ASSET+'chars_mx_s.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_s_color.png'),loadPix(ASSET+'chars_mx_s_geo.png')]);addMx(TYPES.szkielet,mj,mc,mg);}catch(e){console.warn('chars_mx_s',e);delete TYPES.szkielet;}}
+  if(TYPES.ruda){try{const mj=await fetch(ASSET+'chars_mx_r.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_r_color.png'),loadPix(ASSET+'chars_mx_r_geo.png')]);addMx(TYPES.ruda,mj,mc,mg);}catch(e){console.warn('chars_mx_r',e);delete TYPES.ruda;}}
   deriveHeavy();
 }
 function resetWorld(){
@@ -1328,7 +1330,7 @@ function spawnChars(keep){
   chars=[player,e1,e2,e3,d];
   for(const c of chars)if(c!==player)enemyKit(c);
   for(const c of chars)if(c.carryArm&&c.inv)addItem(c.inv,'android_arm',1);
-  spawnCamp();spawnHunter();spawnSkel();
+  spawnCamp();spawnHunter();spawnSkel();spawnRuda();
   if(RET){RET=false;const m=CAMP.mouth;let done=false;for(let rr=10;rr<40&&!done;rr+=4)for(let a=0;a<6.28&&!done;a+=.4){const x=m[0]+Math.cos(a)*rr,y=m[1]+Math.sin(a)*rr;if(walkAll(x,y,0,2.5)!==null&&!bldAt(x,y)){player.x=x;player.y=y;done=true;}}}
   if(!keep)playerKit();
   const K=blds.find(b=>b.name==='Kamienica');if(K)chars.push(mkSpider((K.fp[0]+K.fp[2])/2+4,(K.fp[1]+K.fp[3])/2,K.top,K));
@@ -1366,6 +1368,7 @@ function kill(ch,dir){
     sfx(ch.zd||ch.skel?'zdroid_jek2':'krzyk',ch.x,ch.y,ch.z,.6);if(ch!==player&&!ch.zd&&!ch.skel)sayMandown(ch);
   }else if(ch.kind==='spider'){sfx('pajak_smierc',ch.x,ch.y,ch.z,1);ch.cling=null;ch.leap=null;ch.webT=0;}
   if(ch.skel)skelDied(ch);
+  if(ch.ruda&&ch.rnpc)rudaDied(ch);
   if(ch.hunter){HUNT.dead=true;updQuest();}
   else if(ch.kind==='tick'){sfx('tik_smierc',ch.x,ch.y,ch.z,1);ch.leap=null;TIK.dead=true;tickSparks(ch.x,ch.y,ch.z+4,[0,0,1],40);const S=proj(ch.x,ch.y,ch.z+4);for(let k=0;k<5;k++)smoke.push({x:S[0]+(rnd()-.5)*8,y:S[1],r:4+rnd()*3,vr:.12,a:.5,vx:(rnd()-.5)*.2,vy:-.2,c:'60,60,62'});}
   else{sfxR('pies_smierc',2,ch.x,ch.y,ch.z,1);setTimeout(()=>sfxR('pies_jek',4,ch.x,ch.y,ch.z,.7),700);}
@@ -1390,7 +1393,7 @@ function sever(ch,pi,dir,pow){
   if((def.name==='armR'||def.name==='armL')&&ch.kind==='human'){ch.canShoot=false;ch.cover=null;if(ch===player){log('Jedną ręką nie utrzymasz karabinu ani strzelby. Druga ręka: nóż, granat, mołotow, ładunek.');if(WEAP[cur].gun)setW(5);}}
 }
 function damagePart(ch,pi,hp,dir,dmg,sev){
-  const def=ch.T.defs[pi];if(ch.skel&&ch.alive)skelHit(ch,dmg);if(ch.hunter&&ch.alive){if(!ch.hostile&&(dmgSrc===player||!dmgSrc))hunterHostile(ch);if(ch.hostile){ch.dodge=26+rnd()*20;ch.dsd=0;ch.cover=null;ch.think=0;}}if(ch===player&&dmg>=11&&!ch.friend&&rnd()<.6){if(!(player.bleed>0))log('Krwawisz! Opatrz ranę bandażem albo apteczką.','hit');player.bleed=Math.max(player.bleed||0,1400+dmg*30);}if(ch.kind==='tick'||ch.skel)tickSparks(hp[0],hp[1],hp[2],dir,10+dmg*.4);else{burstBlood(hp[0],hp[1],hp[2],dir,16+dmg*.5,1.1);burstBlood(hp[0],hp[1],hp[2],[-dir[0]*.5,-dir[1]*.5,.5],6,.6);}
+  const def=ch.T.defs[pi];if(ch.ruda&&ch.rnpc&&ch.alive)dmg=rudaHurt(ch,pi,dmg);if(ch.skel&&ch.alive)skelHit(ch,dmg);if(ch.hunter&&ch.alive){if(!ch.hostile&&(dmgSrc===player||!dmgSrc))hunterHostile(ch);if(ch.hostile){ch.dodge=26+rnd()*20;ch.dsd=0;ch.cover=null;ch.think=0;}}if(ch===player&&dmg>=11&&!ch.friend&&rnd()<.6){if(!(player.bleed>0))log('Krwawisz! Opatrz ranę bandażem albo apteczką.','hit');player.bleed=Math.max(player.bleed||0,1400+dmg*30);}if(ch.kind==='tick'||ch.skel)tickSparks(hp[0],hp[1],hp[2],dir,10+dmg*.4);else{burstBlood(hp[0],hp[1],hp[2],dir,16+dmg*.5,1.1);burstBlood(hp[0],hp[1],hp[2],[-dir[0]*.5,-dir[1]*.5,.5],6,.6);}
   if(ch.friend){if(!dmgQuiet)log('Kwatermistrz: Hej! Nie strzelaj do swoich!','hit');return;}ch.hp[pi]-=dmg;if(ch.kind==='spider'){ch.tgt=dmgSrc||player;ch.aggro=600;ch.think=0;}else if(ch.kind==='tick'){if(ch.tk==='hide')ch.tk='wake';}else if(ch!==player&&!dmgQuiet&&!ch.skel)alert(ch);if(ch.skel&&ch.alive){if(rnd()<.4)sfx('zdroid_jek',ch.x,ch.y,ch.z,.7);}else if(ch.kind==='human'&&ch.alive){if(ch!==player&&rnd()<.45&&say(ch,'hurt',true)){}else if(rnd()<.5)sfx('krzyk',ch.x,ch.y,ch.z,.7);}
   if(ch.kind==='dog'&&ch.alive){if(!ch.mon)sfxR(rnd()<.5?'pies_trafiony':'pies_jek',4,ch.x,ch.y,ch.z,.9);else if(rnd()<.4)sfx(ch.cvT==='cpies'?'cpies_warcz2':'zdroid_jek',ch.x,ch.y,ch.z,.7);}
   if(ch.kind==='spider'&&ch.alive)sfx('pajak_syk',ch.x,ch.y,ch.z,.8);
@@ -1757,6 +1760,7 @@ function mxPose(ch){
 }
 function setPose(ch){
   if(ch.skel){skelPose(ch);return;}
+  if(ch.ruda){rudaPose(ch);return;}
   if(ch===player){playerLook(ch);const mp=mxPose(ch);if(mp!==null&&mp!==undefined){ch.pose=mp;if(ch.alive)ch.legPose=null;return;}}
   const P=ch.T.P,seq=(names,t)=>P[names[Math.min(names.length-1,Math.floor(t))]];
   if(ch.climb&&ch.alive&&P.climb1!==undefined){ch.pose=P['climb'+(1+(Math.floor(ch.climb.ph/9)%4))];return;}
@@ -2156,7 +2160,7 @@ function updChars(ts){
         else{ch.dir=aimD;let df=(md-aimD+8)%8;if(df>4)df=8-df;if(df>2){ch.legDir=(md+4)%8;ch.back=true;}else ch.legDir=md;if(ch.legDir===ch.dir)ch.legDir=null;}}
       else if(aimD!==null)ch.dir=aimD;
       ch.aim=!ch.moving&&(WEAP[cur].gun||WEAP[cur].heavy)&&ch.canShoot&&mx>=0?1:0;
-    }else if(ch.skel)skelAI(ch,ts);else if(ch.hunter)hunterAI(ch,ts);else if(ch.camp)campAI(ch,ts);else if(ch.friend)friendAI(ch,ts);else if(ch.kind==='spider')spiderAI(ch,ts);else if(ch.kind==='tick')tickAI(ch,ts);else if(ch.zd){senseTick(ch,ts);zdroidAI(ch,ts);}else{senseTick(ch,ts);if(ch.kind==='dog')dogAI(ch,ts);else humanAI(ch,ts);}
+    }else if(ch.ros)rosAI(ch,ts);else if(ch.rnpc)rudaAI(ch,ts);else if(ch.skel)skelAI(ch,ts);else if(ch.hunter)hunterAI(ch,ts);else if(ch.camp)campAI(ch,ts);else if(ch.friend)friendAI(ch,ts);else if(ch.kind==='spider')spiderAI(ch,ts);else if(ch.kind==='tick')tickAI(ch,ts);else if(ch.zd){senseTick(ch,ts);zdroidAI(ch,ts);}else{senseTick(ch,ts);if(ch.kind==='dog')dogAI(ch,ts);else humanAI(ch,ts);}
     setPose(ch);
   }
 }
@@ -2325,7 +2329,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={rostGate,get RUDA(){return RUDA},get ROST(){return ROST},rostJoin,rostSwitch,spawnRuda,rudaSpar,rostTick,get chars(){return chars},get pl(){return player},get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -2489,7 +2493,7 @@ function nearestInteract(){
   for(const t of TORCHES){const d=Math.hypot(t.x-player.x,t.y-player.y)-3;if(d<bd){bd=d;best={t:'torch',tr:t};}}
   if(CUR==='ulica'){const d=Math.hypot(CAMP.mouth[0]-player.x,CAMP.mouth[1]-player.y)-24;if(d<bd){bd=d;best={t:'cave'};}}
   {const ld=nearLadder();if(ld&&bd>1){bd=1;best={t:'ladder',dir:ld};}}
-  for(const c of chars)if((c.friend||c.hunter&&!c.hostile||c.skel&&!SKEL.hostile)&&c.alive){const d=Math.hypot(c.x-player.x,c.y-player.y)-6;if(d<bd){bd=d;best={t:'npc',ch:c};}}
+  for(const c of chars)if((c.friend||c.hunter&&!c.hostile||c.skel&&!SKEL.hostile||c.rnpc&&!RUDA.hostile&&!RUDA.spar||c.ros)&&c.alive){const d=Math.hypot(c.x-player.x,c.y-player.y)-6;if(d<bd){bd=d;best={t:'npc',ch:c};}}
   return best;
 }
 function interact(){
@@ -2617,7 +2621,7 @@ addEventListener('resize',fit);new ResizeObserver(fit).observe(stage);
 
 let ready=false;
 function reset(keep){
-  if(!keep){Object.assign(CAVEST,{dead:{},grids:{},srch:{},door:false,bury:false,tags:false,log:false,guard:false,quest:false});RET=false;Object.assign(HUNT,{met:false,story:false,got:false,done:false,dead:false,mapTaken:false});skelReset();WST={drone:false,robot:false,mask:false};BASE=newBase();conts=[];Object.assign(SIG,{found:0,done:false,on:false});}
+  if(!keep){Object.assign(CAVEST,{dead:{},grids:{},srch:{},door:false,bury:false,tags:false,log:false,guard:false,quest:false});RET=false;Object.assign(HUNT,{met:false,story:false,got:false,done:false,dead:false,mapTaken:false});skelReset();rudaReset();rostReset();WST={drone:false,robot:false,mask:false};BASE=newBase();conts=[];Object.assign(SIG,{found:0,done:false,on:false});}
   TORCHES=[];if(craftOpen){closeCraft();closeRadio();}
   {const wp=document.getElementById('weapons');if(wp){wp.classList.toggle('stowed',CUR==='baza');wp.title=CUR==='baza'?'W bazie broń jest schowana':'';}}
   if(!keep&&CUR!=='ulica'){CUR='ulica';UNDER=false;PRISTINE=MAPS.ulica;}
@@ -3625,12 +3629,15 @@ function spawnBase(keep){
   player=keep;Object.assign(player,{x:BP.spawn[0],y:BP.spawn[1],z:0,vx:0,vy:0,vz:0,dir:0,burn:0,webT:0,leap:null,moving:false,fallFrom:0});
   const kw=mkChar('Kwatermistrz','zlom',126,166,0,5,1);kw.friend=true;kw.canShoot=false;kw.inv=null;
   chars=[player,kw];
+  if(ROST.joined){const o=rostOther();if(o&&o.alive){o.ros=true;o.rsPrev=null;o.rs=o.fat>=65?'sleep':(ROST.job&&ROST.job.who===o.key?'work':'idle');const sp=rostSpot(o),p=freeNear(sp[0],sp[1]);rostPlace(o,p[0],p[1]);o.stance='stand';o.dir=0;o.team=1;chars.push(o);}}
 }
 function baseContainers(){for(const c of conts){if(c.kind!=='obj')continue;const o=objs[c.oi];if(o.name==='Szafki'){c.g=STASH;c.searched=true;continue;}
   const k=o.name+'#'+c.oi;if(BASE_G[k]){c.g=BASE_G[k].g;c.searched=BASE_G[k].s;}else BASE_G[k]={g:c.g,s:false};c.base=k;}}
 function friendAI(ch,ts){ch.moving=false;const d=Math.hypot(player.x-ch.x,player.y-ch.y);if(d<60)ch.dir=dirTo(player.x-ch.x,player.y-ch.y);}
 function talkNPC(ch){
   if(ch.skel){openDlgS(ch);return;}
+  if(ch.ros){openDlgRos(ch);return;}
+  if(ch.rnpc){openDlgR(ch);return;}
   if(ch.hunter){openDlgH(ch);return;}
   if(ch.camp){talkCamp(ch);return;}
   const has=id=>countItem(player.inv,id)>0;let txt;
@@ -3704,6 +3711,7 @@ function updQuest(){const el=document.getElementById('quest');if(!el)return;cons
   if(SKEL.q1||SKEL.dead&&SKEL.met){const o3=b=>b?'✔':'•',e=countItem(player.inv,'energy_cell'),sv=countItem(player.inv,'servos'),ap=countItem(player.inv,'armor_plate');
     h+=questCard('sk','Rdzeń','szkielet atomowy',ASSET+'portret_szkielet.jpg','#6fe05a','ZIMNY RDZEŃ',SKEL.dead&&SKEL.q2!==2?'<div class="opt">✖ Rdzeń nie żyje — zadania przepadły</div>':`<div class="${SKEL.q1===2?'dn':''}">${o3(SKEL.q1===2)} Przynieś Rdzeniowi 3 ogniwa energetyczne (${Math.min(e,3)}/3)</div>${SKEL.q1===2&&SKEL.q2?`<div class="${SKEL.q2===2?'dn':''}">${o3(SKEL.q2===2)} Części zamienne: serwomotor (${Math.min(sv,1)}/1) i płyta pancerna (${Math.min(ap,1)}/1)</div>`:''}`);}
   if(HUNT.got||HUNT.dead&&HUNT.met){const ok3=b=>b?'✔':'•';h+=questCard('hu','Sęk','myśliwy',ASSET+'portret_mysliwy.jpg','#8fbf5a','MAPA MYŚLIWEGO',HUNT.dead&&!HUNT.done?'<div class="opt">✖ Sęk nie żyje — zadanie przepadło</div>':`<div class="${HUNT.mapTaken||HUNT.done?'dn':''}">${ok3(HUNT.mapTaken||HUNT.done)} Znajdź zgubioną mapę Sęka (ludzie z peronu mogli ją zabrać)</div><div class="${HUNT.done?'dn':''}">${ok3(HUNT.done)} Oddaj mapę Sękowi w lesie na północy i zachodzie</div>`);}
+  if(RUDA.met||ROST.joined){const o4=b=>b?'✔':'•';h+=questCard('ru','Ruda','cyborg-bokserka',ASSET+'portret_ruda.jpg','#e0793a',ROST.joined?'RUDA W BAZIE':'RUDA — KLATKA I LATARNIA',RUDA.dead&&!ROST.joined?'<div class="opt">✖ Ruda nie żyje — zadania przepadły</div>':(ROST.joined?'<div class="dn">✔ Ruda dołączyła do Ostatniego Peronu (F przy niej: zamiana, prace, odpoczynek)</div>':(RUDA.story?`<div class="${RUDA.q1===2?'dn':''}">${o4(RUDA.q1===2)} Gruczoł pająka z kamienicy dla Rudej</div>`+(RUDA.q1===2?`<div class="${RUDA.q2===2?'dn':''}">${o4(RUDA.q2===2)} 3 druty miedziane i 2 baterie na złącze</div>`:'')+(RUDA.q2===2?`<div class="${RUDA.q3===2?'dn':''}">${o4(RUDA.q3===2)} Pokaż Rudej rękę androida (numer seryjny)</div>`:'')+(RUDA.q3===2?`<div class="${RUDA.q4>=2?'dn':''}">${o4(RUDA.q4>=2)} Sparing z Rudą — ona się podda</div>`:'')+(RUDA.q4===2?'<div>• Porozmawiaj z Rudą: ma propozycję</div>':''):'<div>• Porozmawiaj z Rudą</div>')));}
   if(campQ.got){const ok4=b=>b?'✔':'•';h+=questCard('kr','Kreska','złomiarka',ASSET+'portret_kreska.jpg','#e8875a','ZAGINIONY BURY',CAVEST.quest?'<div class="dn">✔ Bury odnaleziony, jego rzeczy wróciły do Kreski</div>':`<div class="${CAVEST.bury?'dn':''}">${ok4(CAVEST.bury)} Odnajdź Burego w jaskini (zejście pod zasiekami, na wschodzie ulicy)</div><div class="${CAVEST.quest?'dn':''}">${ok4(CAVEST.quest)} Zanieś jego nieśmiertelniki Kresce</div><div class="opt ${CAVEST.door?'dn':''}">${ok4(CAVEST.door)} Bunkier „Głębia”: otwórz drzwi kartą Burego</div><div class="opt ${CAVEST.guard?'dn':''}">${ok4(CAVEST.guard)} Wyłącz źródło buczenia: Strażnik w hali reaktora</div>`);}
   el.innerHTML=h;}
 document.getElementById('quest').addEventListener('click',e=>{const hd=e.target.closest('.qh');if(!hd)return;const id=hd.parentNode.dataset.q;QMIN[id]=!QMIN[id];try{localStorage.setItem('op_qmin',JSON.stringify(QMIN));}catch(_){}updQuest();});
@@ -3811,7 +3819,7 @@ function frame(now){
      if(mgSpin>=1){if(!mgLoop){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}mgLoop=loopStart('mg_loop',.95);}if(cool<=0&&mx>=0)playerFire(mx,my);}}
    else{if(mgSpin>.3){if(mgUp){try{mgUp.stop();}catch(e){}mgUp=null;}sfx('mg_spindown',player&&player.x,player&&player.y,player&&player.z,.8);}if(mgLoop){loopStop(mgLoop);mgLoop=null;}mgSpin=0;
      if(mgHeld&&player&&countItem(player.inv,'ammo_762')<=0){mgHeld=false;log('Działko puste. Brak nabojów 7,62.');}}}
-  radioTick(ts);if(!paused&&!dlgOpen&&!craftOpen&&!uiOpen)updStatus(ts);else if(player)updStatus(0);if(!uiOpen&&!aimMode&&!paused&&!dlgOpen&&!craftOpen){campTick(ts);baseTick(ts);zoneTick(ts);baseChores(ts);torchTick(ts);hunterTick();skelTick(ts);armTick();updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updCave(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
+  radioTick(ts);if(!paused&&!dlgOpen&&!craftOpen&&!uiOpen)updStatus(ts);else if(player)updStatus(0);if(!uiOpen&&!aimMode&&!paused&&!dlgOpen&&!craftOpen){campTick(ts);baseTick(ts);zoneTick(ts);baseChores(ts);torchTick(ts);hunterTick();skelTick(ts);rudaTick(ts);rostTick(ts);armTick();updChars(ts);updDetached(ts);updEmitters(ts);updChunks(ts);updTopples(ts);updFrags(ts);updSandLeaks(ts);updParticles(ts);updGrenades(ts);updFire(ts);updFx(ts);updView();updWeather(ts);updBody(ts);updLights(ts);updCave(ts);updRings(ts);updSearch(ts);updTime(ts);updCrank(ts);updPlayerLight(ts);updReload(ts);updWebs(ts);updRadio(ts);missionTick(ts);updScanner(ts);updPortalFx(ts);updMissionAudio();updRoofHole(ts);if(laserOn())batteryTick(ts,.0018);}
   updOverlay();updBreath();updNightAudio();updDuck();
   flushDirty(ts);
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
@@ -3833,7 +3841,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.17';
+const GAME_VERSION='0.16.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4080,7 +4088,7 @@ function setEnergy(on){portalOn=on;const o=objs.find(o=>o.name==='Brama');if(!o)
   for(const L of lights)if(L.kind==='portal'&&objs[L.oi]===o)L.on=on;}
 function baseTick(ts){if(CUR!=='baza')return;
   if(portalT>0){portalT-=ts;if(portalT<=0&&portalOn&&!gateGo){setEnergy(false);sfx('portal_gasnie',BP.fx[0],BP.fx[1],20,1);log('Brama gaśnie — Kwatermistrz oszczędza energię ogniwa.');}}
-  if(gateGo>0){gateGo-=ts;if(gateGo<=0){gateGo=0;enterMap('ulica');}}}
+  if(gateGo>0){gateGo-=ts;if(gateGo<=0){gateGo=0;rostGate();enterMap('ulica');}}}
 function useGate(){if(gateGo)return;if(!portalOn&&BASE.fuel<=0){if(!fuelInStore()&&!countItem(player.inv,'fuel_can')){BASE.fuel=8;log('Kwatermistrz: Generator stoi… Dobra, wlewam ostatnią rezerwę — starczy na jeden skok. Przynieś paliwo z Kolejowej!','hit');}else{log('Generator stoi — brak paliwa. Zatankuj go (F przy generatorze) albo zostaw kanistry w składziku.');return;}}
   if(!portalOn){BASE.fuel=Math.max(0,BASE.fuel-3);setEnergy(true);sfx('portal_otwarcie',BP.fx[0],BP.fx[1],20,1);log(BASE.core?'Brama z rdzeniem drona rozpala się w mgnieniu oka…':'Brama buczy i rozjarza się…');gateGo=BASE.core?30:75;}else{log('Wchodzisz w pole bramy…');gateGo=20;}}
 // the camera can turn in the base too: only the two walls at the back are drawn
@@ -4173,7 +4181,7 @@ const ST_DEF=[
  ['bleed','Krwawienie!','#ff4a3a',true,()=>player.bleed>0],
  ['cold','Zimno!','#8fc8ff',true,()=>player.tb<35.8],
  ['slow','Spowolnienie','#d8c9a4',false,()=>player.webT>0||player.legsLost>0||loadKg(player)>capKg(player)],
- ['tired','Zmęczenie','#e8c060',false,()=>player.exh||player.sta<player.staMax*.22],
+ ['tired','Zmęczenie','#e8c060',false,()=>player.exh||player.sta<player.staMax*.22||(player.fat||0)>=70],
  ['wet','Przemoczenie','#5aa0e0',false,()=>player.wet>45]];
 let stShown='';
 function updStatus(ts){if(!player||!player.alive)return;
@@ -4508,6 +4516,173 @@ const SDLG={
 };
 function openDlgS(ch){DCUR=SDLG;dlgOpen=true;dlgCh=ch;for(const k in keys)keys[k]=false;mgHeld=false;
   document.getElementById('dlgImg').src=ASSET+'portret_szkielet.jpg';document.getElementById('dlgName').textContent='RDZEŃ';dlgEl.hidden=false;dlgNode('start');}
+// ================= Ruda (cyborg): NPC z zadaniami, walka kickboxerska, druga grywalna postać z bazą i zmęczeniem =================
+const RUDA={met:false,story:false,q1:0,q2:0,q3:0,q4:0,hostile:false,spar:false,sparWon:false,dead:false,gaveG:false,calm:0};
+function rudaReset(){Object.assign(RUDA,{met:false,story:false,q1:0,q2:0,q3:0,q4:0,hostile:false,spar:false,sparWon:false,dead:false,gaveG:false,calm:0});}
+const ROST={joined:false,ch:{ty:null,ruda:null},job:null,warn:{}};
+function rostReset(){ROST.joined=false;ROST.ch={ty:null,ruda:null};ROST.job=null;ROST.warn={};}
+const lbl=c=>c.key==='ruda'?'Ruda':'Przybysz';
+const rostOther=()=>ROST.joined&&player?ROST.ch[player.key==='ruda'?'ty':'ruda']:null;
+function freeNear(x,y){for(let r=0;r<18;r+=2)for(let k=0;k<8;k++){const a=k*.785,X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r;if(freeAt(X,Y,0))return [X,Y];}return [x,y];}
+function spawnRuda(){if(CUR!=='ulica'||RUDA.dead||ROST.joined||chars.some(c=>c.rnpc)||!TYPES.ruda||!player)return;
+  let s=null;for(let r=80;r<=170&&!s;r+=18)for(let k=0;k<16&&!s;k++){const a=2.2+k*.393,x=player.x+Math.cos(a)*r,y=player.y+Math.sin(a)*r;if(freeAt(x,y,0)&&!bldAt(x,y)&&freeAt(x+6,y,0)&&freeAt(x-6,y,0)&&freeAt(x,y+6,0)&&freeAt(x,y-6,0))s=[x,y];}if(!s)return;
+  const h=mkChar('Ruda','ruda',s[0],s[1],0,(rnd()*8)|0,RUDA.hostile?2:1);h.ruda=true;h.rnpc=true;h.key='ruda';h.aset='rifle';h.canShoot=false;h.inv=mkGrid(4,3,'Ruda');h.home=s.slice();h.voice=0;
+  if(!RUDA.gaveG)addItem(h.inv,'cyber_mma_gloves',1);addItem(h.inv,'bandage',2);addItem(h.inv,'energy_cell',1);chars.push(h);}
+function rudaPose(ch){
+  const P=ch.T.P,C=ch.T.mxCnt,nm=(n,k,m)=>P[n+Math.max(0,Math.min(m-1,Math.floor(k)))];
+  const armed=ch===player&&CUR!=='baza'&&(WEAP[cur].id==='rifle'||WEAP[cur].id==='shotgun');ch.aset='rifle';ch.legPose=null;ch.ovlN=[];
+  if(!ch.alive){ch.pose=nm('mpc',7,C.pcrawl);return;}
+  const a=ch.atk;if(a){const m=C[a.n];ch.pose=nm({punch:'pu',kick:'ki',dodge:'dg',jump:'jp'}[a.n],a.t/a.dur*m,m);return;}
+  if(ch.stance==='prone'){ch.pose=ch.moving?nm('mpc',ch.anim/(STRIDE.crawl*4/C.pcrawl),C.pcrawl):P.mpc0;return;}
+  if(ch.moving){const run=ch.gait==='run'&&ch.stance!=='crouch';
+    ch.pose=armed?(run?nm('mr',ch.anim/(STRIDE.run*4/C.run),C.run):nm('mx',ch.anim/(STRIDE.walk*4/C.walk),C.walk)):(run?nm('ur',ch.anim/(STRIDE.run*4/C.urun),C.urun):nm('uw',ch.anim/(STRIDE.walk*4/C.uwalk),C.uwalk));return;}
+  ch.pose=armed?P.mxi:nm('ui',performance.now()/120,C.uidle);
+}
+function rudaStrike(ch){const now=performance.now();ch.cmb=(now-(ch.cmbT||0)<900)?(ch.cmb||0)+1:0;ch.cmbT=now;const k=ch.cmb%3===2;ch.atk={n:k?'kick':'punch',t:0,dur:k?22:24};return k;}
+function rudaHit(ch,dmg,sev){const tg=player,cand=tg.T.defs.map((d,i)=>i).filter(i=>tg.att[i]);if(!cand.length)return;const pi=cand[(rnd()*cand.length)|0];partCenter(tg,pi,A3);
+  const dir=[tg.x-ch.x,tg.y-ch.y,.3],l=Math.hypot(dir[0],dir[1])||1;sfx('wrecz_trafienie',ch.x,ch.y,ch.z,1);dmgSrc=ch;dmgQuiet=false;damagePart(tg,pi,A3,dir.map(v=>v/l),dmg,sev);dmgSrc=null;}
+function rudaDodge(ch){if(ch.atk)return;const j=rnd()<.3;ch.atk={n:j?'jump':'dodge',t:0,dur:j?26:22};ch.dodgeT=ch.atk.dur;}
+function rudaHostile(ch,why){if(RUDA.hostile||!ch.alive)return;RUDA.hostile=true;RUDA.spar=false;RUDA.calm=0;ch.team=2;if(dlgOpen&&dlgCh===ch)closeDlg();
+  sayLine(ch,null,why||'Tak? To się policzymy.');log('Ruda przyjmuje postawę bokserską — to już nie sparing!','hit');updQuest();}
+function rudaHurt(ch,pi,dmg){if(!(dmgSrc===player||!dmgSrc))return dmg;
+  if(RUDA.spar){dmg=Math.min(dmg,Math.max(0,ch.hp[pi]-ch.T.defs[pi].hp0*.25));if(rnd()<.3)rudaDodge(ch);return dmg;}
+  if(!RUDA.hostile)rudaHostile(ch);if(rnd()<.3){rudaDodge(ch);dmg*=.6;}return dmg;}
+function rudaDied(ch){RUDA.dead=true;RUDA.hostile=true;RUDA.spar=false;updQuest();}
+function rudaSpar(ch){if(!ch||!ch.alive)return;RUDA.spar=true;RUDA.hostile=false;RUDA.sparWon=false;ch.team=1;if(dlgOpen&&dlgCh===ch)closeDlg();sayLine(ch,null,'Pięści i nogi, bez kul. Kto pierwszy się podda — przegrywa. Zaczynamy!');log('Sparing z Rudą! Ona się podda, gdy będzie miała dość. Ty też możesz uciec.','hit');updQuest();}
+function rudaTick(ts){
+  for(const c of chars){if(!c.atk)continue;c.atk.t+=ts;const a=c.atk;
+    if(a.hit!==undefined&&!a.did&&a.t>=a.dur*.55){a.did=true;if(c!==player&&c.alive&&player&&player.alive&&Math.hypot(player.x-c.x,player.y-c.y)<12&&Math.abs(player.z-c.z)<8)rudaHit(c,a.hit,a.sev||0);}
+    if(a.t>=a.dur)c.atk=null;}
+  const n=chars.find(c=>c.rnpc&&c.alive);if(!n)return;const th=n.T.pidx.torso;
+  if(RUDA.spar){
+    if(n.hp[th]<n.T.defs[th].hp0*.62){RUDA.spar=false;RUDA.sparWon=true;RUDA.q4=2;n.dodgeT=0;sayLine(n,null,'Dość! Dość… Masz zęby. Chodź, pogadamy.');log('Ruda się poddała — wygrałeś sparing!','hit');sfx('misja_ok',player.x,player.y,player.z,.8);gainXP('str',10);gainXP('agi',8);updQuest();}
+    else if(player.alive&&player.hp[player.T.pidx.torso]<player.T.defs[player.T.pidx.torso].hp0*.45){RUDA.spar=false;sayLine(n,null,'Wystarczy. Opatrz się i wróć, jak odzyskasz oddech.');log('Ruda kończy sparing — jesteś zbyt poobijany.');updQuest();}}
+}
+function rudaAI(ch,ts){
+  const S=RUDA,dx=player.x-ch.x,dy=player.y-ch.y,dp=Math.hypot(dx,dy);ch.moving=false;
+  if(dlgOpen&&dlgCh===ch){ch.dir=dirTo(dx,dy);return;}
+  if(ch.dodgeT>0){ch.dodgeT-=ts;const l=dp||1;ch.gait='run';goTo(ch,ch.x-dx/l*10,ch.y-dy/l*10,SPEED.run*.9,ts);return;}
+  if(ch.atk)return;
+  if(S.hostile||S.spar){
+    if(!player.alive){S.hostile=false;S.spar=false;ch.team=1;return;}
+    if(S.hostile&&dp>170){S.calm+=ts;if(S.calm>700){S.hostile=false;S.calm=0;ch.team=1;sayLine(ch,null,'…Ochłonęłam. Nie lubię, jak mnie ktoś atakuje, ale nie jestem nienawistna.');log('Ruda się uspokoiła.');updQuest();}return;}
+    S.calm=0;
+    if(dp>7){ch.gait='run';goTo(ch,player.x,player.y,SPEED.run*.8,ts);}
+    else{ch.dir=dirTo(dx,dy);ch.cd=(ch.cd||0)-ts;if(ch.cd<=0){ch.cd=S.spar?60:44;ch.cmb=((ch.cmb||0)+1)%3;const k=ch.cmb===2;ch.atk={n:k?'kick':'punch',t:0,dur:k?22:24,hit:k?(S.spar?9:24+rnd()*9):(S.spar?5+rnd()*3:12+rnd()*7),sev:S.spar?0:(k?.1:.04)};}}
+    return;}
+  if(!S.met&&player.alive&&dp<65){S.met=true;ch.dir=dirTo(dx,dy);ch.wait=260;sayLine(ch,null,'Hej, nieznajomy. Spokojnie z tym karabinem. Rzadko tu ktoś zagląda… a ja mam wolne ręce. No, ręka.');log('Przy drodze stoi rudowłosa kobieta z metalową połową głowy i zielonym okiem. Możesz z nią porozmawiać (F).');}
+  if(dp<24&&player.alive){ch.dir=dirTo(dx,dy);return;}
+  if(ch.wait>0){ch.wait-=ts;if(rnd()<.01*ts)ch.dir=(ch.dir+(rnd()<.5?1:7))%8;return;}
+  if(ch.wx===undefined||Math.hypot(ch.wx-ch.x,ch.wy-ch.y)<3){if(ch.wx!==undefined){ch.wait=140+rnd()*240;ch.wx=undefined;return;}
+    const a=rnd()*6.283,d=4+rnd()*14,x=ch.home[0]+Math.cos(a)*d,y=ch.home[1]+Math.sin(a)*d;if(freeAt(x,y)){ch.wx=x;ch.wy=y;}else return;}
+  ch.gait='walk';if(!goTo(ch,ch.wx,ch.wy,SPEED.walk*.6,ts)){ch.stuck=(ch.stuck||0)+ts;if(ch.stuck>100){ch.stuck=0;ch.wx=undefined;}}else ch.stuck=0;
+}
+// ---- Ruda's dialogue and quests ----
+const RDLG={
+  start:()=>{const S=RUDA;return {t:S.q4===2?'Wygrałeś uczciwie i nie próbowałeś mnie zabić. To rzadkość. Masz u mnie dług wdzięczności, a ja mam propozycję.':S.story?'No? Co tam słychać na zewnątrz?':'Rudowłosa kobieta mierzy cię zielonym okiem. Prawa dłoń zaciska się z cichym zgrzytem serw. — Masz minę kogoś, kto czegoś szuka. Co chcesz?',
+    o:[...(!S.story?[['Kim jesteś?','story']]:[['Opowiedz jeszcze raz swoją historię.','story']]),
+       ...(S.story&&!S.q1?[['Masz dla mnie robotę?','q1']]:[]),...(S.q1===1?[[countItem(player.inv,'gruczol')>=1?'Mam gruczoł pająka.':'Czego dokładnie potrzebujesz?','q1d']]:[]),
+       ...(S.q1===2&&!S.q2?[['Czy przydałoby się jeszcze coś naprawić?','q2']]:[]),...(S.q2===1?[[countItem(player.inv,'copper_wire')>=3&&countItem(player.inv,'batteries')>=2?'Mam drut i baterie.':'Co trzeba do złącza?','q2d']]:[]),
+       ...(S.q2===2&&!S.q3?[['Co z tą serią Latarni?','q3']]:[]),...(S.q3===1?[[countItem(player.inv,'android_arm')>=1?'Pokażę ci rękę androida.':'Co mam ci pokazać?','q3d']]:[]),
+       ...(S.q3===2&&!S.q4?[['Słyszałem, że lubisz się bić.','q4']]:[]),...(S.q4===1?[['Gotów na sparing.','spar']]:[]),
+       ...(S.q4===2?[['Co to za propozycja?','join']]:[]),
+       ['Bywaj.','bye']]};},
+  story:()=>({t:'Mówią na mnie Ruda, a naprawdę Róża Kowal. Zanim wszystko pękło, walczyłam w Klatce, w tunelach metra: bez zasad, na pieniądze i honor. Zawalił się strop, zmiażdżyło mi rękę i pół czaszki.\n\nWtedy przyszli ludzie z Instytutu Energii Atomowej, z programu „Latarnia”. Obiecali leczenie. Dali tytanową płytę, zielone oko i tę rękę z ogniwem. Potem program zamknięto i zostałam z implantami, których nikt nie umie serwisować. Szukam części i odpowiedzi: kto robił te ręce i dlaczego jedną widziałam u złomiarza.',
+    on:()=>{RUDA.story=true;},o:[['Rozumiem.','start']]}),
+  q1:()=>({t:'Stabilizator złączy nerwowych kończy mi się. Stary trik Instytutu: surowica z gruczołu pająka z kamienicy na Kolejowej. Przynieś jeden gruczoł. Zabić go i wyciąć — masz do tego rękę? Dam ci coś, co lubią moje knykcie: cybernetyczne rękawice MMA.',
+    on:()=>{if(!RUDA.q1){RUDA.q1=1;log('NOWE ZADANIE: Gruczoł z kamienicy — przynieś Rudej gruczoł pająka.','hit');sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();}},o:[['Przyniosę.','bye']]}),
+  q1d:()=>{if(countItem(player.inv,'gruczol')<1)return {t:'Gruczoł pająka z kamienicy. Pająk siedzi na dachu lub w kamienicy, uważaj na sieć i jad.',o:[['Poszukam.','bye']]};
+    return {t:'Jeszcze ciepły. Dobrze. Masz, moje rękawice. Beznapalcowe, ze wzmocnionymi knykciami. Zakładasz na dłonie, bez broni w ręku dają ciosom pazur. Powiedzmy, że wiem, że komuś się przydadzą.',
+    on:()=>{if(RUDA.q1!==1||!takeItem(player.inv,'gruczol',1))return;RUDA.q1=2;RUDA.gaveG=true;const c=chars.find(q=>q.rnpc);if(c&&c.inv)takeItem(c.inv,'cyber_mma_gloves',1);addItem(player.inv,'cyber_mma_gloves',1);gainXP('agi',8);gainXP('str',4);sfx('misja_ok',player.x,player.y,player.z,.9);
+      log('ZADANIE WYKONANE: Gruczoł z kamienicy. Ruda daje Cybernetyczne rękawice MMA.','hit');updQuest();},o:[['Dzięki.','start']]};},
+  q2:()=>({t:'Skoro pytasz: złącze nadgarstka sypie iskrami. Potrzebuję trzech odcinków miedzianego drutu i dwóch baterii. Warsztat w bazie, szafki, wraki. Dam ci apteczki, z moich zapasów.',
+    on:()=>{if(!RUDA.q2){RUDA.q2=1;log('NOWE ZADANIE: Złącze — przynieś Rudej 3 miedziane druty i 2 baterie.','hit');sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();}},o:[['Przyniosę.','bye']]}),
+  q2d:()=>{if(!(countItem(player.inv,'copper_wire')>=3&&countItem(player.inv,'batteries')>=2))return {t:'Trzy odcinki miedzianego drutu i dwie baterie. Na razie masz: drut '+countItem(player.inv,'copper_wire')+', baterie '+countItem(player.inv,'batteries')+'.',o:[['Poszukam.','bye']]};
+    return {t:'Drut, baterie… Przytrzymaj tę zaślepkę. Tak. *syk serw* Iskry ustały. Pierwszy raz od roku moja ręka nie szarpie. Weź apteczki, bo ty szarpiesz się za nas oboje.',
+    on:()=>{if(RUDA.q2!==1||!takeItem(player.inv,'copper_wire',3)||!takeItem(player.inv,'batteries',2))return;RUDA.q2=2;addItem(player.inv,'first_aid_kit',2);addItem(player.inv,'antibiotics',1);gainXP('int',6);gainXP('end',4);sfx('misja_ok',player.x,player.y,player.z,.9);
+      log('ZADANIE WYKONANE: Złącze. Ruda daje 2 apteczki i antybiotyk.','hit');updQuest();},o:[['Cała przyjemność po mojej stronie.','start']]};},
+  q3:()=>({t:'Jedna rzecz mnie gryzie. U złomiarza na dachu widziałam rękę androida: identyczne złącze jak w mojej protezie. Seria „Latarni”. Znajdź taką rękę (leży też przy robocie w kwaśnej mgle) i pokaż mi numer seryjny. Rdzeń, szkielet, który tam mieszka, to też ich robota. Może coś wie.',
+    on:()=>{if(!RUDA.q3){RUDA.q3=1;log('NOWE ZADANIE: Numer seryjny — pokaż Rudej rękę androida.','hit');sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();}},o:[['Poszukam.','bye']]}),
+  q3d:()=>{if(countItem(player.inv,'android_arm')<1)return {t:'Ręka androida. Leży w Wraku robota przy kwaśnej mgle albo wypada czasem ze skrzyń wojskowych. Złomiarz na dachu też jedną nosi.',o:[['Poszukam.','bye']]};
+    return {t:'Ten numer… to ta sama seria co moja proteza. Instytut robił nas hurtowo: androidy, ręce, strażników. Nie byłam wyjątkowa, tylko jednym z egzemplarzy próbnych. I wiesz co? Ulżyło mi. Przynajmniej wiem, że nie byłam sama. Dzięki, że mi to pokazałeś, nie biorę ci ręki.',
+    on:()=>{if(RUDA.q3!==1||!countItem(player.inv,'android_arm'))return;RUDA.q3=2;addItem(player.inv,'energy_cell',3);gainXP('int',10);gainXP('agi',4);sfx('misja_ok',player.x,player.y,player.z,.9);
+      log('ZADANIE WYKONANE: Numer seryjny. Ruda daje 3 ogniwa energetyczne.','hit');updQuest();},o:[['Rozumiem.','start']]};},
+  q4:()=>({t:'Lubię. Mam do ciebie ostatnią prośbę: sparing. Pięści i nogi, bez kul, bez noży. Jeśli wytrzymasz i nie stracisz głowy… porozmawiamy o czymś ważnym. Dam znać, kto się poddaje: zwykle ja.',
+    on:()=>{if(!RUDA.q4){RUDA.q4=1;log('NOWE ZADANIE: Sparing — pokonaj Rudą w walce wręcz (ona się podda).','hit');sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();}},o:[['Dobra, walczmy.','spar'],['Jeszcze nie.','bye']]}),
+  spar:()=>({t:'Wyskakuj z karabinu, rękawice na dłonie i do boju!',on:()=>{const c=dlgCh;setTimeout(()=>rudaSpar(c),0);},o:[['Zaczynamy.','bye']]}),
+  join:()=>({t:'Słuchaj. Ostatni Peron to dziura, w której pewnie nikt nie umie się bić, ale ma generator, warsztat i ludzi, którzy się nie zdradzają. Chcę tam przeczekać, ponaprawiać, popracować, odpocząć. Wypady możemy brać na zmianę: ty, ja… Zmęczona zostanę w bazie na nogi.\n\nA ty, gdy będziesz padał, zamień się ze mną.',
+    o:[['Witaj w Ostatnim Peronie, Ruda.','join2'],['Muszę się zastanowić.','bye']]}),
+  join2:()=>({t:'Umowa stoi. Do zobaczenia w bazie, przybyszu. Jak zadzwonisz, przyjdę, a jak mnie zobaczysz śpiącą — nie budź bez powodu.',on:()=>{const c=dlgCh;setTimeout(()=>rostJoin(c),0);},o:[['Do zobaczenia.','bye']]})
+};
+function openDlgR(ch){DCUR=RDLG;dlgOpen=true;dlgCh=ch;for(const k in keys)keys[k]=false;mgHeld=false;
+  document.getElementById('dlgImg').src=ASSET+'portret_ruda.jpg';document.getElementById('dlgName').textContent='RUDA';dlgEl.hidden=false;dlgNode('start');}
+// ---- second playable character: roster, fatigue, chores in the base ----
+function rostMakeRuda(){const r=mkChar('Ruda','ruda',0,0,0,0,1);r.ruda=true;r.key='ruda';r.aset='rifle';r.fat=0;
+  r.inv=mkGrid(12,7,'Plecak Rudej');r.eq={head:null,body:null,outer:null,hands:{id:'cyber_mma_gloves',q:1},melee:null,light:{id:'strap_light',q:1}};
+  for(const [id,q] of [['bandage',3],['first_aid_kit',1],['water_bottle',1],['canned_food',2],['ammo_762',20],['energy_cell',3]])addItem(r.inv,id,q);
+  const sv=player;player=r;try{initStats(r);r.st={str:6,agi:6,int:3,end:5};staInit(r);initGunState();}finally{player=sv;}
+  Object.assign(r,{filter:60,tb:37,bleed:0,wet:0,food:0,drunk:0,steady:0,warmT:0,armChg:0,armFound:0,grip:false,curW:5});return r;}
+function rostJoin(npc){if(ROST.joined)return;ROST.ch.ty=player;player.key='ty';player.fat=0;ROST.ch.ruda=rostMakeRuda();ROST.joined=true;
+  if(npc){const i=chars.indexOf(npc);if(i>=0)chars.splice(i,1);}RUDA.q4=3;gainXP('str',8);gainXP('end',6);sfx('misja_ok',player.x,player.y,player.z,.9);
+  log('ZADANIE WYKONANE: Sparing. Ruda dołącza do Ostatniego Peronu! W bazie możesz zamieniać się z nią (F), zlecać jej prace i pilnować zmęczenia.','hit');updQuest();}
+function rostSpot(ch){return ch.rs==='sleep'?[270,164]:ch.rs==='work'?[181,38]:ch.key==='ruda'?[116,178]:[116,150];}
+function rostPlace(ch,x,y){Object.assign(ch,{x,y,z:0,vx:0,vy:0,vz:0,moving:false,fallFrom:0,atk:null});ch.ros=true;ch.path=null;}
+function rostSwitch(nb,tele){const ob=player;if(!ROST.joined||!nb||nb===ob||!nb.alive||!ob.alive)return;
+  ob.curW=cur;ob.moving=false;ob.grip=false;ob.recoil=0;ob.reload=null;
+  if(tele){nb.x=ob.x;nb.y=ob.y;nb.z=ob.z;}
+  nb.ros=false;nb.rs=null;nb.team=1;nb.path=null;nb.atk=null;if(canStand(nb))setStance(nb,'stand');nb.vx=nb.vy=0;
+  ob.ros=true;ob.rs='idle';ob.rsPrev=null;ob.aset='rifle';ob.path=null;if(ob.stance!=='stand'&&canStand(ob))ob.stance='stand';
+  player=nb;cur=nb.curW!==undefined?nb.curW:0;if(cur>=WEAP.length)cur=0;if(uiOpen)closeUI();updAmmoUI();updQuest();setZoom(zoom);
+  sfx('podniesienie',nb.x,nb.y,nb.z,.5);log(`Grasz teraz: ${lbl(nb)}. ${lbl(ob)} czeka w bazie (F — rozmowa).`,'hit');}
+const JOBS={
+  ammo:{n:'Produkcja amunicji 7,62',cost:[['scrap_metal',2],['nuts_bolts',1]],out:[['ammo_762',14]],dur:7200},
+  bandage:{n:'Szycie bandaży',cost:[['rags',3]],out:[['bandage',3]],dur:5400},
+  filter:{n:'Wkład do filtra wody',cost:[['rags',2],['scrap_metal',1]],out:[['water_filter',1]],dur:6600},
+  gen:{n:'Naprawa generatora (+30% paliwa)',cost:[['scrap_metal',2],['copper_wire',1]],fuel:30,dur:6600}};
+const costTxt=j=>j.cost.map(([id,q])=>`${IT[id].n} ×${q}`).join(', ');
+function rostJobStart(ch,id){const j=JOBS[id];if(!j||ROST.job)return false;for(const [it,q] of j.cost)if(countItem(player.inv,it)<q)return false;
+  for(const [it,q] of j.cost)takeItem(player.inv,it,q);ROST.job={id,who:ch.key,t:0,dur:j.dur};log(`${lbl(ch)} bierze się do pracy: ${j.n}.`,'hit');return true;}
+function rostTick(ts){ROST.hk=((ROST.hk||0)+1)%20;if(!ROST.hk)rostHud();if(!ROST.joined)return;
+  for(const k of ['ty','ruda']){const ch=ROST.ch[k];if(!ch||!ch.alive)continue;
+    if(ch===player){if(CUR!=='baza')ch.fat=Math.min(130,(ch.fat||0)+.0022*ts);else ch.fat=Math.max(0,ch.fat-.004*ts);
+      if(ch.fat>=100){ch.exh=true;ch.sta=Math.min(ch.sta,ch.staMax*.3);if(!ROST.warn[k+'100']){ROST.warn[k+'100']=1;log(`${ch.key==='ty'?'Jesteś':'Ruda jest'} wykończon${ch.key==='ruda'?'a':'y'} — ledwo idziesz. Wróć do bazy i zamień się.`,'hit');}}
+      else if(ch.fat>=70){if(!ROST.warn[k+'70']){ROST.warn[k+'70']=1;log('Zmęczenie rośnie. Wkrótce trzeba będzie odpocząć w bazie.');}}
+      if(ch.fat<60){ROST.warn[k+'70']=0;ROST.warn[k+'100']=0;}continue;}
+    const j=ROST.job&&ROST.job.who===k?ROST.job:null,want=(ch.rs==='sleep'?ch.fat>12:ch.fat>=65)?'sleep':j?'work':'idle';
+    if(ch.rs!==want){ch.rs=want;if(want==='sleep'&&CUR==='baza')log(`${lbl(ch)} ledwo stoi na nogach i idzie spać.`);}
+    ch.fat=Math.max(0,ch.fat-(want==='sleep'?.022:want==='idle'?.012:.004)*ts);
+    if(j&&want==='work'){j.t+=ts;if(j.t>=j.dur){const d=JOBS[j.id];ROST.job=null;let lost=0;if(d.out)for(const [it,q] of d.out)lost+=addItem(STASH,it,q);if(d.fuel)BASE.fuel=Math.min(100,BASE.fuel+d.fuel);
+      log(`${lbl(ch)} skończył${ch.key==='ruda'?'a':''}: ${d.n}.${d.out?(lost?' Skrytka pełna — część przepadła.':' Wynik leży w skrytce (szafki pod ścianą).'):''}`,'hit');sfx('misja_ok',ch.x,ch.y,ch.z,.5);updQuest();}}}
+}
+function rosAI(ch,ts){
+  ch.moving=false;if(dlgOpen&&dlgCh===ch){ch.dir=dirTo(player.x-ch.x,player.y-ch.y);return;}
+  if(ch.rsPrev!==ch.rs){ch.rsPrev=ch.rs;const s=rostSpot(ch);ch.spot=freeNear(s[0],s[1]);}
+  if(!ch.spot)return;const d=Math.hypot(ch.spot[0]-ch.x,ch.spot[1]-ch.y);
+  if(d>2.5&&ch.rs!=='sleep'||d>2.5&&ch.stance!=='prone'||d>8){if(canStand(ch))setStance(ch,'stand');ch.gait='walk';if(!goTo(ch,ch.spot[0],ch.spot[1],SPEED.walk*.7,ts)){ch.stuck=(ch.stuck||0)+ts;if(ch.stuck>150){ch.stuck=0;ch.x=ch.spot[0];ch.y=ch.spot[1];}}return;}
+  if(ch.rs==='sleep'){setStance(ch,'prone');ch.dir=2;}
+  else{setStance(ch,'stand');if(ch.rs==='work'){ch.dir=dirTo(181-ch.x,22-ch.y);ch.spk=(ch.spk||0)-ts;if(ch.spk<=0){ch.spk=30+rnd()*50;tickSparks(181,26,12,[0,0,1],5);if(rnd()<.3)sfx('lom_zamach',ch.x,ch.y,ch.z,.15);}}else if(Math.hypot(player.x-ch.x,player.y-ch.y)<40)ch.dir=dirTo(player.x-ch.x,player.y-ch.y);}
+}
+function rostGate(){if(!ROST.joined||CUR!=='baza')return;const o=rostOther();
+  if(player.fat>=100&&o&&o.alive&&o.fat<70){const ob=player;log(`${ob.key==='ty'?'Jesteś':'Ruda jest'} wykończon${ob.key==='ruda'?'a':'y'} — wyprawę przejmuje ${lbl(o)}.`,'hit');rostSwitch(o,true);}
+  ROST.warn={};}
+function rostNode(id){const ch=dlgCh,f=Math.round(ch.fat||0),nm=lbl(ch),fem=ch.key==='ruda';
+  const j=ROST.job&&ROST.job.who===ch.key?ROST.job:null;
+  if(id==='start')return {t:ch.rs==='sleep'?'*chrr…* '+nm+' śpi głęboko. Zmęczenie: '+f+'%.':j?nm+': pracuję nad „'+JOBS[j.id].n+'” ('+Math.round(j.t/j.dur*100)+'%). Zmęczenie: '+f+'%.':(fem?'Hej. Jestem do dyspozycji. ':'Czekam w bazie. ')+'Zmęczenie: '+f+'%.',
+    o:[[fem?'Zagraj Rudą.':'Zagraj tą postacią.','switch'],...(ROST.job?(j?[['Przerwij pracę.','jobx']]:[]):[['Zleć pracę.','jobs']]),['Idź odpocznąć.','rest'],['Bywaj.','bye']]};
+  if(id==='jobs')return {t:'Co zlecić? Materiały pobiorę z twojego plecaka.',o:[...Object.keys(JOBS).map(k=>[JOBS[k].n+' ('+costTxt(JOBS[k])+')','job:'+k]),['Wróć.','start']]};
+  if(id.startsWith('job:')){const k=id.slice(4),ok=rostJobStart(ch,k);return {t:ok?'Dobra, biorę się do tego. Wynik trafi do skrytki.':'Brakuje materiałów w twoim plecaku: '+costTxt(JOBS[k])+'.',o:[['Dzięki.','start']]};}
+  if(id==='jobx'){const jj=ROST.job;ROST.job=null;if(jj)for(const [it,q] of JOBS[jj.id].cost)addItem(player.inv,it,q);return {t:'Przerwane. Zwracam materiały.',o:[['Dzięki.','start']]};}
+  if(id==='rest'){ch.fat=Math.max(0,ch.fat);ch.rs='sleep';return {t:'Dobra, kładę się. Obudź mnie, jak będziesz mnie potrzebować.',o:[['Śpij dobrze.','bye']]};}
+  if(id==='switch'){const tg=ch;return {t:'Zamiana…',on:()=>setTimeout(()=>rostSwitch(tg),0),o:[['…','bye']]};}
+  return {t:'…',o:[['Bywaj.','bye']]};}
+function openDlgRos(ch){DCUR=new Proxy({},{get:(o,k)=>()=>rostNode(k)});dlgOpen=true;dlgCh=ch;for(const k in keys)keys[k]=false;mgHeld=false;
+  document.getElementById('dlgImg').src=ASSET+(ch.key==='ruda'?'portret_ruda.jpg':'portret_przybysz.jpg');document.getElementById('dlgName').textContent=lbl(ch).toUpperCase();dlgEl.hidden=false;dlgNode('start');}
+
+function rostHud(){let el=document.getElementById('rost');if(!ROST.joined||!player||!player.alive){if(el)el.hidden=true;return;}
+  if(!el){el=document.createElement('div');el.id='rost';el.style.cssText='position:fixed;left:12px;bottom:58px;z-index:20;background:rgba(10,12,10,.72);border:1px solid #6a7a5a;color:#d8e0c8;font:12px/1.35 monospace;padding:4px 8px;border-radius:3px;pointer-events:none';document.body.appendChild(el);}
+  const f=Math.round(player.fat||0),o=rostOther(),st=o?(o.rs==='sleep'?'śpi':o.rs==='work'?'pracuje':'czeka'):'';
+  el.hidden=false;el.innerHTML=`<b>${lbl(player)}</b> · zmęczenie <span style="color:${f>=100?'#ff6a4a':f>=70?'#e8c060':'#9fd07a'}">${f}%</span>`+(o?`<br>${lbl(o)}: ${st}, ${Math.round(o.fat||0)}%`:'');}
+
 function tintHunter(n){if(n==='torso'||n==='armL'||n==='armR'||n==='legL'||n==='legR'||n==='head')return (c,k)=>{const h=((k*2654435761)>>>13)%7;return h<2?tintTo(c,74,84,48):h<4?tintTo(c,92,78,52):h<5?tintTo(c,56,64,40):tintTo(c,82,88,58);};return null;}
 
 loadAssets().then(()=>{reset();ready=true;document.getElementById('loading').hidden=true;if(titleOpen)titleReady();requestAnimationFrame(frame);}).catch(e=>{tStart.textContent='Błąd wczytywania';document.getElementById('loading').textContent='Nie udało się wczytać grafiki: '+e.message;});
