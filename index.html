@@ -1275,8 +1275,8 @@ function enemyKit(ch){
 // player inventory and equipment
 function playerKit(){
   player.inv=mkGrid(14,9,'Plecak');player.eq={head:null,body:null,outer:null,hands:null,melee:{id:'kitchen_knife',q:1},light:{id:'strap_light',q:1}};
-  for(const [id,q] of [['rifle',1],['shotgun',1],['ammo_762',30],['minigun',1],['bazooka',1],['gearrifle',1],['rocket',6],['energy_cell',12],['ammo_762',40],['ammo_shell',10],['grenade',2],['molotov',2],['charge',1],['bandage',2],['water_bottle',1],['canned_food',1]])addItem(player.inv,id,q);
-  initStats(player);
+  for(const [id,q] of [['rifle',1],['shotgun',1],['ammo_762',30],['minigun',1],['bazooka',1],['gearrifle',1],['rocket',6],['energy_cell',12],['ammo_762',40],['ammo_shell',10],['grenade',2],['molotov',2],['charge',1],['android_arm',1],['bandage',2],['water_bottle',1],['canned_food',1]])addItem(player.inv,id,q);
+  initStats(player);player.armChg=4;player.grip=false;
   player.tb=37;player.bleed=0;player.wet=0;player.food=0;player.drunk=0;player.steady=0;player.warmT=0;
 }
 function insulation(ch){let s=0;for(const k of ['head','body','outer','hands']){const e=ch.eq&&ch.eq[k];if(e)s+=IT[e.id].cloth.ins;}return Math.min(.82,s);}
@@ -1438,7 +1438,7 @@ function playerFire(bx,by){if(player&&player.climb)return;
   if(w.gun&&!player.canShoot){log('Broń dwuręczna: jedną ręką nie strzelisz. Weź nóż (6) albo granat.');return;}
   if(!w.gun&&handOf(player)<0&&w.id!=='melee'){log('Bez rąk nic nie rzucisz.');return;}
   if(player.gait==='run'&&player.moving&&w.gun){log('W biegu nie strzelisz celnie. Puść Shift.');return;}
-  if(w.id==='melee'){meleeAttack(T);return;}
+  if(w.id==='melee'){if(player.grip&&armEq())armBeam(T);else{player.grip=false;meleeAttack(T);}return;}
   if(w.heavy){heavyFire(w,T);return;}
   const inv=player.inv,need={rifle:['rifle','ammo_762','karabinu','nabojów 7,62'],shotgun:['shotgun','ammo_shell','strzelby','śrutu'],grenade:[null,'grenade',null,'granatów'],charge:[null,'charge',null,'ładunków'],molotov:[null,'molotov',null,'mołotowów']}[w.id];
   if(need[0]&&!countItem(inv,need[0])){log(`Nie masz ${need[2]} w plecaku.`);cool=20;return;}
@@ -2311,7 +2311,7 @@ function drawFx(){
   ctx.save();ctx.globalCompositeOperation='lighter';
   for(const s of fire){const a=Math.max(0,s.a);ctx.fillStyle=`rgba(255,${(60+a*150)|0},${(a*a*60)|0},${a*.42})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();}
   for(const f of flashes){const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r);g.addColorStop(0,`rgba(255,220,150,${f.a})`);g.addColorStop(1,'rgba(255,140,40,0)');ctx.fillStyle=g;ctx.fillRect(f.x-f.r,f.y-f.r,f.r*2,f.r*2);}
-  for(const t of tracers){ctx.strokeStyle=`rgba(255,226,150,${t.life/7})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(t.a[0],t.a[1]);ctx.lineTo(t.b[0],t.b[1]);ctx.stroke();}
+  for(const t of tracers){if(t.c){ctx.strokeStyle=`rgba(90,190,255,${Math.min(1,t.life/10)})`;ctx.lineWidth=3;ctx.shadowColor='#6cf';ctx.shadowBlur=10;}else{ctx.strokeStyle=`rgba(255,226,150,${t.life/7})`;ctx.lineWidth=1;}ctx.beginPath();ctx.moveTo(t.a[0],t.a[1]);ctx.lineTo(t.b[0],t.b[1]);ctx.stroke();ctx.shadowBlur=0;}
   ctx.restore();
   ctx.save();ctx.globalAlpha=.022;ctx.translate((rnd()*128)|0,(rnd()*128)|0);ctx.fillStyle=grain;ctx.fillRect(-128,-128,BW+128,BH+128);ctx.restore();
   drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawEyes();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawCorpseMarks();drawBubbles();drawInteract();
@@ -2319,12 +2319,12 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={get TYPES(){return TYPES},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={get TYPES(){return TYPES},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
 function log(m,cls){const d=document.createElement('div');d.textContent='• '+m;if(cls)d.className=cls;logEl.appendChild(d);while(logEl.children.length>5)logEl.removeChild(logEl.firstChild);[...logEl.children].forEach((c,i,a)=>{if(i<a.length-2&&c.className!=='hit')c.className='old';});}
-function setW(i){const was=cur;cur=i;try{if(player&&ready&&i!==was&&WEAP[i]&&WEAP[i].gun){sfx('bron_wyciagniecie',player.x,player.y,player.z,.6);if(modsOf(WEAP[i].id).rail==='laser')setTimeout(()=>sfx('laser_wlacz',player.x,player.y,player.z,.5),350);}}catch(e){}document.querySelectorAll('#weapons button').forEach(b=>b.classList.toggle('on',+b.dataset.w===i));}
+function setW(i){const was=cur;cur=i;if(i!==5&&player)player.grip=false;try{if(player&&ready&&i!==was&&WEAP[i]&&WEAP[i].gun){sfx('bron_wyciagniecie',player.x,player.y,player.z,.6);if(modsOf(WEAP[i].id).rail==='laser')setTimeout(()=>sfx('laser_wlacz',player.x,player.y,player.z,.5),350);}}catch(e){}document.querySelectorAll('#weapons button').forEach(b=>b.classList.toggle('on',+b.dataset.w===i));}
 document.querySelectorAll('#weapons button').forEach(b=>b.addEventListener('click',()=>setW(+b.dataset.w)));
 // ================= inventory and loot window (grid, drag and drop, rotate with R) =================
 const invEl=document.getElementById('inv'),gPl=document.getElementById('gPlayer'),gCo=document.getElementById('gCont'),paneCont=document.getElementById('paneCont'),infoEl=document.getElementById('itemInfo'),slotsEl=document.getElementById('slots');
@@ -2463,7 +2463,7 @@ document.getElementById('bInvClose').addEventListener('click',closeUI);
 document.getElementById('bInv').addEventListener('click',()=>{if(!ready)return;uiOpen?closeUI():openUI(null);});
 // weapon buttons show what is left
 function updAmmoUI(){
-  if(!player||!player.inv)return;const g=player.inv,lab={0:['Karabin',g=>countItem(g,'rifle')&&player.mag?`${player.mag.rifle}/${capOf('rifle')}+${countItem(g,'ammo_762')}`:'–'],1:['Strzelba',g=>countItem(g,'shotgun')&&player.mag?`${player.mag.shotgun}/${capOf('shotgun')}+${countItem(g,'ammo_shell')}`:'–'],2:['Granat',g=>countItem(g,'grenade')],3:['Ładunek',g=>countItem(g,'charge')],4:['Mołotow',g=>countItem(g,'molotov')],5:['Wręcz',()=>player.eq.melee?'':'(pięści)'],6:['Działko',g=>countItem(g,'minigun')?countItem(g,'ammo_762'):'–'],7:['Bazooka',g=>countItem(g,'bazooka')?countItem(g,'rocket'):'–'],8:['Zębaty',g=>countItem(g,'gearrifle')?countItem(g,'energy_cell'):'–']};
+  if(!player||!player.inv)return;const g=player.inv,lab={0:['Karabin',g=>countItem(g,'rifle')&&player.mag?`${player.mag.rifle}/${capOf('rifle')}+${countItem(g,'ammo_762')}`:'–'],1:['Strzelba',g=>countItem(g,'shotgun')&&player.mag?`${player.mag.shotgun}/${capOf('shotgun')}+${countItem(g,'ammo_shell')}`:'–'],2:['Granat',g=>countItem(g,'grenade')],3:['Ładunek',g=>countItem(g,'charge')],4:['Mołotow',g=>countItem(g,'molotov')],5:['Wręcz',()=>armEq()?`⚡${player.armChg||0}/${ARM_MAX}${player.grip?' ✋✋':''}`:player.eq.melee?'':'(pięści)'],6:['Działko',g=>countItem(g,'minigun')?countItem(g,'ammo_762'):'–'],7:['Bazooka',g=>countItem(g,'bazooka')?countItem(g,'rocket'):'–'],8:['Zębaty',g=>countItem(g,'gearrifle')?countItem(g,'energy_cell'):'–']};
   document.querySelectorAll('#weapons button').forEach(b=>{const i=+b.dataset.w,L=lab[i];if(!L)return;b.lastChild.textContent=`${L[0]} ${L[1](g)}`;});
 }
 
@@ -2571,7 +2571,8 @@ addEventListener('keydown',e=>{
   else if(k==='f')interact();
   else if(k==='l')toggleLight();
   else if(k==='h')throwTorch();
-  else if(k==='t'){if(ready&&player.alive&&WEAP[cur].gun)startReload(WEAP[cur].id);}
+  else if(k==='t'){if(ready&&player.alive&&WEAP[cur].gun)startReload(WEAP[cur].id);else if(ready&&player.alive&&WEAP[cur].id==='melee'&&armEq())armGrip(!player.grip);}
+  else if(k==='y'){if(ready&&player.alive&&armEq())armSwap();}
   else if(k==='n'){TIME.h=(TIME.h+2)%24;log(`Czas: ${fmtTime()}.`);}
   else if(k==='q')rotateView(-1);
   else if(k==='e')rotateView(1);
@@ -3823,7 +3824,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.11';
+const GAME_VERSION='0.15.12';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4333,6 +4334,36 @@ NEWIC.hunter_cloak=ASSET+'przedmioty/hunter_cloak.png';NEWIC_SZ.hunter_cloak=[2,
 // cyborg's signature item: cybernetic MMA gloves (hands slot). With no melee weapon equipped they turn fists into a strong strike.
 // Obtained from the cyborg: quest reward or loot from her body (hook in the cyborg NPC when she is added).
 Object.assign(IT,{cyber_mma_gloves:{n:'Cybernetyczne rękawice MMA',c:'Ubranie',d:'Beznapalcowe rękawice z wzmocnionymi knykciami i zielonymi obwodami. Zakłada się na dłonie. Bez broni białej w ręku ciosy pięścią są znacznie mocniejsze (kick-boxerski styl cyborga) i wzmacniają chwyt.',cloth:{slot:'hands',ins:.05,steady:true},fist:{dmg:30,reach:5.5,snd:'wrecz'}}});
+Object.assign(IT,{android_arm:{n:'Ręka androida',c:'Broń biała',d:'Odcięta ręka androida z własnym zasilaniem. W melee slocie służy jak ciężka pałka. Gdy jest naładowana: T — chwyć jej dłoń drugą ręką (oburącz) i wciskaj palcem spust w dłoni — z dłoni strzela niebieski promień (po jednym ładunku na strzał, pełne zasilanie = 4 strzały). Y — wymień zasilanie (zużywa ogniwo energetyczne). Pusta nadal bije jak pałka albo można ją wyrzucić.',melee:{dmg:30,reach:7,snd:'lom'}}});
+Object.assign(WT,{android_arm:3.2});
+NEWIC.android_arm=ASSET+'przedmioty/android_arm.png';NEWIC_SZ.android_arm=[2,2];
+const ARM_MAX=4;
+function armEq(){return player&&player.eq&&player.eq.melee&&player.eq.melee.id==='android_arm';}
+function armLog(){updAmmoUI();}
+function armGrip(on){
+  if(!armEq()){player.grip=false;return;}
+  if(on&&!player.canShoot){log('Do chwytu oburącz potrzebujesz obu rąk.');return;}
+  if(on&&(player.armChg||0)<=0){if(!armSwap(true))return;}
+  player.grip=!!on;log(on?`Chwytasz dłoń androida oburącz. Promień gotowy (${player.armChg}/${ARM_MAX}). LPM — strzał, T — puść.`:'Puszczasz dłoń androida — znów trzymasz ją jak pałkę.');armLog();
+}
+function armSwap(quiet){
+  if(!armEq()){return false;}
+  if(!takeItem(player.inv,'energy_cell',1)){log('Brak ogniwa energetycznego do wymiany zasilania.');return false;}
+  const old=player.armChg||0;player.armChg=ARM_MAX;sfx('podniesienie',player.x,player.y,player.z,.6);
+  log(old>0?`Wymieniasz zasilanie (zostało ${old}) — pełne: ${ARM_MAX}/${ARM_MAX}.`:`Nowe ogniwo w ręce androida: ${ARM_MAX}/${ARM_MAX}.`);armLog();return true;
+}
+function armBeam(T){
+  if(!armEq()){player.grip=false;return;}
+  if(!player.canShoot){player.grip=false;log('Bez obu rąk nie utrzymasz dłoni androida.');return;}
+  if((player.armChg||0)<=0){log('Zasilanie wyczerpane. Y — wymień ogniwo, albo bij nią jak pałką.');sfx('bron_pusta',player.x,player.y,player.z,.7);player.grip=false;cool=20;return;}
+  if(player.gait==='run'&&player.moving){log('W biegu nie wycelujesz. Puść Shift.');cool=10;return;}
+  player.armChg--;const M=muzzle(player);player.dir=dirTo(T[0]-player.x,T[1]-player.y);cool=34;
+  const p=proj(...M),sv=shiver();noise(player.x,player.y,player.z,NOISE.rifle*.9,player);noise(T[0],T[1],T[2],NOISE.impact,null);
+  flashes.push({x:p[0],y:p[1],r:30,a:.95});sfx('laser_wlacz',player.x,player.y,player.z,.9);
+  fireBullet(player,M,T,.002+sv*.004,85,3.2,.5);const tr=tracers[tracers.length-1];if(tr){tr.c=1;tr.life=16;}
+  shake+=1.4;player.recoil=8;
+  if(player.armChg<=0){player.grip=false;log('Ostatni strzał — zasilanie ręki wyczerpane.','hit');}else log(`Promień! Ładunki: ${player.armChg}/${ARM_MAX}.`);armLog();
+}
 Object.assign(WT,{cyber_mma_gloves:.6});
 NEWIC.cyber_mma_gloves=ASSET+'przedmioty/cyber_mma_gloves.png';NEWIC_SZ.cyber_mma_gloves=[1,1];
 const HUNT_WP=[[70,55],[170,40],[280,70],[400,45],[500,80],[40,150],[30,260],[45,380],[25,480],[120,100]];
