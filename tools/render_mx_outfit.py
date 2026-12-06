@@ -7,7 +7,9 @@ for n, (nf, k) in SET.items():
     elif k == 1: ph = [0]
     elif n == 'rifle_crouch_walk': ph = [i * nf // k for i in range(k)]
     else: ph = sorted({round(i * (nf - 1) / (k - 1)) for i in range(k)})
-    d = f'{OUT}/{n}'; os.makedirs(d, exist_ok=True)
+    d = f'{OUT}/{n}'
+    if os.path.exists(d + '/.done'): continue
+    os.makedirs(d, exist_ok=True)
     env = dict(os.environ, PARTS='1', MX=f'mag/mixamo/{n}.fbx', ANIM='mx', DIRS='0,1,2,3,4,5,6,7', HR_SS='3', PHASES=','.join(map(str, ph)))
     subprocess.run(['python3', 'tools/render_rig.py', RIG, d], env=env, capture_output=True)
-    print('done', n, ph, flush=True)
+    open(d + '/.done', 'w').close(); print('done', n, ph, flush=True)
