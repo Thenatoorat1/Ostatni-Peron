@@ -1477,7 +1477,7 @@ function heavyFire(w,T){
   else{flashes.push({x:p[0],y:p[1],r:34,a:1});sfx('bazooka',player.x,player.y,player.z,1);const t=14;grenades.push({x:M[0],y:M[1],z:M[2],vx:(T[0]-M[0])/t,vy:(T[1]-M[1])/t,vz:(T[2]-M[2])/t+.5*G*t,fuse:t+3,rocket:1});shake+=2.4;player.recoil=12;}
 }
 function meleeAttack(T){
-  const hand=handOf(player);let e=player.eq.melee,md=e?IT[e.id].melee:{dmg:10,reach:5,snd:'wrecz'};if(hand<0){md={dmg:7,reach:5,snd:'wrecz'};}cool=30*(player.exh?1.6:1);
+  const hand=handOf(player);let e=player.eq.melee,md=e?IT[e.id].melee:{dmg:10,reach:5,snd:'wrecz'};if(!e&&player.eq.hands&&IT[player.eq.hands.id].fist)md=IT[player.eq.hands.id].fist;if(hand<0){md={dmg:7,reach:5,snd:'wrecz'};}cool=30*(player.exh?1.6:1);
   if(player.sta<6){log('Brak sił na cios.');cool=20;return;}player.sta=Math.max(0,player.sta-8);md=Object.assign({},md,{dmg:md.dmg*(1+(player.st.str-4)*.06)*(player.exh?.7:1)});
   player.dir=dirTo(T[0]-player.x,T[1]-player.y);player.recoil=9;sfx(md.snd+'_zamach',player.x,player.y,player.z,.7);
   const a=Math.atan2(T[1]-player.y,T[0]-player.x);let best=null,bd=1e9;
@@ -3823,7 +3823,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.10';
+const GAME_VERSION='0.15.11';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4330,6 +4330,11 @@ Object.assign(IT,{
   hunter_cloak:{n:'Płaszcz myśliwego',c:'Ubranie',d:'Ghillie z pasków płótna, juty i gałązek. Zakłada się na wierzch. Maskuje: wrogowie widzą cię z ok. 1/3 bliższej odległości, a w bezruchu (stojąc lub kucając) jeszcze mniej. Kroki są o 40% cichsze, pająki łatwiej cię mijają (psy i tak wyczują zapach). Do tego mniej przemakasz.',cloth:{slot:'outer',ins:.16,rain:.55,camo:.68,still:.7,quiet:.6}}});
 Object.assign(WT,{hunter_map:.05,hunter_cloak:1.6});
 NEWIC.hunter_cloak=ASSET+'przedmioty/hunter_cloak.png';NEWIC_SZ.hunter_cloak=[2,2];
+// cyborg's signature item: cybernetic MMA gloves (hands slot). With no melee weapon equipped they turn fists into a strong strike.
+// Obtained from the cyborg: quest reward or loot from her body (hook in the cyborg NPC when she is added).
+Object.assign(IT,{cyber_mma_gloves:{n:'Cybernetyczne rękawice MMA',c:'Ubranie',d:'Beznapalcowe rękawice z wzmocnionymi knykciami i zielonymi obwodami. Zakłada się na dłonie. Bez broni białej w ręku ciosy pięścią są znacznie mocniejsze (kick-boxerski styl cyborga) i wzmacniają chwyt.',cloth:{slot:'hands',ins:.05,steady:true},fist:{dmg:30,reach:5.5,snd:'wrecz'}}});
+Object.assign(WT,{cyber_mma_gloves:.6});
+NEWIC.cyber_mma_gloves=ASSET+'przedmioty/cyber_mma_gloves.png';NEWIC_SZ.cyber_mma_gloves=[1,1];
 const HUNT_WP=[[70,55],[170,40],[280,70],[400,45],[500,80],[40,150],[30,260],[45,380],[25,480],[120,100]];
 function spawnHunter(){if(CUR!=='ulica'||HUNT.dead||chars.some(c=>c.hunter))return;
   const wp=HUNT_WP.filter(p=>freeAt(p[0],p[1]));if(!wp.length)return;const s=wp[(rnd()*wp.length)|0];
