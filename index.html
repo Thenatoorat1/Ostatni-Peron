@@ -440,9 +440,9 @@ function addMx(T,mj,mc,mg,sfx=''){
   const dec=e=>{if(!e)return null;const r=[e[0],e[1],e[2],e[3]],col=cut(mc,r),g=cut(mg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
     let su=0,sv=0,sd=0,sz=0,c=0;for(let k=0;k<n;k++){if(!col[k])continue;const v=g[k];dep[k]=(v&255)/2-64;zh[k]=((v>>8)&255)/4;su+=k%r[2];sv+=(k/r[2])|0;sd+=dep[k];sz+=zh[k];c++;}
     return {ox:e[4],oy:e[5],w:r[2],h:r[3],col,dep,zh,cu:su/c,cv:sv/c,md:sd/c,mz:sz/c};};
-  const NP0=T.NP,list=[],PFX={walk:'mx',idle:'mxi',run:'mr',sneak:'ms',fire:'mf',reload:'mrl',death:'md'},cnt={};
-  for(const nm in PFX){const m=mj.sets[nm];if(!m)continue;cnt[nm]=m.n;for(let k=0;k<m.n;k++)list.push([m,k,PFX[nm]+(nm==='idle'?'':k)+sfx]);}
-  const NP2=NP0+list.length,pn=mj.parts;T.mxCnt=cnt;
+  const NP0=T.NP,list=[],PFX={walk:'mx',idle:'mxi',run:'mr',sneak:'ms',fire:'mf',reload:'mrl',death:'md',pcrawl:'mpc',pidle:'mpi',pfire:'mpf',caim:'mca',climb:'mcl',dback:'mdb'},SING={idle:1,pidle:1,caim:1},cnt={};
+  for(const nm in PFX){const m=mj.sets[nm];if(!m)continue;cnt[nm]=m.n;for(let k=0;k<m.n;k++)list.push([m,k,PFX[nm]+(SING[nm]?'':k)+sfx]);}
+  const NP2=NP0+list.length,pn=mj.parts;T.mxCnt=Object.assign(T.mxCnt||{},cnt);
   list.forEach((q,i)=>{T.P[q[2]]=NP0+i;T.poseNames.push(q[2]);});
   const mxF=[],mxO=[];
   for(let d=0;d<8;d++)list.forEach(([m,k],i)=>{const im=pn.map((n,j)=>dec(m.frames[d*m.n+k][j]));mxF[d*list.length+i]=T.defs.map(df=>im[pn.indexOf(df.name)]);const r=im[pn.indexOf('rifle')],o=r?{w_rifle:r,w_shotgun:r}:{};
@@ -453,7 +453,7 @@ function addMx(T,mj,mc,mg,sfx=''){
     for(let q=0;q<NP0;q++)js[q]=T.setJ[st][q];
     list.forEach(([m,k],i)=>{const J=m.joints[k],o={};for(const n of ['head','armL','armR','legL','legR','torsoC','handL','handR'])if(J[n])o[n]=J[n];js[NP0+i]=Object.assign({},T.setJ[st][0],o);});
     T.sets[st]=fs;T.ovl[st]=os;T.setJ[st]=js;}
-  T.NP=NP2;T.frames=T.sets.rifle;T.joints=T.setJ.rifle;T.mxN=cnt.walk||0;
+  T.NP=NP2;T.frames=T.sets.rifle;T.joints=T.setJ.rifle;if(cnt.walk)T.mxN=cnt.walk;
 }
 async function loadAssets(){
   const [wj,cj,ground,wc,wg,cc,cg,wm]=await Promise.all([
@@ -493,6 +493,7 @@ async function loadAssets(){
     TYPES[key]=T;
   }
   try{const mj=await fetch(ASSET+'chars_mx.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_color.png'),loadPix(ASSET+'chars_mx_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx',e);}
+  try{const mj=await fetch(ASSET+'chars_mx_x.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_x_color.png'),loadPix(ASSET+'chars_mx_x_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx_x',e);}
   for(const [sf,fn] of [['k','k'],['p','p'],['c','c']]){try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES.ty,mj,mc,mg,sf);}catch(e){}}
   deriveHeavy();
 }
@@ -1740,13 +1741,13 @@ function playerLook(ch){
   ch.ovlN=L;
 }
 function mxPose(ch){
-  if(!(MXON&&ch===player&&ch.T.mxN&&ch.aset==='rifle'))return null;const P0=ch.T.P,C=ch.T.mxCnt,eq=ch.eq||{},sf=eq.outer&&eq.outer.id==='raincoat'?'p':eq.outer&&eq.outer.id==='hunter_cloak'?'c':eq.body&&eq.body.id==='jacket'?'k':'',P=new Proxy(P0,{get:(o,n)=>(sf&&o[n+sf]!==undefined)?o[n+sf]:o[n]}),L=(n,k)=>P[n+Math.max(0,Math.min(C[{mr:'run',ms:'sneak',mf:'fire',mrl:'reload',md:'death',mx:'walk'}[n]]-1,Math.floor(k)))];
-  if(!ch.alive)return ch.deathSeq==='P'||!C.death?null:L('md',ch.dying/3);
-  if(ch.climb)return null;
-  if(ch.stance==='prone')return null;
+  if(!(MXON&&ch===player&&ch.T.mxN&&ch.aset==='rifle'))return null;const P0=ch.T.P,C=ch.T.mxCnt,eq=ch.eq||{},sf=eq.outer&&eq.outer.id==='raincoat'?'p':eq.outer&&eq.outer.id==='hunter_cloak'?'c':eq.body&&eq.body.id==='jacket'?'k':'',P=new Proxy(P0,{get:(o,n)=>(sf&&o[n+sf]!==undefined)?o[n+sf]:o[n]}),L=(n,k)=>P[n+Math.max(0,Math.min(C[{mr:'run',ms:'sneak',mf:'fire',mrl:'reload',md:'death',mx:'walk',mpc:'pcrawl',mpf:'pfire',mcl:'climb',mdb:'dback'}[n]]-1,Math.floor(k)))];
+  if(!ch.alive)return ch.deathSeq==='P'||!C.death?null:(ch.deathSeq==='B'&&C.dback?L('mdb',ch.dying/3):L('md',ch.dying/3));
+  if(ch.climb)return C.climb?L('mcl',(ch.climb.ph/6)%C.climb):null;
+  if(ch.stance==='prone'){if(!C.pcrawl||P.mpi===undefined)return null;if(ch.recoil>0&&C.pfire)return L('mpf',ch.recoil>5?0:ch.recoil>3?1:ch.recoil>1.5?2:3);return ch.moving&&!ch.back?L('mpc',(ch.anim/(STRIDE.crawl*4/C.pcrawl))%C.pcrawl):P.mpi;}
   if(ch.reload&&C.reload&&ch.stance!=='crouch')return L('mrl',ch.reload.t/ch.reload.dur*C.reload);
   if(ch.recoil>0&&C.fire&&ch.stance==='stand'&&!ch.moving)return L('mf',ch.recoil>5?0:ch.recoil>3?1:ch.recoil>1.5?2:3);
-  if(ch.stance==='crouch'){if(ch.back)return null;return C.sneak?(ch.moving?L('ms',ch.anim/(STRIDE.sneak*4/C.sneak)):P.ms0):null;}
+  if(ch.stance==='crouch'){if(ch.back)return null;return C.sneak?(ch.moving?L('ms',ch.anim/(STRIDE.sneak*4/C.sneak)):(P.mca!==undefined?P.mca:P.ms0)):null;}
   if(ch.moving){if(ch.back)return null;if(ch.gait==='run')return C.run?L('mr',ch.anim/(STRIDE.run*4/C.run)):null;return L('mx',ch.anim/(STRIDE.walk*4/C.walk));}
   ch.legPose=null;return P.mxi!==undefined&&!ch.recoil?P.mxi:null;
 }
@@ -3824,7 +3825,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.15.14';
+const GAME_VERSION='0.15.15';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
