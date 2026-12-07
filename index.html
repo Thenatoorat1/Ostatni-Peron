@@ -2512,7 +2512,7 @@ function showInfo(id,q){const d=IT[id];let u='';if(d.use){const p=[];if(d.use.he
   if(d.melee)u=`obrażenia ${d.melee.dmg}, zasięg ${d.melee.reach/10} m${d.melee.stealth?', cicha śmierć od tyłu':''}`;
   if(d.light)u=d.light.dyn?`ładowana korbką (przytrzymaj K) · naładowanie ${Math.round(100*((player.charge&&player.charge[id])||0)/d.light.dyn.cap)}%`:d.light.batt?'na baterie':'pali się '+Math.round(d.light.burn/3600)+' min';
   if(MODS[id])u='pasuje do: '+MODS[id].w.map(w=>GUN[w].n.toLowerCase()).join(', ')+(MODS[id].batt?' · na baterie':'');
-  infoEl.innerHTML=`<b>${d.n}</b>${q>1?' ×'+q:''}<span class="cat">${d.c} · ${d.w}×${d.h} · ${(wtOf(id)*(q||1)).toFixed(2).replace(/\.?0+$/,'')} kg</span><p class="meta"><span style="color:${CLS_COL[clsOf(id)]}">Klasa: ${CLS_N[clsOf(id)]}</span> · ${valOf(id)?`wartość ${valOf(id)} kap.${q>1?` (razem ${valOf(id)*q})`:''}`:'nie do sprzedania'}</p><p>${d.d}</p>${u?`<p class="eff">${u}</p>`:''}<p class="hint">${d.use?'Dwuklik: użyj':(d.cloth||d.melee||d.light||MODS[id])?'Dwuklik: załóż':'Dwuklik: przenieś'}</p>`;infoEl.classList.add('on');placeTip();}
+  infoEl.innerHTML=`<b>${d.n}</b>${q>1?' ×'+q:''}<span class="cat">${d.c} · ${d.w}×${d.h} · ${(wtOf(id)*(q||1)).toFixed(2).replace(/\.?0+$/,'')} kg</span><p class="meta"><span style="color:${CLS_COL[clsOf(id)]}">Klasa: ${CLS_N[clsOf(id)]}</span> · ${valOf(id)?`wartość ${valOf(id)} żet.${q>1?` (razem ${valOf(id)*q})`:''}`:'nie do sprzedania'}</p><p>${d.d}</p>${u?`<p class="eff">${u}</p>`:''}<p class="hint">${d.use?'Dwuklik: użyj':(d.cloth||d.melee||d.light||MODS[id])?'Dwuklik: załóż':'Dwuklik: przenieś'}</p>`;infoEl.classList.add('on');placeTip();}
 function quickAct(g,it){
   if(g===player.inv&&GUN[it.id]){openWm(it.id);return;}
   if(g===player.inv){if(useItem(g,it)){refreshUI();return;}if(uiCont){if(!addItem(uiCont.g,it.id,it.q)){g.items.splice(g.items.indexOf(it),1);}refreshUI();}return;}
@@ -3938,7 +3938,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.19.0';
+const GAME_VERSION='0.19.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4347,7 +4347,7 @@ function makeRecipe(r){if(!canMake(r)||!(craftBench||r.field))return;for(const [
 function dismantle(id){const D=DISM[id];if(!D||!(craftBench||D.field)||!takeItem(player.inv,id,1))return;let lost=0;for(const [p,n] of D.parts)lost+=addItem(player.inv,p,n);
   sfx(D.field?'ubranie':'warsztat',player.x,player.y,player.z,.8);gainXP('int',1.5);log(`Rozkładasz: ${IT[id].n} → ${D.parts.map(([p,n])=>IT[p].n+' ×'+n).join(', ')}.${lost?' Część nie zmieściła się w plecaku.':''}`);}
 
-// ---- klasy przedmiotów i ceny (kapsle) — pod handel z kupcami ----
+// ---- klasy przedmiotów i ceny (żetony) — pod handel z kupcami ----
 const CLS_N=['Szmelc','Zwykły','Dobry','Rzadki','Unikat'],CLS_COL=['#8a877d','#e0dac6','#7ccf6a','#5aa8ff','#ffb23a'],CLS_MUL=[.5,1,1.8,3.5,6];
 const CAT_BASE={'Medyczne':14,'Jedzenie':6,'Materiały':5,'Broń biała':18,'Pamiątki':8,'Amunicja':3,'Broń palna':120,'Broń ciężka':300,'Broń energetyczna':400,'Rzucane':25,'Ubranie':30,'Światło':12,'Dodatki do broni':45,'Zioła':4,'Narzędzia':30,'Notatki':2,'Klucze':0,'Misja':0};
 const CAT_CLS={'Broń palna':2,'Broń ciężka':3,'Broń energetyczna':4,'Rzucane':2,'Dodatki do broni':2,'Narzędzia':2,'Notatki':0};
