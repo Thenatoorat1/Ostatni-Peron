@@ -553,6 +553,7 @@ async function loadAssets(){
     TYPES[key]=T;
   }
   {const b=TYPES.ty;if(b&&b.sets)TYPES.ruda=Object.assign({},b,{key:'ruda',name:'Ruda',P:Object.assign({},b.P),poseNames:b.poseNames.slice(),sets:Object.assign({},b.sets),ovl:Object.assign({},b.ovl),setJ:Object.assign({},b.setJ),mxCnt:{}});}
+  for(const [k,nm] of [['kreska','Kreska'],['zawias','Zawias']]){const b=TYPES.ty;if(b&&b.sets)TYPES[k]=Object.assign({},b,{key:k,name:nm,P:Object.assign({},b.P),poseNames:b.poseNames.slice(),sets:Object.assign({},b.sets),ovl:Object.assign({},b.ovl),setJ:Object.assign({},b.setJ),mxCnt:{}});}
   {const b=TYPES.ty;if(b&&b.sets)TYPES.szkielet=Object.assign({},b,{key:'szkielet',name:'Rdzeń',P:Object.assign({},b.P),poseNames:b.poseNames.slice(),sets:Object.assign({},b.sets),ovl:Object.assign({},b.ovl),setJ:Object.assign({},b.setJ),mxCnt:{}});}
   try{const mj=await fetch(ASSET+'chars_mx.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_color.png'),loadPix(ASSET+'chars_mx_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx',e);}
   try{const mj=await fetch(ASSET+'chars_mx_x.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_x_color.png'),loadPix(ASSET+'chars_mx_x_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx_x',e);}
@@ -563,6 +564,7 @@ async function loadAssets(){
   try{deriveHeld(TYPES.ty);}catch(e){console.warn('deriveHeld',e);}
   if(TYPES.szkielet){try{const mj=await fetch(ASSET+'chars_mx_s.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_s_color.png'),loadPix(ASSET+'chars_mx_s_geo.png')]);addMx(TYPES.szkielet,mj,mc,mg);}catch(e){console.warn('chars_mx_s',e);delete TYPES.szkielet;}}
   if(TYPES.ruda){try{const mj=await fetch(ASSET+'chars_mx_r.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_r_color.png'),loadPix(ASSET+'chars_mx_r_geo.png')]);addMx(TYPES.ruda,mj,mc,mg);}catch(e){console.warn('chars_mx_r',e);delete TYPES.ruda;}}
+  for(const [k,fn] of [['kreska','kr'],['zawias','za']]){if(!TYPES[k])continue;try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES[k],mj,mc,mg);}catch(e){console.warn('chars_mx_'+fn,e);delete TYPES[k];}}
   deriveHeavy();
 }
 function resetWorld(){
@@ -1852,7 +1854,7 @@ function deriveHeld(T){ // przedmioty w dłoni (nóż, granat...) przenoszone na
 }
 function setPose(ch){
   if(ch.skel){skelPose(ch);return;}
-  if(ch.ruda){rudaPose(ch);return;}
+  if(ch.ruda||ch.npcmx){rudaPose(ch);return;}
   ch.flip=0;
   if(ch===player){playerLook(ch);const mp=mxPose(ch);if(mp!==null&&mp!==undefined){ch.pose=mp;if(ch.alive){ch.legPose=null;if(ch.stance==='prone')ch.flip=4;}return;}}
   const P=ch.T.P,seq=(names,t)=>P[names[Math.min(names.length-1,Math.floor(t))]];
@@ -2368,7 +2370,7 @@ function drawWorld(){
   for(const ch of chars){const P=proj(ch.x,ch.y,ch.z);ch.ax=Math.round(P[0]);ch.ay=Math.round(P[1]);ch.dd=ch.x+ch.y+ch.z;charShadow(ch);}
   drawPlants();drawMissionSprites();drawLadder();
   for(const ch of chars)if(!charHidden(ch))ring(ch);
-  for(const ch of chars)if(!charHidden(ch)){drawChar(ch);if(ch.camp==='kreska')drawBraid(ch);}
+  for(const ch of chars)if(!charHidden(ch)){drawChar(ch);if(ch.camp==='kreska'&&!ch.npcmx)drawBraid(ch);}
   for(const dp of detached)drawDetached(dp);
   drawFrags();drawTopples();
   for(const c of chunks){const dz=c.dz;for(let j=0;j<c.n;j++){const sx=c.sx[j],sy=Math.round(c.sy[j]-2*dz);if(sy<0||sy>=BH)continue;const p=sy*BW+sx,d=c.dep[j]+dz;if(d>fDep[p]){fDep[p]=d;fCol[p]=c.col[j];fPick[p]=-1;}}}
@@ -4088,8 +4090,8 @@ function drawBoom(){if(!booms.length||!BOOM_IM.complete)return;ctx.save();
 const CAMP0={mouth:[431,136],burn:[435,186],c:[436,178]};let CAMP=JSON.parse(JSON.stringify(CAMP0));
 const campQ={met:false,got:false,story:false,warned:false};let chatT=600,chatI=0,chatSeq=null,barrelLoop=null;
 function spawnCamp(){CAMP=JSON.parse(JSON.stringify(CAMP0));
-  const B=CAMP.burn,k=mkChar('Kreska','zlom',B[0]-13,B[1]+9,0,2,1),z=mkChar('Zawias','zlom',B[0]+13,B[1]+3,0,6,1);
-  for(const c of [k,z]){c.friend=true;c.canShoot=false;c.inv=null;c.voice=0;c.gait='walk';}
+  const B=CAMP.burn,tk=TYPES.kreska&&TYPES.kreska.mxCnt.uwalk?'kreska':'zlom',tz=TYPES.zawias&&TYPES.zawias.mxCnt.uwalk?'zawias':'zlom',k=mkChar('Kreska',tk,B[0]-13,B[1]+9,0,2,1),z=mkChar('Zawias',tz,B[0]+13,B[1]+3,0,6,1);
+  for(const c of [k,z]){c.friend=true;c.canShoot=false;c.inv=null;c.voice=0;c.gait='walk';if(c.T.key==='kreska'||c.T.key==='zawias'){c.npcmx=true;c.aset='rifle';}}
   k.camp='kreska';z.camp='zawias';chars.push(k,z);chatT=420;chatSeq=null;}
 function sayLine(ch,snd,txt){let dur=Math.max(1.6,txt.length*.065);if(SFX[snd]&&!muted){sfx(snd,ch.x,ch.y,ch.z,1);dur=SFX[snd].duration;}
   ch.sayTxt=txt;ch.bubble=dur*60+30;return dur*60;}
@@ -4136,7 +4138,7 @@ function burnBarrel(ts){const o=objs.find(o=>o.name==='Beczka z ogniskiem');if(!
 // how the two look: Zawias has a steel leg, half an arm and half a head; Kreska wears rust-brown leather
 const steelC=c=>{const L=Math.min(255,lumC(c)*1.05+30);return rgbP(L*.84,L*.9,L*1.0+8);};
 const tintTo=(c,R,G,B)=>{const l=lumC(c)/105;return rgbP(R*l,G*l,B*l);};
-function tintFor(ch,pi,im){const n=ch.T.defs[pi].name;
+function tintFor(ch,pi,im){if(ch.npcmx)return null;const n=ch.T.defs[pi].name;
   if(ch.camp==='zawias'){
     if(n==='legL')return c=>steelC(c);
     if(n==='armL')return (c,k)=>im.zh[k]<im.mz+.5?steelC(c):c;
