@@ -281,6 +281,8 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
 #ovl em,#ovl #oState{color:#fff1cc;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
 #ovl .bar{background:rgba(10,9,7,.55);border-color:rgba(0,0,0,.7)}
 #avatar{border-color:rgba(90,87,77,.9)}
+#ovl .vcr{min-width:350px}
+#ovl .vcr .vr,#ovl .vcr #oFlRow{grid-template-columns:86px 1fr 96px}
 #status{pointer-events:none}
 #stance{position:absolute;left:6px;bottom:6px;z-index:6}
 #side2{position:absolute;right:6px;bottom:6px;z-index:6;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -3919,7 +3921,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.18.3';
+const GAME_VERSION='0.18.4';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
