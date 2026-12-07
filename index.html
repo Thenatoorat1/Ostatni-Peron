@@ -240,6 +240,37 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
 #hud kbd{color:#ff5a43;font-family:var(--f-term);margin-right:5px}
 #top h1,#ovl .lbl{font-family:var(--f-term);letter-spacing:.14em}
 
+
+/* ===== nowy dolny pasek: awatar na środku, wskaźniki po bokach ===== */
+#hud{display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;align-items:stretch}
+#wbar{width:100%}
+#weapons{display:flex;gap:6px;width:100%}
+#weapons button{flex:1 1 0;min-width:0;min-height:40px;font-size:13px;line-height:1.05;padding:0 3px;white-space:normal;overflow:hidden}
+#hrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:stretch}
+#hlog{display:flex;flex-direction:column;gap:6px;min-width:0}
+#hlog #log{flex:1 1 auto;height:auto;min-height:84px}
+#stance{display:flex;gap:6px}
+#stance button{display:flex;align-items:center;gap:6px;min-height:40px;padding:2px 10px;font-size:13px}
+#stance button svg{height:30px;width:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+#stance button.on{background:linear-gradient(#7a1d12,#45100a);border-color:#ff6a4a;color:#fff;box-shadow:0 0 10px #ff3b1a99}
+#stance button.on svg{opacity:1;filter:drop-shadow(0 0 4px #ff6a4a)}
+#stance button b{font-weight:700}
+#hlog #side2{display:flex;gap:6px;flex-wrap:wrap}
+#hlog #side2 button{min-height:34px;font-size:14px;padding:0 8px}
+#ovl{position:static;display:grid;grid-template-columns:auto auto auto;grid-template-rows:auto auto auto;gap:4px 12px;align-items:center;justify-content:center;padding:6px 12px;background:rgba(0,0,0,.28);border:2px solid #4a473e;border-radius:8px;box-shadow:inset 0 0 8px #000}
+#ovl .vcl,#ovl .vcr{display:flex;flex-direction:column;gap:3px;min-width:190px}
+#ovl .vr,#ovl #oFlRow{display:grid;grid-template-columns:86px 1fr 78px;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+#ovl .vcl .vr{grid-template-columns:86px 1fr 6px}
+#ovl .bar{grid-column:auto;height:9px}
+#ovl em{grid-column:auto;font-size:14px;text-align:right;white-space:nowrap}
+#ovl span{grid-column:auto}
+#avatar{position:relative;width:94px;height:112px;overflow:hidden;border:3px solid #5a574d;border-radius:8px;background:radial-gradient(circle at 50% 35%,#3a382f,#0d0c09);box-shadow:inset 0 0 12px #000}
+#hudFig{position:absolute;left:50%;top:4px;width:112px;aspect-ratio:228/640;transform:translateX(-50%)}
+#hudFig img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .15s}
+#ovl #oState{grid-column:1/4;text-align:center;font-size:15px}
+#status{position:static;grid-column:1/4;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:28px;pointer-events:auto}
+@media (max-width:1100px){#hrow{grid-template-columns:1fr}#ovl .vcl,#ovl .vcr{min-width:150px}#weapons button{font-size:12px}}
+
 /* pause menu and dialogue window */
 #pause{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(4,4,3,.62);backdrop-filter:blur(2px)}
 #pause .pbox{width:min(420px,calc(100% - 32px));background:linear-gradient(#3b3a35,#22211d);border:3px solid #6c6858;border-radius:10px;box-shadow:0 10px 40px #000,inset 0 0 12px #000;padding:16px 18px;color:#e7dcc0}
@@ -265,22 +296,10 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div id="vig"></div>
     <div id="tip" hidden></div>
     <div id="quest" aria-label="Zadanie"></div>
-    <div id="status" aria-live="polite"></div>
     <div id="talk" hidden><img class="tp" src="assets/portret_kwatermistrz.jpg" alt=""><b>KWATERMISTRZ</b><p></p><button id="talkOk">Dalej</button></div>
     <div id="fade"></div>
     <div id="aimPanel" hidden><div class="lbl" id="aimTitle">CEL</div><p class="ah">Czas stoi. Wybierz, w co strzelasz (klik na liście albo na ciele wroga). Esc: rezygnujesz.</p><div id="aimList"></div><button id="aimNo">Anuluj</button></div>
     <div id="keypad" hidden><div class="lbl">SEJF · SZYFR</div><div id="kpDials"></div><p id="kpHint"></p><div class="kpb"><button id="kpOk">Otwórz</button><button id="kpNo">Odejdź</button></div></div>
-    <div id="ovl" aria-label="Ciało i wykrycie"><div class="lbl">CIAŁO I WYKRYCIE</div>
-      <span>Zdrowie</span><div class="bar"><i id="oHp"></i></div><em id="oHpT"></em>
-      <span>Latarka</span><div class="bar"><i id="oLt"></i></div><em id="oLtT"></em>
-      <div id="oFlRow" style="display:none"><span>Filtr maski</span><div class="bar"><i id="oFl"></i></div><em id="oFlT"></em></div>
-      <span>Kondycja</span><div class="bar"><i id="oSta"></i></div>
-      <span>Obciążenie</span><div class="bar"><i id="oLoad"></i></div><em id="oLoadT"></em>
-      <span>Temperatura</span><div class="bar"><i id="oT"></i></div>
-      <span>Wilgoć</span><div class="bar"><i id="oW"></i></div>
-      <span>Hałas</span><div class="bar"><i id="oN"></i></div>
-      <span>Wykrycie</span><div class="bar"><i id="oD"></i></div>
-      <b id="oState">—</b></div>
     <div id="pause" hidden><div class="pbox"><h2>PAUZA</h2>
       <div class="vol"><label>Głośność ogólna <b id="vMasterT"></b></label><input type="range" id="vMaster" min="0" max="100"></div>
       <div class="vol"><label>Muzyka <b id="vMusicT"></b></label><input type="range" id="vMusic" min="0" max="100"></div>
@@ -314,9 +333,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div id="loading">WCZYTUJĘ GRAFIKĘ…</div>
   </div>
   <div id="hud">
-    <div id="log" aria-live="polite"></div>
-    <div class="grp">
-      <div class="lbl">BROŃ</div>
+    <div id="wbar">
       <div id="weapons">
         <button data-w="0" class="on"><kbd>1</kbd>Karabin</button>
         <button data-w="1"><kbd>2</kbd>Strzelba</button>
@@ -330,27 +347,15 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
         <button data-w="9"><kbd>0</kbd>Pistolet</button>
       </div>
     </div>
-    <div class="grp">
-      <div class="lbl">POSTAWA</div>
-      <div id="stance">
-        <button data-s="stand" class="on"><kbd>C</kbd>Stój</button>
-        <button data-s="crouch"><kbd>C</kbd>Kucnij</button>
-        <button data-s="prone"><kbd>X</kbd>Padnij</button>
-      </div>
-    </div>
-    <div class="grp">
-      <div class="lbl">SYMULACJA</div>
-      <div id="side">
-        <button id="bSlow"><kbd>B</kbd>Zwolnij</button>
-        <button id="bDoor"><kbd>F</kbd>Użyj</button>
-        <button id="bInv"><kbd>I</kbd>Plecak</button>
-        <button id="bWx"><kbd>G</kbd> pogodnie</button>
-        <button id="bReset"><kbd>R</kbd>Od nowa</button>
-      </div>
-    </div>
-    <div class="grp">
-      <div class="lbl">KAMERA I DŹWIĘK</div>
-      <div id="side2" style="display:flex;gap:6px;flex-wrap:wrap">
+    <div id="hrow">
+      <div id="hlog">
+        <div id="stance" aria-label="Postawa postaci">
+          <button data-s="stand" class="on" title="Stój (C)"><svg viewBox="0 0 24 40"><circle cx="12" cy="5" r="3.6"/><path d="M12 9v14M5 13l7-2 7 2M12 23l-5 15M12 23l5 15"/></svg><b>STÓJ</b></button>
+          <button data-s="crouch" title="Kucnij (C)"><svg viewBox="0 0 24 40"><circle cx="9" cy="12" r="3.6"/><path d="M10 16l3 9M5 21l5-4 6 3M13 25l-6 3 1 9M13 25l5 4v8"/></svg><b>KUCNIJ</b></button>
+          <button data-s="prone" title="Padnij (X)"><svg viewBox="0 0 40 24"><circle cx="6" cy="14" r="3.4"/><path d="M10 15h18M28 15l8 2M28 15l7-3M12 15l-2 5M16 18l9 1"/></svg><b>PADNIJ</b></button>
+        </div>
+        <div id="log" aria-live="polite"></div>
+        <div id="side2" style="display:flex;gap:6px;flex-wrap:wrap">
         <button id="bRotL" aria-label="Obróć kamerę w lewo"><kbd>Q</kbd>⟲</button>
         <button id="bRotR" aria-label="Obróć kamerę w prawo"><kbd>E</kbd>⟳</button>
         <button id="bZoomIn" aria-label="Przybliż"><kbd>+</kbd>Zoom</button>
@@ -358,8 +363,28 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
         <button id="bCenter" aria-label="Wróć kamerą do postaci" title="Strzałki / prawy przycisk myszy: rozglądanie się"><kbd>V</kbd>⌖</button>
         <button id="bMute"><kbd>M</kbd>Dźwięk</button>
       </div>
+
+      </div>
+      <div id="ovl" aria-label="Ciało i wykrycie">
+        <div class="vcl"><div class="vr"><span>Temperatura</span><div class="bar"><i id="oT"></i></div><em></em></div><div class="vr"><span>Wilgoć</span><div class="bar"><i id="oW"></i></div><em></em></div><div class="vr"><span>Latarka</span><div class="bar"><i id="oLt"></i></div><em id="oLtT"></em></div><div class="vr"><span>Hałas</span><div class="bar"><i id="oN"></i></div><em></em></div><div class="vr"><span>Wykrycie</span><div class="bar"><i id="oD"></i></div><em></em></div></div>
+        <div id="avatar" title="Ty"><div id="hudFig"></div></div>
+        <div class="vcr"><div class="vr"><span>Zdrowie</span><div class="bar"><i id="oHp"></i></div><em id="oHpT"></em></div><div class="vr"><span>Kondycja</span><div class="bar"><i id="oSta"></i></div><em></em></div><div class="vr"><span>Obciążenie</span><div class="bar"><i id="oLoad"></i></div><em id="oLoadT"></em></div><div id="oFlRow" style="display:none"><span>Filtr maski</span><div class="bar"><i id="oFl"></i></div><em id="oFlT"></em></div></div>
+        <b id="oState">—</b>
+        <div id="status" aria-live="polite"></div>
+      </div>
+      <div id="hrr"></div>
     </div>
-    <div class="grp"><div class="lbl">STAN</div><div id="stats">—</div></div>
+    <div id="legacy" hidden>
+      <div id="side">
+        <button id="bSlow"><kbd>B</kbd>Zwolnij</button>
+        <button id="bDoor"><kbd>F</kbd>Użyj</button>
+        <button id="bInv"><kbd>I</kbd>Plecak</button>
+        <button id="bWx"><kbd>G</kbd> pogodnie</button>
+        <button id="bReset"><kbd>R</kbd>Od nowa</button>
+      </div>
+
+      <div id="stats">—</div>
+    </div>
   </div>
 </div>
 
@@ -2430,9 +2455,11 @@ document.getElementById('wmClose').addEventListener('click',()=>{wmOpen=null;ref
 // figure in the middle: the player's own sprite with what is worn and held
 // figure in the middle: painted portrait, clothing layers shown for what is worn
 const heroFig=document.getElementById('heroFig'),HERO_L=[['base',null],['jacket','body'],['rain','outer','raincoat'],['cloak','outer','hunter_cloak'],['gloves','hands'],['hat','head']];
-for(const [n] of HERO_L){const im=new Image();im.src=`${ASSET}hero_${n}.webp`;im.alt='';im.dataset.l=n;heroFig.appendChild(im);}
-function drawHero(){for(const im of heroFig.children){const h=HERO_L.find(h=>h[0]===im.dataset.l),sl=h[1],e=sl&&player.eq[sl];im.style.opacity=!sl||(e&&(!h[2]||e.id===h[2]||(h[2]==='raincoat'&&e.id!=='hunter_cloak')))?1:0;}
-  heroFig.style.filter=player.alive?'':'grayscale(1) brightness(.6)';}
+const hudFig=document.getElementById('hudFig');
+for(const [n] of HERO_L){for(const f of [heroFig,hudFig]){const im=new Image();im.src=`${ASSET}hero_${n}.webp`;im.alt='';im.dataset.l=n;if(f===hudFig&&n!=='base')im.style.opacity=0;f.appendChild(im);}}
+let hudHeroSig='';
+function drawHero(){for(const im of [...heroFig.children,...hudFig.children]){const h=HERO_L.find(h=>h[0]===im.dataset.l),sl=h[1],e=sl&&player.eq[sl];im.style.opacity=!sl||(e&&(!h[2]||e.id===h[2]||(h[2]==='raincoat'&&e.id!=='hunter_cloak')))?1:0;}
+  heroFig.style.filter=hudFig.style.filter=player.alive?'':'grayscale(1) brightness(.6)';}
 // backpack buttons work on the selected item
 let selIt=null;
 function updBagButtons(){const ok=selIt&&player.inv.items.includes(selIt);if(!ok)selIt=null;document.getElementById('bUse').disabled=!ok;document.getElementById('bSplit').disabled=!(ok&&selIt.q>1);document.getElementById('bTrash').disabled=!ok;document.getElementById('bCraft').disabled=false;document.getElementById('bDism').disabled=!(ok&&DISM[selIt.id]&&(DISM[selIt.id].field||nearBench()));
@@ -4188,7 +4215,7 @@ function lightCharge(){const e=player.eq&&player.eq.light;if(!e)return null;cons
   if(d.dyn)return [(player.charge[e.id]||0)/d.dyn.cap,player.crank?'korbka':''];
   if(d.batt)return [Math.max(0,player.batt)/100,'baterie'];
   if(d.burn)return [player.lightFuel>0?player.lightFuel/d.burn:(player.lightOn?1:0),'paliwo'];return null;}
-function updHealthBars(){const P=player;let hp=0,hp0=0;P.T.defs.forEach((d,i)=>{hp0+=d.hp0;if(P.att[i])hp+=Math.max(0,P.hp[i]);});const f=P.alive?hp/hp0:0;
+function updHealthBars(){const P=player;{const sg=P.alive+'|'+['body','outer','hands','head'].map(k=>P.eq&&P.eq[k]?P.eq[k].id:'').join();if(sg!==hudHeroSig){hudHeroSig=sg;drawHero();}}let hp=0,hp0=0;P.T.defs.forEach((d,i)=>{hp0+=d.hp0;if(P.att[i])hp+=Math.max(0,P.hp[i]);});const f=P.alive?hp/hp0:0;
   ovl.oHp.style.width=f*100+'%';ovl.oHp.style.background=f>.6?'#7fe06a':f>.3?'#e8c060':'#ff4a3a';
   const lost=P.T.defs.filter((d,i)=>!P.att[i]).length;ovl.oHpT.textContent=`${Math.round(f*100)}%${lost?' · brak '+lost+' cz.':''}${P.poison>0?' · jad':''}`;
   {const m=player.eq&&player.eq.head&&player.eq.head.id==='gasmask',f=Math.max(0,player.filter||0);ovl.oFlRow.style.display=m?'contents':'none';if(m){ovl.oFl.style.width=f+'%';ovl.oFl.style.background=f>40?'#b8d850':f>15?'#e8a63a':'#ff4a3a';ovl.oFlT.textContent=f>0?Math.round(f)+'%':'zużyty';}}
@@ -4219,7 +4246,6 @@ function updStatus(ts){if(!player||!player.alive)return;
   if(player.bleed>0){player.bleed-=ts;const t=player.T.pidx.torso;if(t!==undefined&&player.att[t]){player.hp[t]-=.012*ts;if(player.hp[t]<=0)kill(player,[0,0,1]);}
     player.bdrip=(player.bdrip||0)-ts;if(player.bdrip<=0){player.bdrip=22+rnd()*20;spawnP(player.x+(rnd()-.5)*2,player.y+(rnd()-.5)*2,player.z+8,(rnd()-.5)*.2,(rnd()-.5)*.2,0,bloodC(),1,12);}}
   updStatus.k=(updStatus.k||0)+1;if(updStatus.k%8)return;const on=ST_DEF.filter(d=>{try{return d[4]();}catch(e){return false;}});const key=on.map(d=>d[0]).join(',');if(key===stShown)return;stShown=key;
-  {const o=document.getElementById('ovl'),el=document.getElementById('status');if(o&&o.offsetHeight)el.style.top=(o.offsetTop+o.offsetHeight+8)+'px';}
   document.getElementById('status').innerHTML=on.map(([k,l,c,hot])=>`<div class="st${hot?' hot':''}" style="--sc:${c}" title="${l}">${ST_IC[k]}<span>${l}</span></div>`).join('');}
 // corpses (and what is left of them) that can still be searched get a bobbing marker, visible from afar
 function drawCorpseMarks(){const t=performance.now()*.004;ctx.save();
