@@ -499,6 +499,9 @@ async function loadAssets(){
   try{const mj=await fetch(ASSET+'chars_mx_x.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_x_color.png'),loadPix(ASSET+'chars_mx_x_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx_x',e);}
   try{const mj=await fetch(ASSET+'chars_mx_g.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_g_color.png'),loadPix(ASSET+'chars_mx_g_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx_g',e);}
   for(const [sf,fn] of [['k','k'],['p','p'],['c','c'],['k','xk'],['p','xp'],['c','xc'],['k','gk'],['p','gp'],['c','gc']]){try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES.ty,mj,mc,mg,sf);}catch(e){}}
+  try{const mj=await fetch(ASSET+'chars_mx_u.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_u_color.png'),loadPix(ASSET+'chars_mx_u_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx_u',e);}
+  for(const [sf,fn] of [['k','uk'],['p','up'],['c','uc']]){try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES.ty,mj,mc,mg,sf);}catch(e){}}
+  try{deriveHeld(TYPES.ty);}catch(e){console.warn('deriveHeld',e);}
   if(TYPES.szkielet){try{const mj=await fetch(ASSET+'chars_mx_s.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_s_color.png'),loadPix(ASSET+'chars_mx_s_geo.png')]);addMx(TYPES.szkielet,mj,mc,mg);}catch(e){console.warn('chars_mx_s',e);delete TYPES.szkielet;}}
   if(TYPES.ruda){try{const mj=await fetch(ASSET+'chars_mx_r.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_r_color.png'),loadPix(ASSET+'chars_mx_r_geo.png')]);addMx(TYPES.ruda,mj,mc,mg);}catch(e){console.warn('chars_mx_r',e);delete TYPES.ruda;}}
   deriveHeavy();
@@ -1755,9 +1758,9 @@ function playerLook(ch){
   if(st==='rifle'&&wn&&player.wm){const m=player.wm[w]||{},S=w==='shotgun'?'S':'';if(m.muzzle==='suppressor'&&!S)L.push('a_sup');if(m.muzzle==='muzzle_brake')L.push('a_brake'+S);if(m.rail==='laser')L.push('a_laser'+S);if(m.rail==='wlight')L.push('a_wlight'+S);}
   ch.ovlN=L;
 }
-const CYC={mx:1,mr:1,ms:1,gw:1,gr:1,mpc:1,mcl:1,uw:1,ur:1};
+const CYC={mx:1,mr:1,ms:1,gw:1,gr:1,mpc:1,mcl:1,uw:1,ur:1,ui:1};
 function mxPose(ch){
-  if(!(MXON&&ch===player&&ch.T.mxN&&ch.aset==='rifle'))return null;const P0=ch.T.P,C=ch.T.mxCnt,eq=ch.eq||{},sf=mxSfx(eq),P=new Proxy(P0,{get:(o,n)=>(sf&&o[n+sf]!==undefined)?o[n+sf]:o[n]}),L=(n,k)=>{const m=C[{mr:'run',ms:'sneak',mf:'fire',mrl:'reload',md:'death',mx:'walk',gw:'gwalk',gr:'grun',gf:'gfire',mpc:'pcrawl',mpf:'pfire',mcl:'climb',mdb:'dback'}[n]];return P[n+(CYC[n]?((Math.floor(k)%m)+m)%m:Math.max(0,Math.min(m-1,Math.floor(k))))];};
+  if(!(MXON&&ch===player&&ch.T.mxN))return null;if(ch.aset!=='rifle')return unarmedMx(ch);const P0=ch.T.P,C=ch.T.mxCnt,eq=ch.eq||{},sf=mxSfx(eq),P=new Proxy(P0,{get:(o,n)=>(sf&&o[n+sf]!==undefined)?o[n+sf]:o[n]}),L=(n,k)=>{const m=C[{mr:'run',ms:'sneak',mf:'fire',mrl:'reload',md:'death',mx:'walk',gw:'gwalk',gr:'grun',gf:'gfire',mpc:'pcrawl',mpf:'pfire',mcl:'climb',mdb:'dback'}[n]];return P[n+(CYC[n]?((Math.floor(k)%m)+m)%m:Math.max(0,Math.min(m-1,Math.floor(k))))];};
   if(!ch.alive)return ch.deathSeq==='P'||!C.death?null:(ch.deathSeq==='B'&&C.dback?L('mdb',ch.dying/3):L('md',ch.dying/3));
   if(ch.climb)return C.climb?L('mcl',(ch.climb.ph/6)%C.climb):null;
   if(ch.stance==='prone'){if(!C.pcrawl||P.mpi===undefined)return null;if(ch.recoil>0&&C.pfire)return L('mpf',ch.recoil>5?0:ch.recoil>3?1:ch.recoil>1.5?2:3);return ch.moving&&!ch.back?L('mpc',(ch.anim/(STRIDE.crawl*4/C.pcrawl))%C.pcrawl):P.mpi;}
@@ -1770,6 +1773,19 @@ function mxPose(ch){
   if(ch.stance==='crouch'){if(ch.back)return null;return C.sneak?(ch.moving?L('ms',ch.anim/(STRIDE.sneak*4/C.sneak)):(P.mca!==undefined?P.mca:P.ms0)):null;}
   if(ch.moving){if(ch.back)return null;if(ch.gait==='run')return C.run?L('mr',ch.anim/(STRIDE.run*4/C.run)):null;return L('mx',ch.anim/(STRIDE.walk*4/C.walk));}
   ch.legPose=null;return P.mxi!==undefined&&!ch.recoil?P.mxi:null;
+}
+function unarmedMx(ch){ // puste ręce / przedmiot w dłoni: nowe pozy bez broni (chód, bieg, stanie)
+  const C=ch.T.mxCnt;if(!C.uwalk||!C.uidle||!ch.alive||ch.climb||ch.stance!=='stand'||ch.reload||ch.atk)return null;
+  const eq=ch.eq||{},sf=mxSfx(eq),P=new Proxy(ch.T.P,{get:(o,n)=>(sf&&o[n+sf]!==undefined)?o[n+sf]:o[n]}),
+    L=(n,k,m)=>P[n+(((Math.floor(k)%m)+m)%m)];
+  if(ch.moving){if(ch.back)return null;ch.legPose=null;return ch.gait==='run'&&C.urun?L('ur',ch.anim/(STRIDE.run*4/C.urun),C.urun):L('uw',ch.anim/(STRIDE.walk*4/C.uwalk),C.uwalk);}
+  ch.legPose=null;return L('ui',performance.now()/450,C.uidle);
+}
+function deriveHeld(T){ // przedmioty w dłoni (nóż, granat...) przenoszone na nowe pozy bez broni
+  const keys=['w_knife','w_blade','w_blunt','w_gren','w_molo','w_charge'],NP=T.NP,i0=T.P.idle;if(i0===undefined)return;
+  for(const st of ['oneR','oneL']){if(!T.ovl[st])continue;
+    for(let d=0;d<8;d++){const src=T.ovl[st][d*NP+i0];if(!src)continue;
+      for(const nm of T.poseNames){if(!/^u[wri]\d+[kpc]?$/.test(nm))continue;const i=d*NP+T.P[nm],o=Object.assign({},T.ovl[st][i]);for(const k of keys)if(src[k])o[k]=src[k];T.ovl[st][i]=o;}}}
 }
 function setPose(ch){
   if(ch.skel){skelPose(ch);return;}
