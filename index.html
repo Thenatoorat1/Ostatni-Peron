@@ -2816,8 +2816,8 @@ const fmtTime=()=>{const h=Math.floor(TIME.h),m=Math.floor((TIME.h-h)*60);return
 Object.assign(IT,{
   torch:{n:'Pochodnia',c:'Światło',d:'Szmata nasączona benzyną na kiju. Pali się ok. 3 minuty, a płomień widać z daleka. Trzymasz ją w ręce.',light:{k:'torch',rad:125,col:[255,165,80],burn:10800,hand:true}},
   candle:{n:'Świeczka',c:'Światło',d:'Mały, ciepły krąg światła. Wystarczy na długo, z daleka prawie jej nie widać.',light:{k:'candle',rad:62,col:[255,196,120],burn:21600,hand:true},stack:3},
-  flashlight:{n:'Latarka',c:'Światło',d:'Mocny snop światła tam, gdzie patrzysz. Zjada baterie.',light:{k:'flash',len:215,ang:.36,col:[226,236,255],batt:true,hand:true}},
-  headlamp:{n:'Latarka czołowa',c:'Światło',d:'Świeci tam, gdzie patrzysz, a obie ręce zostają wolne — można strzelać z karabinu.',light:{k:'head',len:150,ang:.5,col:[226,236,255],batt:true}},
+  flashlight:{n:'Latarka',c:'Światło',d:'Mocny snop światła tam, gdzie patrzysz. Zjada baterie.',light:{k:'flash',len:215,ang:.36,pw:1,col:[226,236,255],batt:true,hand:true}},
+  headlamp:{n:'Latarka czołowa',c:'Światło',d:'Świeci tam, gdzie patrzysz, a obie ręce zostają wolne — można strzelać z karabinu.',light:{k:'head',len:150,ang:.5,pw:.85,col:[226,236,255],batt:true}},
   scope:{n:'Luneta',c:'Dodatki do broni',d:'Luneta celownicza na karabin. Kliknij wroga z karabinem z lunetą: czas staje i wybierasz, w którą część ciała strzelić.'},
   suppressor:{n:'Tłumik',c:'Dodatki do broni',d:'Na lufę karabinu. Strzał słychać dużo bliżej, prawie bez błysku. Trochę słabszy pocisk.'},
   muzzle_brake:{n:'Hamulec wylotowy',c:'Dodatki do broni',d:'Tłumik odrzutu na lufę karabinu albo strzelby. Broń mniej podskakuje, następne strzały są celniejsze. Głośniejszy.'},
@@ -2877,7 +2877,7 @@ function batteryTick(ts,use){if(!use)return true;player.batt-=use*ts;if(player.b
 function playerLights(){
   const L=[];if(!player||!player.alive)return L;const e=player.eq.light,gw=WEAP[cur].id,gun=WEAP[cur].gun;
   if(player.lightOn&&e){const d=IT[e.id].light;if(d.dyn){const c=player.charge[e.id]||0,str=c>0?Math.min(1,.62+.38*c/20):(player.flkOn?.3:.03);L.push(Object.assign({src:'item'},d,{str,len:d.len*(.5+.5*str)}));}else L.push(Object.assign({src:'item'},d));}
-  if(player.lightOn&&gun&&modsOf(gw).rail==='wlight')L.push({src:'gun',k:'flash',len:240,ang:.28,col:[226,236,255],batt:true});
+  if(player.lightOn&&gun&&modsOf(gw).rail==='wlight')L.push({src:'gun',k:'flash',len:290,ang:.14,pw:1.5,col:[236,243,255],batt:true});
   return L;
 }
 function toggleLight(){
@@ -2912,15 +2912,15 @@ const ownLight=()=>playerLights().length?1:0;
 // ---- light map: ambient colour, darker inside, every light added, then multiplied over the scene ----
 const lmc=document.createElement('canvas');lmc.width=BW;lmc.height=BH;const lm=lmc.getContext('2d');
 function radial(x,y,r,col,a,sy){if(r<1)return;lm.save();lm.translate(x,y);lm.scale(1,sy||1);const g=lm.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${a})`);g.addColorStop(.55,`rgba(${col[0]},${col[1]},${col[2]},${a*.45})`);g.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},0)`);lm.fillStyle=g;lm.fillRect(-r,-r,r*2,r*2);lm.restore();}
-function cone(x,y,z,fx,fy,len,ang,col,a,gz){
+function cone(x,y,z,fx,fy,len,ang,col,a,gz,aimD,pw){
   // the lamp hangs at height z; tilted down, the beam meets the ground a few steps ahead and spreads from there
-  gz=gz||0;const h=Math.max(0,z-gz),near=Math.max(2,h*.3),P=proj(x,y,z),dir=t=>{const c=Math.cos(t),s=Math.sin(t);return [fx*c-fy*s,fx*s+fy*c];};
+  gz=gz||0;const h=Math.max(0,z-gz),core=Math.min(2.2,Math.max(.85,.36/ang))*(pw||1),near=aimD==null?Math.max(2,h*.3):Math.min(len*.4,Math.max(h*.3,aimD*.3,2)),P=proj(x,y,z),dir=t=>{const c=Math.cos(t),s=Math.sin(t);return [fx*c-fy*s,fx*s+fy*c];};
   const n=12,pts=[],na=ang*.55;for(let i=0;i<=n;i++){const d=dir(-ang+2*ang*i/n);pts.push(proj(x+d[0]*len,y+d[1]*len,gz));}
   const dl=dir(-na),dr=dir(na),NL=proj(x+dl[0]*near,y+dl[1]*near,gz),NR=proj(x+dr[0]*near,y+dr[1]*near,gz),N=proj(x+fx*near,y+fy*near,gz);
-  const g=lm.createRadialGradient(N[0],N[1],0,N[0],N[1],len*1.2);g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${a*1})`);g.addColorStop(.45,`rgba(${col[0]},${col[1]},${col[2]},${a*.55})`);g.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},0)`);
+  const g=lm.createRadialGradient(N[0],N[1],0,N[0],N[1],len*1.2);g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${Math.min(1,a*core)})`);g.addColorStop(.45,`rgba(${col[0]},${col[1]},${col[2]},${Math.min(1,a*.55*core)})`);g.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},0)`);
   lm.fillStyle=g;lm.save();lm.filter='blur(6px)';lm.beginPath();lm.moveTo(NR[0],NR[1]);for(const p of pts)lm.lineTo(p[0],p[1]);lm.lineTo(NL[0],NL[1]);lm.closePath();lm.fill();
   // faint shaft of light from the lamp to where it hits the ground
-  const g2=lm.createLinearGradient(P[0],P[1],N[0],N[1]);g2.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${a*.45})`);g2.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},${a*.18})`);
+  const g2=lm.createLinearGradient(P[0],P[1],N[0],N[1]);g2.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${a*.22})`);g2.addColorStop(1,`rgba(${col[0]},${col[1]},${col[2]},${a*.06})`);
   lm.filter='none';lm.fillStyle=g2;lm.beginPath();lm.moveTo(P[0],P[1]);lm.lineTo(NL[0],NL[1]);lm.lineTo(N[0],N[1]);lm.lineTo(NR[0],NR[1]);lm.closePath();lm.fill();lm.restore();
   radial(P[0],P[1],7,col,a*.7);radial(N[0],N[1],18,col,a*.3,.5);
 }
@@ -2934,9 +2934,12 @@ function applyLightmap(){
   for(const L of lights){if(!L.on||L.broken||L.far)continue;const G=proj(L.x,L.y,L.kind==='lamp'?0:Math.max(0,L.z-14)),S=proj(L.x,L.y,L.z),r=L.kind==='lamp'?L.rad*1.9:L.rad*1.2;
     radial(G[0],G[1],r*2,L.col,.75*I,.5);radial(S[0],S[1],r*.5,L.col,.6*I);}
   flick=.9+Math.sin(performance.now()*.019)*.05+rnd()*.06;
+  const T0=mx>=0?pickWorld(mx,my):null,aimD=T0?Math.hypot(T0[0]-player.x,T0[1]-player.y):null;
   for(const l of playerLights()){const H=charPoint(player,'handR',[0,0,0]);
     if(l.k==='torch'||l.k==='candle'){const G=proj(player.x,player.y,0),S=proj(H[0],H[1],H[2]+3);radial(G[0],G[1],l.rad*2*flick,l.col,.85*I,.5);radial(S[0],S[1],l.rad*.45,l.col,.7*I);}
-    else{const st=l.k==='strap',d=st?bodyDir(player):lightDir(),src=l.k==='head'?[player.x,player.y,player.z+EYE[player.stance]]:st?charPoint(player,'torsoC',[0,0,0]):H;if(st){src[2]+=3.5;src[0]+=d[0]*1.6;src[1]+=d[1]*1.6;}cone(src[0],src[1],src[2],d[0],d[1],l.len,l.ang,l.col,.95*I*(l.str===undefined?1:l.str),player.z);}}
+    else{const st=l.k==='strap',gn=l.src==='gun';let d=st?bodyDir(player):lightDir(),src=gn?muzzle(player):l.k==='head'?[player.x,player.y,player.z+EYE[player.stance]]:st?charPoint(player,'torsoC',[0,0,0]):H;if(st){src[2]+=3.5;src[0]+=d[0]*1.6;src[1]+=d[1]*1.6;}
+      let ad=aimD;if(gn&&T0){const dx=T0[0]-src[0],dy=T0[1]-src[1],ll=Math.hypot(dx,dy);if(ll>2){d=[dx/ll,dy/ll];ad=ll;}}
+      cone(src[0],src[1],src[2],d[0],d[1],l.len,l.ang,l.col,.95*I*(l.str===undefined?1:l.str),player.z,ad,l.pw);}}
   for(const ch of chars){if(ch===player||!enemyLit(ch)||charHidden(ch))continue;const a=ch.dir*Math.PI/4;cone(ch.x,ch.y,ch.z+14,-Math.sin(a),Math.cos(a),170,.32,[220,232,255],.85*I,ch.z);}
   {const sc=1/Math.max(1,Math.sqrt(FCELLS.length/5)),fl=.88+rnd()*.24;for(const [x,y,n] of FCELLS){const k=Math.min(1,n/16)*sc;radial(x,y+10,(50+Math.sqrt(n)*8)*fl,[255,125,45],.36*k*I,.62);radial(x,y,(20+Math.sqrt(n)*3.5)*fl,[255,170,80],.28*k*I);}}
   for(let i=0;i<fire.length;i+=7){const s=fire[i];radial(s.x,s.y+8,s.r*5,[255,140,60],Math.max(0,s.a)*.32*I,.6);}
@@ -3027,7 +3030,7 @@ function drawRoofHole(inLm){
 // ================= strap light, poison, forage, the mutated spider =================
 Object.assign(IT,{
   strap_light:{n:'Latarka z korbką',c:'Światło',d:'Przypięta z przodu do szelki plecaka. Świeci tam, gdzie jesteś zwrócony, a obie ręce zostają wolne. Mocno świeci tylko naładowana — przytrzymaj K, żeby pokręcić korbką. Rozładowana nie gaśnie całkiem, ale świeci słabo i przerywa. Po zmroku włącza się sama.',light:{k:'strap',len:175,ang:.44,col:[240,226,196],dyn:{cap:100,drain:.011}}},
-  strap_led:{n:'Latarka LED na szelkę',c:'Światło',d:'Aluminiowa latarka z klipsem na szelkę. Dalszy i jaśniejszy snop, akumulator trzyma dużo dłużej. Ładujesz ją tak samo — korbką dynama (K).',light:{k:'strap',len:245,ang:.4,col:[228,238,255],dyn:{cap:180,drain:.0075}}},
+  strap_led:{n:'Latarka LED na szelkę',c:'Światło',d:'Aluminiowa latarka z klipsem na szelkę. Dalszy i jaśniejszy snop, akumulator trzyma dużo dłużej. Ładujesz ją tak samo — korbką dynama (K).',light:{k:'strap',len:245,ang:.4,pw:1.15,col:[228,238,255],dyn:{cap:180,drain:.0075}}},
   huba:{n:'Huba brzozowa',c:'Zioła',d:'Zdrewniały grzyb z pnia. Na surowo niejadalny, ale utarty z piołunem i krwawnikiem daje odtrutkę na jad. Użyj (albo „⚗ Odtrutka”), żeby ją utrzeć.',stack:4},
   piolun:{n:'Piołun',c:'Zioła',d:'Gorzkie, srebrzyste ziele. Przeżute trochę osłabia jad. Składnik odtrutki.',use:{poisonCut:.35},stack:5,snd:'jedzenie'},
   krwawnik:{n:'Krwawnik',c:'Zioła',d:'Ziele z białymi baldachami. Przyłożone do rany trochę leczy. Składnik odtrutki.',use:{heal:8},stack:5,snd:'zbieranie'},
@@ -3916,7 +3919,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.18.2';
+const GAME_VERSION='0.18.3';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
