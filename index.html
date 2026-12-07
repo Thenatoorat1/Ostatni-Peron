@@ -195,6 +195,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 .ghost{position:fixed;z-index:50;pointer-events:none;border:2px solid #888;background:rgba(255,255,255,.06)}
 .ghost.ok{border-color:#7fe06a}.ghost.bad{border-color:#ff5a43}
 #inv .ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#contHead{display:flex;gap:10px;align-items:center}#contAv{width:84px;height:84px;object-fit:cover;border:2px solid #14130f;border-radius:6px}#contZet{font-family:var(--f-term);font-size:17px;color:#ffcf5a}#contZet small{display:block;color:var(--muted);font-size:13px}
 #bagKg,#heroHp{font-family:var(--f-term);font-size:17px;color:var(--muted)}
 #inv .bagb{display:flex;gap:6px}#inv .bagb button{flex:1;background:#2c2a24;border:1px solid #4a463e;color:var(--text);border-radius:4px;padding:5px 8px;font:inherit;font-size:15px;cursor:pointer}
 #inv .bagb button:hover{border-color:var(--amber)}#inv .bagb button:disabled{opacity:.4;cursor:default}
@@ -377,7 +378,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
         <div class="pane hero"><div class="ph"><h3>TY</h3><span id="heroHp"></span></div><div class="hpbar"><i id="heroHpB"></i></div>
           <div id="slots"><div class="col" id="slotsL"></div><div class="fig"><div id="heroFig"></div></div><div class="col" id="slotsR"></div></div>
           <div id="invStats"></div></div>
-        <div class="pane" id="paneCont"><h3 id="contName">POJEMNIK</h3><div class="grid" id="gCont"></div><button id="bTakeAll">Weź wszystko</button></div>
+        <div class="pane" id="paneCont"><div id="contHead"><img id="contAv" alt="" hidden><div><h3 id="contName">POJEMNIK</h3><div id="contZet" hidden></div></div></div><div class="grid" id="gCont"></div><button id="bTakeAll">Weź wszystko</button></div>
       </div>
       <div id="wmPop" hidden><div class="ph"><h3 id="wmTitle">BROŃ</h3><button id="wmClose">✕</button></div><div class="wmg"><div class="wmIcon" id="wmIcon"></div><div id="wmSlots"></div></div><p id="wmInfo"></p></div>
       <div id="itemInfo"></div>
@@ -2454,7 +2455,7 @@ function renderGrid(el,g){
     box.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();pend={x:e.clientX,y:e.clientY,box};});
     box.addEventListener('dblclick',()=>quickAct(g,it));
     box.addEventListener('contextmenu',e=>{e.preventDefault();quickAct(g,it);});
-    box.addEventListener('pointerenter',()=>showInfo(it.id,it.q));
+    box.addEventListener('pointerenter',()=>{shopTip=uiCont&&uiCont.shop?(g===uiCont.g?'b':'s'):null;showInfo(it.id,it.q);});
     if(g===player.inv)box.addEventListener('click',()=>{selIt=it;if(GUN[it.id])openWm(it.id);else updBagButtons();});
     el.appendChild(box);
   }
@@ -2477,7 +2478,7 @@ function renderSlots(){
         s.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.preventDefault();drag={slot:k,it:{id:e.id,q:1,r:0},ghost:mkGhost(e.id,0),gx:.5,gy:.5};moveGhost(ev);});}}
     (SLOT_L.includes(k)?L:R).appendChild(s);}
   renderWm();drawHero();
-  const kg=loadKg(player),cap=capKg(player);document.getElementById('bagKg').textContent=`${kg.toFixed(1)} / ${cap} kg`;
+  const kg=loadKg(player),cap=capKg(player);document.getElementById('bagKg').textContent=`${kg.toFixed(1)} / ${cap} kg · ${ZET} żet.`;{const z=document.getElementById('contZet');if(z)z.innerHTML=`${ZET} żetonów<small>2× klik lub przeciągnięcie: kup / sprzedaj</small>`;}
   let hp=0,h0=0;player.T.defs.forEach((d,i)=>{h0+=d.hp0;if(player.att[i])hp+=Math.max(0,player.hp[i]);});document.getElementById('heroHp').textContent=`zdrowie ${Math.round(hp/h0*100)}%`;document.getElementById('heroHpB').style.width=(hp/h0*100)+'%';
   const st=document.getElementById('invStats');
   st.innerHTML=statsHTML()+`<div>Temperatura ciała <b>${player.tb.toFixed(1)}°C</b> · wilgoć <b>${Math.round(player.wet)}%</b> · izolacja <b>${Math.round(insulation(player)*100)}%</b></div>`;
@@ -2517,13 +2518,28 @@ function refreshUI(){if(!uiOpen)return;renderGrid(gPl,player.inv);if(uiCont){ren
 const tipPtr={x:0,y:0};
 function placeTip(){const w=infoEl.offsetWidth,h=infoEl.offsetHeight;let x=tipPtr.x+18,y=tipPtr.y+18;if(x+w>innerWidth-8)x=tipPtr.x-w-14;if(y+h>innerHeight-8)y=Math.max(8,tipPtr.y-h-14);infoEl.style.left=Math.max(8,x)+'px';infoEl.style.top=y+'px';}
 addEventListener('pointermove',e=>{tipPtr.x=e.clientX;tipPtr.y=e.clientY;if(infoEl.classList.contains('on')){if(e.target.closest&&e.target.closest('.itm,.slot,.wmSlot,.ghost'))placeTip();else infoEl.classList.remove('on');}},true);
-function showInfo(id,q){const d=IT[id];let u='';if(d.use){const p=[];if(d.use.heal)p.push(`leczy ${d.use.heal}`);if(d.use.healAll)p.push(`leczy całe ciało ${d.use.healAll}`);if(d.use.food)p.push('grzeje od środka');if(d.use.warm)p.push('rozgrzewa');if(d.use.drunk)p.push('upaja');u=p.join(', ');}
+function showInfoBase(id,q){const d=IT[id];let u='';if(d.use){const p=[];if(d.use.heal)p.push(`leczy ${d.use.heal}`);if(d.use.healAll)p.push(`leczy całe ciało ${d.use.healAll}`);if(d.use.food)p.push('grzeje od środka');if(d.use.warm)p.push('rozgrzewa');if(d.use.drunk)p.push('upaja');u=p.join(', ');}
   if(d.cloth&&d.cloth.pack)u=`pojemność ${d.cloth.pack.w}×${d.cloth.pack.h} pól, udźwig +${d.cloth.pack.kg} kg`;else if(d.cloth)u=`izolacja ${Math.round(d.cloth.ins*100)}%${d.cloth.rain?', chroni przed deszczem':''}${d.cloth.steady?', stabilne ręce':''}${d.cloth.camo?`, maskowanie -${Math.round((1-d.cloth.camo)*100)}% (w bezruchu -${Math.round((1-d.cloth.camo*d.cloth.still)*100)}%), kroki -${Math.round((1-d.cloth.quiet)*100)}%`:''}`;
   if(d.melee)u=`obrażenia ${d.melee.dmg}, zasięg ${d.melee.reach/10} m${d.melee.stealth?', cicha śmierć od tyłu':''}`;
   if(d.light)u=d.light.dyn?`ładowana korbką (przytrzymaj K) · naładowanie ${Math.round(100*((player.charge&&player.charge[id])||0)/d.light.dyn.cap)}%`:d.light.batt?'na baterie':'pali się '+Math.round(d.light.burn/3600)+' min';
   if(MODS[id])u='pasuje do: '+MODS[id].w.map(w=>GUN[w].n.toLowerCase()).join(', ')+(MODS[id].batt?' · na baterie':'');
   infoEl.innerHTML=`<b>${d.n}</b>${q>1?' ×'+q:''}<span class="cat">${d.c} · ${d.w}×${d.h} · ${(wtOf(id)*(q||1)).toFixed(2).replace(/\.?0+$/,'')} kg</span><p class="meta"><span style="color:${CLS_COL[clsOf(id)]}">Klasa: ${CLS_N[clsOf(id)]}</span> · ${valOf(id)?`wartość ${valOf(id)} żet.${q>1?` (razem ${valOf(id)*q})`:''}`:'nie do sprzedania'}</p><p>${d.d}</p>${u?`<p class="eff">${u}</p>`:''}<p class="hint">${d.use?'Dwuklik: użyj':(d.cloth||d.melee||d.light||MODS[id])?'Dwuklik: załóż':'Dwuklik: przenieś'}</p>`;infoEl.classList.add('on');placeTip();}
+let ZET=80,shopTip=null;
+const ZBUYS=new Set(['Materiały','Broń biała','Narzędzia','Ubranie','Światło','Amunicja','Dodatki do broni','Broń palna','Rzucane','Medyczne','Jedzenie']);
+const zBuyP=id=>Math.max(1,Math.round(valOf(id)*1.3)),zSellP=id=>Math.max(1,Math.floor(valOf(id)*.4)),zWants=id=>valOf(id)>0&&ZBUYS.has(IT[id].c);
+function showInfo(id,q){showInfoBase(id,q);if(!shopTip)return;
+  infoEl.insertAdjacentHTML('beforeend',shopTip==='b'?`<p class="meta" style="color:#ffcf5a">Cena u Zawiasa: ${zBuyP(id)} żet.${ZET<zBuyP(id)?' (brakuje)':''}</p>`:zWants(id)?`<p class="meta" style="color:#ffcf5a">Zawias da: ${zSellP(id)} żet.</p>`:`<p class="meta" style="color:#c9806a">Zawias tego nie skupuje.</p>`);}
+function zStock(){if(ZAW.g)return ZAW.g;const g=ZAW.g={w:8,h:10,items:[]};
+  for(const [id,q] of [['plecak_p1',1],['plecak_p2',1],['plecak_p3',1],['plecak_p3b',1],['plecak_p3c',1],['plecak_p4',1],['pistol',1],['ammo_9mm',36],['ammo_762',30],['ammo_shell',12],['bandage',5],['first_aid_kit',1],['batteries',6],['scrap_metal',12],['rags',10],['duct_tape',3],['copper_wire',4],['nuts_bolts',10],['rope',2],['canned_food',4],['water_bottle',3],['hunting_knife',1],['machete',1],['hatchet',1]])if(IT[id])addItem(g,id,q);
+  return g;}
+function zBuy(it){const p=zBuyP(it.id);if(ZET<p){log(`Zawias: „Brakuje ci żetonów.” (${IT[it.id].n}: ${p} żet.)`,'hit');return;}
+  if(addItem(player.inv,it.id,1)){log('Nie masz gdzie tego schować.','hit');return;}
+  ZET-=p;it.q--;if(it.q<=0)ZAW.g.items.splice(ZAW.g.items.indexOf(it),1);sfx('podniesienie',player.x,player.y,player.z,.6);log(`Kupujesz: ${IT[it.id].n} za ${p} żet.`);refreshUI();}
+function zSell(it){if(!zWants(it.id)){log('Zawias: „Tego nie skupuję.”','hit');return;}
+  const p=zSellP(it.id);it.q--;if(it.q<=0)player.inv.items.splice(player.inv.items.indexOf(it),1);ZET+=p;addItem(ZAW.g,it.id,1);sfx('podniesienie',player.x,player.y,player.z,.5);log(`Sprzedajesz: ${IT[it.id].n} za ${p} żet.`);refreshUI();}
+function openShopZ(){closeDlg();openUI({name:'ZAWIAS · SKLEP',g:zStock(),shop:true});}
 function quickAct(g,it){
+  if(uiCont&&uiCont.shop){if(g===player.inv)zSell(it);else zBuy(it);return;}
   if(g===player.inv&&GUN[it.id]){openWm(it.id);return;}
   if(g===player.inv){if(useItem(g,it)){refreshUI();return;}if(uiCont){if(!addItem(uiCont.g,it.id,it.q)){g.items.splice(g.items.indexOf(it),1);}refreshUI();}return;}
   const left=addItem(player.inv,it.id,it.q);if(left===it.q){log('Plecak jest pełny.');return;}
@@ -2552,6 +2568,7 @@ function markDrop(){const t=dropTarget();for(const s of allSlots())s.classList.r
   drag.ghost.classList.add(same||fits(t.g,drag.it.id,t.x,t.y,drag.r,drag.it)?'ok':'bad');}
 function endDrag(){
   if(!drag)return;const t=dropTarget(),it=drag.it;drag.ghost.remove();if(drag.box)drag.box.style.opacity='';
+  if(uiCont&&uiCont.shop&&t&&t.g&&t.g!==drag.g&&!drag.slot){if(drag.g===player.inv)zSell(it);else zBuy(it);drag=null;refreshUI();return;}
   if(t&&t.slot){if(slotOk(it.id,t.slot)&&drag.g){if(t.slot.startsWith('wm:'))installMod(drag.g,it,t.slot.split(':')[1]);else equipFrom(drag.g,it);}}
   else if(t&&t.g){
     if(drag.slot==='pack'){log('Plecak zdejmiesz podwójnym kliknięciem w slocie.');}else if(drag.slot){if(fits(t.g,it.id,t.x,t.y,drag.r)){t.g.items.push({id:it.id,q:1,x:t.x,y:t.y,r:drag.r});player.eq[drag.slot]=null;}}
@@ -2566,8 +2583,8 @@ addEventListener('pointermove',e=>{if(pend&&!drag&&Math.hypot(e.clientX-pend.x,e
 addEventListener('pointerup',()=>{pend=null;if(drag)endDrag();});
 function openUI(cont){
   if(!uiOpen){try{sfx('plecak_szelest',player.x,player.y,player.z,.5);}catch(e){}}uiOpen=true;uiCont=cont||null;invEl.hidden=false;paneCont.hidden=!uiCont;
-  if(uiCont)document.getElementById('contName').textContent=uiCont.name;
-  const avail=Math.min(stage.clientWidth-60,980);const cols=player.inv.w+(uiCont?uiCont.g.w:0)+5;CELLPX=Math.max(24,Math.min(44,Math.floor(avail/cols),Math.floor((stage.clientHeight-330)/Math.max(player.inv.h,uiCont?uiCont.g.h:0))));
+  if(uiCont)document.getElementById('contName').textContent=uiCont.name;{const sh=!!(uiCont&&uiCont.shop),av=document.getElementById('contAv');av.hidden=!sh;if(sh)av.src=ASSET+'portret_zawias.jpg';document.getElementById('contZet').hidden=!sh;document.getElementById('bTakeAll').hidden=sh;}
+  const avail=Math.min(stage.clientWidth-60,980);const cols=player.inv.w+(uiCont?uiCont.g.w:0)+5;CELLPX=Math.max(24,Math.min(uiCont&&uiCont.shop?30:44,Math.floor(avail/cols),Math.floor((stage.clientHeight-330)/Math.max(player.inv.h,uiCont?uiCont.g.h:0))));
   for(const k in keys)keys[k]=false;refreshUI();infoEl.classList.remove('on');
 }
 function closeUI(){try{closeDism();infoEl.classList.remove('on');}catch(e){}if(uiOpen){try{sfx('plecak_zapiecie',player.x,player.y,player.z,.5);}catch(e){}}wmOpen=null;selIt=null;document.getElementById('wmPop').hidden=true;if(drag){drag.ghost.remove();drag=null;}uiOpen=false;uiCont=null;invEl.hidden=true;updAmmoUI();}
@@ -3948,7 +3965,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.20.0';
+const GAME_VERSION='0.21.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -3983,11 +4000,12 @@ const GL=[
 const GL_TABS=[['g','Postacie grywalne'],['n','NPC'],['w','Wrogowie'],['i','Przedmioty']];let glTab='g';
 function glItems(){const ord=['Broń palna','Broń ciężka','Broń energetyczna','Broń biała','Rzucane','Amunicja','Dodatki do broni','Ubranie','Światło','Narzędzia','Medyczne','Jedzenie','Zioła','Materiały','Pamiątki','Notatki','Klucze','Misja'];
   return Object.keys(IT).sort((a,b)=>{const x=ord.indexOf(IT[a].c),y=ord.indexOf(IT[b].c);return (x<0?99:x)-(y<0?99:y)||IT[a].n.localeCompare(IT[b].n,'pl');}).map(id=>({t:'i',id,n:IT[id].n,cat:IT[id].c}));}
-const GL_N={idle:'Spoczynek',walk:'Chód',run:'Bieg',sneak:'Skradanie',crawl:'Czołganie',bite:'Atak',spit:'Plucie',jump:'Skok',d:'Śmierć',dA:'Śmierć (przód)',dB:'Śmierć (tył)',climb:'Wspinaczka',wu:'Ściana w górę',wd:'Ściana w dół',hide:'Schowanie',crouch:'Kucanie',prone:'Leżenie',shoot:'Strzał',shootC:'Strzał z kucania',shootP:'Strzał z leżenia',uwalk:'Chód (bez broni)',urun:'Bieg (bez broni)',uidle:'Spoczynek (bez broni)',pcrawl:'Czołganie',punch:'Seria ciosów',kick:'Kopniak',jump:'Skok',dodge:'Unik',mx:'Chód (nowy model)',mxi:'Spoczynek (nowy model)',mr:'Bieg (nowy model)',ms:'Skradanie (nowy model)',mf:'Strzał (nowy model)',mrl:'Przeładowanie (nowy model)',md:'Śmierć (nowy model)'},GL_O={'':'',k:' · kurtka',p:' · peleryna',c:' · płaszcz'};
+const GL_N={idle:'Spoczynek',walk:'Chód',run:'Bieg',sneak:'Skradanie',crawl:'Czołganie',bite:'Atak',spit:'Plucie',jump:'Skok',d:'Śmierć',dA:'Śmierć (przód)',dB:'Śmierć (tył)',climb:'Wspinaczka',wu:'Ściana w górę',wd:'Ściana w dół',hide:'Schowanie',crouch:'Kucanie',prone:'Leżenie',shoot:'Strzał',shootC:'Strzał z kucania',shootP:'Strzał z leżenia',uwalk:'Chód (bez broni)',urun:'Bieg (bez broni)',uidle:'Spoczynek (bez broni)',pcrawl:'Czołganie',punch:'Seria ciosów',kick:'Kopniak',jump:'Skok',dodge:'Unik',uw:'Chód (bez broni)',ur:'Bieg (bez broni)',ui:'Spoczynek (bez broni)',mpc:'Czołganie',mpi:'Leżenie',mpf:'Strzał z leżenia',mca:'Celowanie z kucania',mcl:'Wspinaczka po drabinie',mdb:'Śmierć na plecach',pu:'Seria ciosów',ki:'Kopniak',dg:'Unik',jp:'Skok',gw:'Chód z pistoletem',gr:'Bieg z pistoletem',gi:'Spoczynek z pistoletem',gf:'Strzał z pistoletem',mx:'Chód z karabinem',mxi:'Spoczynek (nowy model)',mr:'Bieg (nowy model)',ms:'Skradanie (nowy model)',mf:'Strzał (nowy model)',mrl:'Przeładowanie (nowy model)',md:'Śmierć (nowy model)'},GL_O={'':'',k:' · kurtka',p:' · peleryna',c:' · płaszcz'};
 let glCur=null,glClip=null,glT0=0,glOn=false;const glCache={},glCv=document.getElementById('glView'),glx=glCv.getContext('2d');
+const NEWP=/^(mxi|mx|mrl|mr|ms|mf|md|mpc|mpi|mpf|mca|mcl|mdb|uw|ur|ui|pu|ki|dg|jp|gw|gr|gi|gf)(\d*)([kpc]?)$/;
 function glClips(T){const g={},ord=[];
-  T.poseNames.forEach((nm,i)=>{let m=/^(mxi|mx|mr|ms|mf|mrl|md)(\d*)([kpc]?)$/.exec(nm),b,o='';
-    if(m){b=m[1];o=m[3];}else{m=/^([A-Za-z]+?)(\d*)$/.exec(nm);b=m?m[1]:nm;}
+  T.poseNames.forEach((nm,i)=>{let m=NEWP.exec(nm),b,o='';
+    if(m){b=m[1];o=m[3];}else return;
     const key=b+'|'+o;if(!g[key]){g[key]={b,o,f:[],name:(GL_N[b]||b)+GL_O[o]};ord.push(key);}g[key].f.push(i);});
   return ord.map(k=>g[k]);}
 function glImg(T,d,p){const key=T.key+'|'+d+'|'+p;if(glCache[key]!==undefined)return glCache[key];
@@ -4006,9 +4024,9 @@ function glSel(i){const L=glList(),e=L[i]||L[0];glCur=e;document.querySelectorAl
     document.getElementById('glDesc').textContent=t;return;}
   glMeta([]);document.getElementById('glDesc').textContent=e.d;
   const src=e.img?'assets/glosariusz/'+e.img+'.webp':(e.port?'assets/'+e.port:'');im.hidden=!src;if(src)im.src=src;im2.hidden=!e.img2;if(e.img2)im2.src='assets/glosariusz/'+e.img2+'.webp';
-  const T=e.k&&TYPES[e.k];
-  glCv.style.display=T?'':'none';document.getElementById('glCtl').style.display=T?'':'none';
-  if(!T)return;e.cl=glClips(T);e.cl.forEach((c,ci)=>{const b=document.createElement('button');b.textContent=c.name+(c.f.length>1?' ('+c.f.length+')':'');b.onclick=()=>{glClip=c;glT0=performance.now();cl.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};cl.appendChild(b);});let di=e.cl.findIndex(c=>c.b==='mx'&&c.o==='');if(di<0)di=e.cl.findIndex(c=>c.b==='walk');cl.children[di<0?0:di].click();}
+  const T=e.k&&TYPES[e.k];e.cl=T?glClips(T):[];const hasA=!!e.cl.length;
+  glCv.style.display=hasA?'':'none';document.getElementById('glCtl').style.display=hasA?'':'none';
+  if(!hasA)return;e.cl.forEach((c,ci)=>{const b=document.createElement('button');b.textContent=c.name+(c.f.length>1?' ('+c.f.length+')':'');b.onclick=()=>{glClip=c;glT0=performance.now();cl.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};cl.appendChild(b);});let di=e.cl.findIndex(c=>c.b==='mx'&&c.o==='');if(di<0)di=e.cl.findIndex(c=>c.b==='uw'&&c.o==='');cl.children[di<0?0:di].click();}
 function glDraw(t){if(!glOn)return;requestAnimationFrame(glDraw);if(!glCur||!glCur.k||!glClip||glCur.t==='i')return;const T=TYPES[glCur.k],c=glClip,rot=document.getElementById('glRot').checked,sl=document.getElementById('glDir');
   if(rot)sl.value=((t/700)|0)%8;const d=+sl.value,fi=c.f.length>1?(((t-glT0)/110)|0)%c.f.length:0,im=glImg(T,d,c.f[fi]);
   glx.clearRect(0,0,glCv.width,glCv.height);if(!im)return;const id=glx.createImageData(im.w,im.h);new Uint32Array(id.data.buffer).set(im.col);
@@ -4138,7 +4156,8 @@ function burnBarrel(ts){const o=objs.find(o=>o.name==='Beczka z ogniskiem');if(!
 // how the two look: Zawias has a steel leg, half an arm and half a head; Kreska wears rust-brown leather
 const steelC=c=>{const L=Math.min(255,lumC(c)*1.05+30);return rgbP(L*.84,L*.9,L*1.0+8);};
 const tintTo=(c,R,G,B)=>{const l=lumC(c)/105;return rgbP(R*l,G*l,B*l);};
-function tintFor(ch,pi,im){if(ch.npcmx)return null;const n=ch.T.defs[pi].name;
+const satC=(c,k,m)=>{let r=c&255,g=(c>>8)&255,b=(c>>16)&255;const L=.3*r+.59*g+.11*b;return rgbP((L+(r-L)*k)*m,(L+(g-L)*k)*m,(L+(b-L)*k)*m);};
+function tintFor(ch,pi,im){if(ch.npcmx)return c=>satC(c,1.6,1.16);const n=ch.T.defs[pi].name;
   if(ch.camp==='zawias'){
     if(n==='legL')return c=>steelC(c);
     if(n==='armL')return (c,k)=>im.zh[k]<im.mz+.5?steelC(c):c;
@@ -4909,10 +4928,10 @@ const ZGOODS={pistol:{n:'Pistolet',cost:[['scrap_metal',12],['nuts_bolts',5],['d
 const zTxt=l=>l.map(([id,q])=>`${IT[id].n} ×${q}`).join(', ');
 const zCan=id=>ZPRICE[id].every(([it,q])=>countItem(player.inv,it)>=q);
 function zawNode(id){
-  if(id==='start')return {t:ZAW.met?'No, szukasz czegoś na plecy? Mam kilka sztuk, ze wszystkiego trochę. Płacisz złomem, szmatami i tym, co się przydaje. Pieniędzy nikt tu nie liczy.':(ZAW.met=true,'Cześć. Zawias. Nogę mam ze stali, głowę w połowie też, ale oczy mam dobre: widzę, że dźwigasz za dużo w rękach. Trochę plecaków się po tych ruinach nazbierało i trochę zrobiłem sam. Wymieniam je na złom.'),
+  if(id==='start')return {t:ZAW.met?'No, szukasz czegoś na plecy? Mam kilka sztuk, ze wszystkiego trochę. Płacisz złomem, szmatami i tym, co się przydaje. Płacisz żetonami, a złom i resztę od ciebie skupuję taniej.':(ZAW.met=true,'Cześć. Zawias. Nogę mam ze stali, głowę w połowie też, ale oczy mam dobre: widzę, że dźwigasz za dużo w rękach. Trochę plecaków się po tych ruinach nazbierało i trochę zrobiłem sam. Za żetony albo za złom, jak wolisz.'),
     o:[['Pokaż, co masz.','shop'],['Co ci się stało w głowę?','story'],['Bywaj.','bye']]};
   if(id==='story')return {t:'Zawalił się strop w hucie, jeszcze przed wszystkim. Pół czaszki mi wzięło. Spawacz z naszego obozu zrobił mi blachę i oko z lampki rowerowej. Działa, ale w deszczu skrzypi jak drzwi. Najgorsze, że w nocy słyszę radio. Nawet bez radia.',o:[['Pokaż, co masz.','shop'],['Dobra, bywaj.','bye']]};
-  if(id==='shop')return {t:'Co bierzesz? Każdy plecak mam tylko raz.',o:[...Object.keys(ZPRICE).filter(k=>!ZAW.sold[k]).map(k=>[`${PACKS[k].n} (${PACKS[k].w}×${PACKS[k].h}, +${PACKS[k].kg} kg): ${zTxt(ZPRICE[k])}${zCan(k)?'':' — brakuje'}`,'buy:'+k]),...Object.keys(ZGOODS).filter(k=>!(ZGOODS[k].once&&ZAW.sold[k])).map(k=>[`${ZGOODS[k].n}: ${zTxt(ZGOODS[k].cost)}${ZGOODS[k].cost.every(([it,q])=>countItem(player.inv,it)>=q)?'':' — brakuje'}`,'buyg:'+k]),['Wystarczy.','start']]};
+  if(id==='shop'){setTimeout(openShopZ,0);return {t:'Patrz, co mam. Podwójne kliknięcie albo przeciągnięcie, i kupujesz. Swoje rzeczy sprzedasz tak samo, ale nie biorę wszystkiego.',o:[['Bywaj.','bye']]};}
   if(id.startsWith('buyg:')){const k=id.slice(5),G=ZGOODS[k];if(!G||(G.once&&ZAW.sold[k]))return {t:'Tego już nie mam.',o:[['Wróć.','shop']]};
     if(!G.cost.every(([it,q])=>countItem(player.inv,it)>=q))return {t:'Nie masz tyle. Potrzebuję: '+zTxt(G.cost)+'.',o:[['Wróć.','shop']]};
     const t={w:player.inv.w,h:player.inv.h,items:player.inv.items.map(o=>Object.assign({},o))};if(addItem(t,G.give[0],G.give[1]))return {t:'Nie masz gdzie tego schować.',o:[['Wróć.','shop']]};
