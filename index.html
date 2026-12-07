@@ -1755,8 +1755,9 @@ function playerLook(ch){
   if(st==='rifle'&&wn&&player.wm){const m=player.wm[w]||{},S=w==='shotgun'?'S':'';if(m.muzzle==='suppressor'&&!S)L.push('a_sup');if(m.muzzle==='muzzle_brake')L.push('a_brake'+S);if(m.rail==='laser')L.push('a_laser'+S);if(m.rail==='wlight')L.push('a_wlight'+S);}
   ch.ovlN=L;
 }
+const CYC={mx:1,mr:1,ms:1,gw:1,gr:1,mpc:1,mcl:1,uw:1,ur:1};
 function mxPose(ch){
-  if(!(MXON&&ch===player&&ch.T.mxN&&ch.aset==='rifle'))return null;const P0=ch.T.P,C=ch.T.mxCnt,eq=ch.eq||{},sf=mxSfx(eq),P=new Proxy(P0,{get:(o,n)=>(sf&&o[n+sf]!==undefined)?o[n+sf]:o[n]}),L=(n,k)=>P[n+Math.max(0,Math.min(C[{mr:'run',ms:'sneak',mf:'fire',mrl:'reload',md:'death',mx:'walk',gw:'gwalk',gr:'grun',gf:'gfire',mpc:'pcrawl',mpf:'pfire',mcl:'climb',mdb:'dback'}[n]]-1,Math.floor(k)))];
+  if(!(MXON&&ch===player&&ch.T.mxN&&ch.aset==='rifle'))return null;const P0=ch.T.P,C=ch.T.mxCnt,eq=ch.eq||{},sf=mxSfx(eq),P=new Proxy(P0,{get:(o,n)=>(sf&&o[n+sf]!==undefined)?o[n+sf]:o[n]}),L=(n,k)=>{const m=C[{mr:'run',ms:'sneak',mf:'fire',mrl:'reload',md:'death',mx:'walk',gw:'gwalk',gr:'grun',gf:'gfire',mpc:'pcrawl',mpf:'pfire',mcl:'climb',mdb:'dback'}[n]];return P[n+(CYC[n]?((Math.floor(k)%m)+m)%m:Math.max(0,Math.min(m-1,Math.floor(k))))];};
   if(!ch.alive)return ch.deathSeq==='P'||!C.death?null:(ch.deathSeq==='B'&&C.dback?L('mdb',ch.dying/3):L('md',ch.dying/3));
   if(ch.climb)return C.climb?L('mcl',(ch.climb.ph/6)%C.climb):null;
   if(ch.stance==='prone'){if(!C.pcrawl||P.mpi===undefined)return null;if(ch.recoil>0&&C.pfire)return L('mpf',ch.recoil>5?0:ch.recoil>3?1:ch.recoil>1.5?2:3);return ch.moving&&!ch.back?L('mpc',(ch.anim/(STRIDE.crawl*4/C.pcrawl))%C.pcrawl):P.mpi;}
@@ -3769,10 +3770,10 @@ function initLadder(){LADDER=null;if(CUR!=='ulica')return;const B=blds.find(b=>b
   const c=[(B.fp[0]+B.fp[2])/2,(B.fp[1]+B.fp[3])/2];LADDER={b:B,off:[B.fp[2]-c[0],B.fp[1]+21.5-c[1]],n:[1,0],t:[0,1]};}
 function ladderPt(out){const B=LADDER.b,c=[(B.fp[0]+B.fp[2])/2,(B.fp[1]+B.fp[3])/2];return [c[0]+LADDER.off[0]+LADDER.n[0]*out,c[1]+LADDER.off[1]+LADDER.n[1]*out];}
 function rotLadder(){if(!LADDER)return;for(const k of ['off','n','t']){const v=LADDER[k];LADDER[k]=[-v[1],v[0]];}}
-function drawLadder(){if(!LADDER)return;const top=LADDER.b.top+8,t=LADDER.t,b0=ladderPt(.7);
+function drawLadder(){if(!LADDER)return;const top=LADDER.b.top+18,t=LADDER.t,b0=ladderPt(.7);
   // on a wall facing the camera the ladder sits in front of the facade (whose upper part is drawn with a depth bias); on a back wall it stays behind the building
   const bias=.4;
-  const put=(x,y,z,c)=>{const sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY);if(sx<1||sy<1||sx>=BW-1||sy>=BH-1)return;const q=sy*BW+sx,d=x+y+z+bias;if(d>fDep[q]){fDep[q]=d;fCol[q]=c;fPick[q]=-1;}};
+  const put=(x,y,z,c)=>{const sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY);if(sx<1||sy<1||sx>=BW-1||sy>=BH-1)return;const q=sy*BW+sx,d=x+y+z+bias+(z>top-16?30:0);if(d>fDep[q]){fDep[q]=d;fCol[q]=c;fPick[q]=-1;}};
   for(const s of [-2.3,2.3]){for(let z=0;z<=top;z+=.35){const x=b0[0]+t[0]*s,y=b0[1]+t[1]*s,lit=s>0?1:.75;put(x,y,z,rgbP(128*lit,108*lit,84*lit));put(x+t[0]*.35,y+t[1]*.35,z,rgbP(58*lit,48*lit,40*lit));}}
   for(let z=3;z<top;z+=4)for(let s=-2.2;s<=2.2;s+=.25)put(b0[0]+t[0]*s,b0[1]+t[1]*s,z,rgbP(140,120,94));}
 function nearLadder(){if(!LADDER||!player||player.climb)return null;const B=LADDER.b,base=ladderPt(1.6),topP=ladderPt(-4);
@@ -3855,7 +3856,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.17.0';
+const GAME_VERSION='0.17.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4452,7 +4453,7 @@ function spawnSkel(){if(CUR!=='ulica'||SKEL.dead||SKEL.boomed||chars.some(c=>c.s
   const h=mkChar('Rdzeń','szkielet',s[0],s[1],0,(rnd()*8)|0,SKEL.hostile?2:1);h.skel=true;h.aset='rifle';h.canShoot=false;h.inv=mkGrid(4,3,'Rdzeń');h.home=c;h.voice=0;
   addItem(h.inv,'energy_cell',2);addItem(h.inv,'servos',1);addItem(h.inv,'armor_plate',1);chars.push(h);}
 function skelPose(ch){
-  const P=ch.T.P,C=ch.T.mxCnt,nm=(n,k,m)=>P[n+Math.max(0,Math.min(m-1,Math.floor(k)))];
+  const P=ch.T.P,C=ch.T.mxCnt,nm=(n,k,m)=>P[n+(CYC[n]?((Math.floor(k)%m)+m)%m:Math.max(0,Math.min(m-1,Math.floor(k))))];
   if(!ch.alive){ch.pose=nm('md',ch.dying/5,C.death||1);return;}
   if(ch.biteT>0&&C.attack){ch.pose=nm('sa',(1-ch.biteT/16)*C.attack,C.attack);return;}
   if(ch.moving){ch.pose=nm('mx',ch.anim/(STRIDE.walk*4/C.walk),C.walk);return;}
@@ -4543,7 +4544,7 @@ function spawnRuda(){if(CUR!=='ulica'||RUDA.dead||ROST.joined||chars.some(c=>c.r
   const h=mkChar('Ruda','ruda',s[0],s[1],0,(rnd()*8)|0,RUDA.hostile?2:1);h.ruda=true;h.rnpc=true;h.key='ruda';h.aset='rifle';h.canShoot=false;h.inv=mkGrid(4,3,'Ruda');h.home=s.slice();h.voice=0;
   if(!RUDA.gaveG)addItem(h.inv,'cyber_mma_gloves',1);addItem(h.inv,'bandage',2);addItem(h.inv,'energy_cell',1);chars.push(h);}
 function rudaPose(ch){
-  const P=ch.T.P,C=ch.T.mxCnt,nm=(n,k,m)=>P[n+Math.max(0,Math.min(m-1,Math.floor(k)))];
+  const P=ch.T.P,C=ch.T.mxCnt,nm=(n,k,m)=>P[n+(CYC[n]?((Math.floor(k)%m)+m)%m:Math.max(0,Math.min(m-1,Math.floor(k))))];
   const armed=ch===player&&CUR!=='baza'&&(WEAP[cur].id==='rifle'||WEAP[cur].id==='shotgun');ch.aset='rifle';ch.legPose=null;ch.ovlN=[];
   if(!ch.alive){ch.pose=nm('mpc',7,C.pcrawl);return;}
   const a=ch.atk;if(a){const m=C[a.n];ch.pose=nm({punch:'pu',kick:'ki',dodge:'dg',jump:'jp'}[a.n],a.t/a.dur*m,m);return;}
