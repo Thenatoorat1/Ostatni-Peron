@@ -55,6 +55,18 @@ TABLES = {
     legL=_chain(['0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2'], [('LeftUpLeg', 'LeftLeg'), ('LeftLeg', 'LeftFoot'), ('LeftLeg', 'LeftFoot')]),
     legR=_leg('Right', ['1_Left_Limb_0', '1_Left_Limb_1', '1_Left_Limb_2', '1_Left_Limb_3']),
     hands=('bone_8', '0_Right_Limb_8')),
+ 'kreska_rig': dict(   # Kreska (Tripo, 50 kości): kręgosłup 0_Right_Limb_0..Spine_1, głowa Head_0/1, lewe kończyny = y+
+    torso=_chain(['0_Right_Limb_0', 'Spine_0', 'Spine_1', 'Head_0', 'Head_1'], [('Hips', 'Spine'), ('Spine', 'Spine1'), ('Spine1', 'Spine2'), ('Neck', 'Head'), ('Head', 'HeadTop_End')]),
+    armL=_arm('Left', ['bone_4', 'bone_5', 'bone_6', 'bone_7']), armR=_arm('Right', ['Spine_2', 'bone_24', 'bone_25', 'bone_26']),
+    legL=_chain(['1_Left_Limb_0', '1_Left_Limb_1', '1_Left_Limb_2'], [('LeftUpLeg', 'LeftLeg'), ('LeftLeg', 'LeftFoot'), ('LeftLeg', 'LeftFoot')]),
+    legR=_chain(['0_Left_Limb_0', '0_Left_Limb_1', '0_Left_Limb_2'], [('RightUpLeg', 'RightLeg'), ('RightLeg', 'RightFoot'), ('RightLeg', 'RightFoot')]),
+    hands=('bone_26', 'bone_7')),
+ 'zawias_rig': dict(   # Zawias (Tripo, 56 kości; lewa noga i prawa ręka metalowe)
+    torso=_chain(['Spine_0', '1_Left_Limb_0', '1_Left_Limb_1', 'Head_0', 'Head_1'], [('Spine', 'Spine1'), ('Spine1', 'Spine2'), ('Spine2', 'Neck'), ('Neck', 'Head'), ('Head', 'HeadTop_End')]),
+    armL=_arm('Left', ['bone_4', 'bone_5', 'bone_6', 'bone_7']), armR=_arm('Right', ['1_Left_Limb_2', '1_Left_Limb_3', '1_Left_Limb_4', '1_Left_Limb_5']) + _chain(['bone_25'], [('RightArm', 'RightForeArm')]),
+    legL=_chain(['0_Left_Limb_0', 'bone_49', '0_Left_Limb_1', '0_Left_Limb_2', '0_Left_Limb_3'], [('LeftUpLeg', 'LeftLeg'), ('LeftUpLeg', 'LeftLeg'), ('LeftLeg', 'LeftFoot'), ('LeftFoot', 'LeftToeBase'), ('LeftToeBase', 'LeftToe_End')]),
+    legR=_chain(['0_Right_Limb_0', 'bone_54', '0_Right_Limb_1', '0_Right_Limb_2', '0_Right_Limb_3'], [('RightUpLeg', 'RightLeg'), ('RightUpLeg', 'RightLeg'), ('RightLeg', 'RightFoot'), ('RightFoot', 'RightToeBase'), ('RightToeBase', 'RightToe_End')]),
+    hands=('1_Left_Limb_5', 'bone_7')),
 }
 def tables(key):
     t = TABLES[key]; order = []; mp = {}
