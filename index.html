@@ -18,10 +18,17 @@
 
 <!-- GLOSARIUSZ START (tymczasowy: do usunięcia po skończeniu gry — usuń ten blok, przycisk #tGlos i blok JS "GLOSARIUSZ") -->
 <style>
-#glos{position:fixed;inset:0;z-index:150;background:#0b0907f2;color:#f1e4c2;font-family:var(--f-ui,'Barlow Condensed',sans-serif);display:grid;grid-template-columns:260px 1fr;grid-template-rows:auto 1fr}
+#glos{position:fixed;inset:0;z-index:150;background:#0b0907f2;color:#f1e4c2;font-family:var(--f-ui,'Barlow Condensed',sans-serif);display:grid;grid-template-columns:260px 1fr;grid-template-rows:auto auto 1fr}
 #glos[hidden]{display:none}
 #glos h2{grid-column:1/3;margin:0;padding:12px 18px;font-size:26px;letter-spacing:.2em;border-bottom:1px solid #5a4a2a;display:flex;justify-content:space-between;align-items:center}
 #glos h2 button{min-height:36px;font-size:18px;padding:0 16px;color:#f1e4c2;background:#2a2114;border:1px solid #8a6a2a;cursor:pointer;letter-spacing:.1em}
+#glTabs{grid-column:1/3;display:flex;gap:6px;padding:8px 18px;border-bottom:1px solid #5a4a2a;flex-wrap:wrap}
+#glTabs button{min-height:0;padding:6px 16px;font-size:20px;color:#f1e4c2;background:#1c160d;border:1px solid #3a2e1a;cursor:pointer;letter-spacing:.08em;text-transform:none}
+#glTabs button.on{background:#6a4a14;border-color:#ffb23a}
+#glIco{display:flex;align-items:center;justify-content:center;min-height:120px;background:#2a2418;border:1px solid #5a4a2a;padding:14px}
+#glIco div{image-rendering:auto;transform:scale(1.8);transform-origin:center}
+#glMeta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#glMeta span{font-size:17px;padding:2px 9px;border:1px solid #5a4a2a;background:#1c160d;color:#d8c9a2}
 #glList{overflow:auto;border-right:1px solid #5a4a2a;padding:8px}
 #glList button{display:block;width:100%;text-align:left;margin:0 0 4px;padding:8px 10px;font-size:20px;color:#f1e4c2;background:#1c160d;border:1px solid #3a2e1a;cursor:pointer;letter-spacing:.05em;text-transform:none;min-height:0}
 #glList button.on{background:#4a3a1c;border-color:#ffb23a}
@@ -36,14 +43,15 @@
 #glClips button.on{background:#6a4a14;border-color:#ffb23a}
 #glClips .grp{flex-basis:100%;font-size:15px;color:#a8946a;margin-top:4px}
 #glCtl{display:flex;gap:12px;align-items:center;font-size:18px;flex-wrap:wrap}
-@media(max-width:700px){#glos{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}#glList{max-height:140px;border-right:0;border-bottom:1px solid #5a4a2a}#glMain{grid-template-columns:1fr}}
+@media(max-width:700px){#glos{grid-template-columns:1fr;grid-template-rows:auto auto auto 1fr}#glTabs{grid-column:1}#glList{max-height:140px;border-right:0;border-bottom:1px solid #5a4a2a}#glMain{grid-template-columns:1fr}}
 </style>
 <div id="glos" hidden>
-  <h2><span>GLOSARIUSZ · tymczasowy podgląd postaci</span><button id="glClose">Zamknij (Esc)</button></h2>
+  <h2><span>GLOSARIUSZ · tymczasowy podgląd</span><button id="glClose">Zamknij (Esc)</button></h2>
+  <div id="glTabs"></div>
   <div id="glList"></div>
   <div id="glMain">
-    <div><img id="glImg" alt=""><img id="glImg2" alt="" hidden style="margin-top:8px"></div>
-    <div><h3 id="glName"></h3><p id="glDesc"></p>
+    <div><img id="glImg" alt=""><img id="glImg2" alt="" hidden style="margin-top:8px"><div id="glIco" hidden></div></div>
+    <div><h3 id="glName"></h3><div id="glMeta"></div><p id="glDesc"></p>
       <canvas id="glView" width="240" height="216"></canvas>
       <div id="glCtl"><label>Kierunek <input type="range" id="glDir" min="0" max="7" value="3"></label><label><input type="checkbox" id="glRot"> obracaj</label><span id="glInfo"></span></div>
       <div id="glClips"></div></div>
@@ -3938,7 +3946,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.19.1';
+const GAME_VERSION='0.19.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -3953,19 +3961,26 @@ function closeSettings(){setFromTitle=false;pauseEl.hidden=true;if(pauseHome)pau
 
 /* GLOSARIUSZ START (tymczasowy — usunąć razem z blokiem HTML #glos i przyciskiem #tGlos) */
 const GL=[
- {k:'ty',n:'Ty (gracz)',img:'ty',d:'Bohater gry: wędrowiec z karabinem, który schodzi z ostatniego peronu na pustkowie. Nowy model ma osobne części ciała, więc kończyny można odstrzelić, i warianty ubrań: kurtka, peleryna przeciwdeszczowa i płaszcz myśliwego.'},
- {k:'zlom',n:'Złomiarz',d:'Ludzki wróg z pustkowia. Zbiera złom, strzela i pilnuje swoich śmietnisk. Używa tego samego szkieletu póz co gracz (stoi, chodzi, biega, kuca, czołga się, strzela).'},
- {k:'pies',n:'Zdziczały pies',d:'Ogłodzony pies z ruin. Szybki, gryzie i ściga po zapachu.'},
- {k:'pajak',n:'Zmutowany pająk',d:'Duży pająk z jaskiń. Gryzie, pluje jadem, skacze i chodzi po ścianach.'},
- {k:'tik',n:'Mechaniczny kleszcz',d:'Mała maszyna-pasożyt. Potrafi się schować pod pancerzem, skakać i wgryzać.'},
- {k:'cz',n:'Zombie-droid',img:'cz',d:'Droid serwisowy z Głębi, przejęty przez coś, co każe mu chodzić i gryźć.'},
- {k:'cp',n:'Cyber-pies',img:'cp',d:'Pies z wszczepami z jaskiń. Szybszy i twardszy od zwykłego.'},
- {k:'sg',n:'Strażnik „Głębi”',img:'sg',d:'Maszyna pilnująca wejścia do bunkra. Walczy tylko wręcz.'},
- {k:'cs',n:'Pająk-cyborg',img:'cs',d:'Pająk z metalowymi odnóżami. Odmiana jaskiniowego pająka z modułami.'},
- {k:'sz',n:'Mutant-szczur',img:'sz',d:'Szczur z jaskiń powiększony przez promieniowanie.'},
- {k:'zk',n:'Żuk kwasowy',img:'zk',d:'Żuk żyjący przy kwasowych oczkach. Jego ugryzienie pali.'},
- {k:null,n:'Myśliwy (NPC)',img:'mysliwy',d:'Postać z obozu. Daje misję i płaszcz myśliwego. Na razie tylko grafika.'},
- {k:null,n:'Cyborg (w przygotowaniu)',img:'cyborg',img2:'cyborg_sheet',d:'Nowa postać: rude kręcone włosy, jedna strona głowy z tytanowej blachy z zielonym okiem cyborga, prawa dłoń robotyczna, skórzana kurtka z ćwiekami, spodnie z kieszeniami i wojskowe buty. Model 3D i rig są gotowe, animacje w przygotowaniu.'}];
+ {t:'g',k:'ty',n:'Przybysz (gracz)',img:'ty',port:'portret_przybysz.jpg',d:'Bohater gry: wędrowiec z karabinem, który schodzi z ostatniego peronu na pustkowie. Nowy model (Mixamo) ma osobne części ciała, więc kończyny można odstrzelić. Ma pełny zestaw póz: spoczynek, chód, bieg, skradanie, kucanie, czołganie, strzał i przeładowanie — także bez broni i z przedmiotem w ręku (latarka, nóż). Warianty ubrań: kurtka, peleryna przeciwdeszczowa i płaszcz myśliwego, do tego plecaki, pas z latarką i latarka na broni. Wszystko widać w HUD: stan sylwetki, zdrowie, kondycja, obciążenie.'},
+ {t:'g',k:'ruda',n:'Ruda (cyborg)',img:'cyborg',img2:'cyborg_sheet',port:'portret_ruda.jpg',d:'Cyborg-bokserka: rude kręcone włosy, jedna strona głowy z tytanowej blachy z zielonym okiem, prawa dłoń robotyczna, skórzana kurtka z ćwiekami. Spotykasz ją przy klatce i latarni; walczy wręcz (ciosy, kopnięcia, uniki, skok), można z nią stoczyć sparing bez kul. Po przyłączeniu do bazy jest drugą grywalną postacią: przełączasz się między nią a Przybyszem. Zaatakowana poza sparingiem staje się wrogiem.'},
+ {t:'n',k:'zlom',n:'Kwatermistrz',port:'portret_kwatermistrz.jpg',d:'Człowiek z radia i bazy. Daje zadania gospodarcze: zatankować generator do 80% (kanistry z wraków aut i beczek na Kolejowej) i odłożyć zapas paliwa do składziku. Nie walczy i nie ma ekwipunku do zabrania.'},
+ {t:'n',k:'zlom',n:'Kreska',port:'portret_kreska.jpg',d:'Złomiarka z obozu przy jaskini, ubrana w rdzawobrązową skórę. Szuka zaginionego Burego: trzeba go znaleźć w jaskini, zanieść jej nieśmiertelniki, a opcjonalnie otworzyć bunkier „Głębia” jego kartą i wyłączyć Strażnika w hali reaktora. Nie atakuje.'},
+ {t:'n',k:'zlom',n:'Zawias',port:'portret_zawias.jpg',d:'Złomiarz z tego samego obozu: stalowa noga, pół ręki i pół głowy z metalu. To on odkopał przejście pod zasiekami do jaskini. Handluje częściami i kupuje rzeczy za żetony. Nie atakuje.'},
+ {t:'n',k:null,n:'Sęk (myśliwy)',img:'mysliwy',port:'portret_mysliwy.jpg',d:'Myśliwy z lasu na północnym zachodzie. Daje płaszcz myśliwego i zadanie: odnaleźć jego zgubioną mapę i mu ją oddać. Jeśli go zaatakujesz, staje się wrogi — i robi uniki. Zabity przed oddaniem mapy przepada razem z zadaniem.'},
+ {t:'n',k:'szkielet',n:'Rdzeń (szkielet atomowy)',port:'portret_szkielet.jpg',d:'Świecący na zielono szkielet z zimnym rdzeniem. Prosi o 3 ogniwa energetyczne, potem o kolejne zadanie. Przy ataku robi się wrogi, narasta ciepło i w końcu może wybuchnąć, więc lepiej go nie drażnić. Zabity przed końcem zadań — zadania przepadają.'},
+ {t:'w',k:'zlom',n:'Złomiarz',d:'Ludzki wróg z pustkowia. Zbiera złom, strzela i pilnuje swoich śmietnisk, niektórzy stoją na dachach. Używa tego samego szkieletu póz co gracz. Klucze i część łupów trzyma w kieszeniach.'},
+ {t:'w',k:'pies',n:'Zdziczały pies',d:'Ogłodzony pies z ruin. Szybki, gryzie i ściga po zapachu.'},
+ {t:'w',k:'pajak',n:'Zmutowany pająk',d:'Duży pająk z jaskiń i ścian budynków. Gryzie, pluje jadem, skacze i chodzi po ścianach. Zabity na ścianie spada przed nią, więc zwłoki da się przeszukać (gruczoł jadowy).'},
+ {t:'w',k:'tik',n:'Mechaniczny kleszcz',d:'Mała maszyna-pasożyt. Potrafi się schować pod pancerzem, skakać i wgryzać.'},
+ {t:'w',k:'cz',n:'Zombie-droid',img:'cz',d:'Droid serwisowy z Głębi, przejęty przez coś, co każe mu chodzić i gryźć.'},
+ {t:'w',k:'cp',n:'Cyber-pies',img:'cp',d:'Pies z wszczepami z jaskiń. Szybszy i twardszy od zwykłego.'},
+ {t:'w',k:'sg',n:'Strażnik „Głębi”',img:'sg',d:'Maszyna pilnująca wejścia do bunkra i hali reaktora. Walczy tylko wręcz, bardzo wytrzymała.'},
+ {t:'w',k:'cs',n:'Pająk-cyborg',img:'cs',d:'Pająk z metalowymi odnóżami. Odmiana jaskiniowego pająka z modułami.'},
+ {t:'w',k:'sz',n:'Mutant-szczur',img:'sz',d:'Szczur z jaskiń powiększony przez promieniowanie. Mały, ale groźny w stadzie.'},
+ {t:'w',k:'zk',n:'Żuk kwasowy',img:'zk',d:'Żuk żyjący przy kwasowych oczkach. Jego ugryzienie pali.'}];
+const GL_TABS=[['g','Postacie grywalne'],['n','NPC'],['w','Wrogowie'],['i','Przedmioty']];let glTab='g';
+function glItems(){const ord=['Broń palna','Broń ciężka','Broń energetyczna','Broń biała','Rzucane','Amunicja','Dodatki do broni','Ubranie','Światło','Narzędzia','Medyczne','Jedzenie','Zioła','Materiały','Pamiątki','Notatki','Klucze','Misja'];
+  return Object.keys(IT).sort((a,b)=>{const x=ord.indexOf(IT[a].c),y=ord.indexOf(IT[b].c);return (x<0?99:x)-(y<0?99:y)||IT[a].n.localeCompare(IT[b].n,'pl');}).map(id=>({t:'i',id,n:IT[id].n,cat:IT[id].c}));}
 const GL_N={idle:'Spoczynek',walk:'Chód',run:'Bieg',sneak:'Skradanie',crawl:'Czołganie',bite:'Atak',spit:'Plucie',jump:'Skok',d:'Śmierć',dA:'Śmierć (przód)',dB:'Śmierć (tył)',climb:'Wspinaczka',wu:'Ściana w górę',wd:'Ściana w dół',hide:'Schowanie',crouch:'Kucanie',prone:'Leżenie',shoot:'Strzał',shootC:'Strzał z kucania',shootP:'Strzał z leżenia',mx:'Chód (nowy model)',mxi:'Spoczynek (nowy model)',mr:'Bieg (nowy model)',ms:'Skradanie (nowy model)',mf:'Strzał (nowy model)',mrl:'Przeładowanie (nowy model)',md:'Śmierć (nowy model)'},GL_O={'':'',k:' · kurtka',p:' · peleryna',c:' · płaszcz'};
 let glCur=null,glClip=null,glT0=0,glOn=false;const glCache={},glCv=document.getElementById('glView'),glx=glCv.getContext('2d');
 function glClips(T){const g={},ord=[];
@@ -3975,19 +3990,33 @@ function glClips(T){const g={},ord=[];
   return ord.map(k=>g[k]);}
 function glImg(T,d,p){const key=T.key+'|'+d+'|'+p;if(glCache[key]!==undefined)return glCache[key];
   const fr=(T.sets?T.sets.rifle:T.frames)[d*T.NP+p],L=fr?fr.filter(Boolean):[];return glCache[key]=mergeIms(L);}
-function glSel(i){const e=GL[i];glCur=e;document.querySelectorAll('#glList button').forEach((b,j)=>b.classList.toggle('on',i===j));
-  document.getElementById('glName').textContent=e.n;document.getElementById('glDesc').textContent=e.d;
-  const im=document.getElementById('glImg'),im2=document.getElementById('glImg2');im.hidden=!e.img;if(e.img)im.src='assets/glosariusz/'+e.img+'.webp';im2.hidden=!e.img2;if(e.img2)im2.src='assets/glosariusz/'+e.img2+'.webp';
-  const cl=document.getElementById('glClips');cl.innerHTML='';glClip=null;const T=e.k&&TYPES[e.k];
+function glList(){return glTab==='i'?(glList.I||(glList.I=glItems())):GL.filter(e=>e.t===glTab);}
+function glMeta(arr){const m=document.getElementById('glMeta');m.innerHTML='';arr.filter(Boolean).forEach(x=>{const sp=document.createElement('span');sp.innerHTML=x;m.appendChild(sp);});}
+function glSel(i){const L=glList(),e=L[i]||L[0];glCur=e;document.querySelectorAll('#glList button').forEach((b,j)=>b.classList.toggle('on',L[j]===e));
+  document.getElementById('glName').textContent=e.n;
+  const im=document.getElementById('glImg'),im2=document.getElementById('glImg2'),ic=document.getElementById('glIco'),cl=document.getElementById('glClips');cl.innerHTML='';glClip=null;ic.hidden=true;ic.innerHTML='';
+  if(e.t==='i'){const d=IT[e.id],cls=clsOf(e.id),v=valOf(e.id),DM=(DISM[e.id]&&DISM[e.id].parts)||DISM_X[e.id],r=ICONS&&ICONS.rects[e.id];
+    im.hidden=true;im2.hidden=true;glCv.style.display='none';document.getElementById('glCtl').style.display='none';
+    if(r){ic.hidden=false;const dv=document.createElement('div');iconStyle(dv,e.id);dv.style.minWidth=dv.style.width;ic.style.minHeight=(parseFloat(dv.style.height)*1.8+30)+'px';ic.appendChild(dv);}
+    glMeta([`<b style="color:${CLS_COL[cls]}">${CLS_N[cls]}</b>`,'Kategoria: '+d.c,v?'Wartość: '+v+' żetonów':'Nie do sprzedania','Waga: '+wtOf(e.id)+' kg',r&&r[4]?'Rozmiar: '+r[4]+'×'+r[5]:'',d.stack?'Stos: '+d.stack:'']);
+    let t=d.d||'';if(d.use)t+=' Użycie: '+Object.entries(d.use).map(([k,x])=>k+' '+x).join(', ')+'.';if(d.melee)t+=` Broń biała: obrażenia ${d.melee.dmg}, zasięg ${d.melee.reach}${d.melee.stealth?', cicha':''}${d.melee.sev?', odcina kończyny':''}.`;
+    t+=DM?' Rozkładanie: '+DM.map(([p,n])=>IT[p]?IT[p].n+' ×'+n:p).join(', ')+'.':' Nie da się rozłożyć.';
+    document.getElementById('glDesc').textContent=t;return;}
+  glMeta([]);document.getElementById('glDesc').textContent=e.d;
+  const src=e.img?'assets/glosariusz/'+e.img+'.webp':(e.port?'assets/'+e.port:'');im.hidden=!src;if(src)im.src=src;im2.hidden=!e.img2;if(e.img2)im2.src='assets/glosariusz/'+e.img2+'.webp';
+  const T=e.k&&TYPES[e.k];
   glCv.style.display=T?'':'none';document.getElementById('glCtl').style.display=T?'':'none';
   if(!T)return;e.cl=glClips(T);e.cl.forEach((c,ci)=>{const b=document.createElement('button');b.textContent=c.name+(c.f.length>1?' ('+c.f.length+')':'');b.onclick=()=>{glClip=c;glT0=performance.now();cl.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};cl.appendChild(b);});let di=e.cl.findIndex(c=>c.b==='mx'&&c.o==='');if(di<0)di=e.cl.findIndex(c=>c.b==='walk');cl.children[di<0?0:di].click();}
-function glDraw(t){if(!glOn)return;requestAnimationFrame(glDraw);if(!glCur||!glCur.k||!glClip)return;const T=TYPES[glCur.k],c=glClip,rot=document.getElementById('glRot').checked,sl=document.getElementById('glDir');
+function glDraw(t){if(!glOn)return;requestAnimationFrame(glDraw);if(!glCur||!glCur.k||!glClip||glCur.t==='i')return;const T=TYPES[glCur.k],c=glClip,rot=document.getElementById('glRot').checked,sl=document.getElementById('glDir');
   if(rot)sl.value=((t/700)|0)%8;const d=+sl.value,fi=c.f.length>1?(((t-glT0)/110)|0)%c.f.length:0,im=glImg(T,d,c.f[fi]);
   glx.clearRect(0,0,glCv.width,glCv.height);if(!im)return;const id=glx.createImageData(im.w,im.h);new Uint32Array(id.data.buffer).set(im.col);
   const tmp=glDraw.t||(glDraw.t=document.createElement('canvas'));tmp.width=im.w;tmp.height=im.h;tmp.getContext('2d').putImageData(id,0,0);
   glx.imageSmoothingEnabled=false;glx.drawImage(tmp,Math.round(120+im.ox*2),Math.round(200+im.oy*2),im.w*2,im.h*2);document.getElementById('glInfo').textContent=c.name+' · klatka '+(fi+1)+'/'+c.f.length;}
-(function(){const L=document.getElementById('glList');GL.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.n;b.onclick=()=>glSel(i);L.appendChild(b);});
-  const op=()=>{document.getElementById('glos').hidden=false;glOn=true;glSel(glCur?GL.indexOf(glCur):0);requestAnimationFrame(glDraw);},cl=()=>{document.getElementById('glos').hidden=true;glOn=false;};
+function glBuild(){const L=document.getElementById('glList');L.innerHTML='';glList().forEach((e,i)=>{const b=document.createElement('button');b.innerHTML=e.t==='i'?e.n+' <small style="color:'+CLS_COL[clsOf(e.id)]+'">· '+e.cat+'</small>':e.n;b.onclick=()=>glSel(i);L.appendChild(b);});
+  document.querySelectorAll('#glTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===glTab));L.scrollTop=0;}
+function glGoTab(t){glTab=t;glCur=null;glBuild();glSel(0);}
+(function(){const T=document.getElementById('glTabs');GL_TABS.forEach(([k,n])=>{const b=document.createElement('button');b.dataset.t=k;b.textContent=n;b.onclick=()=>glGoTab(k);T.appendChild(b);});
+  const op=()=>{document.getElementById('glos').hidden=false;glOn=true;glBuild();glSel(Math.max(0,glList().indexOf(glCur)));requestAnimationFrame(glDraw);},cl=()=>{document.getElementById('glos').hidden=true;glOn=false;};
   document.getElementById('tGlos').addEventListener('click',op);document.getElementById('glClose').addEventListener('click',cl);
   addEventListener('keydown',e=>{if(glOn&&e.key==='Escape'){cl();e.stopPropagation();}},true);})();
 /* GLOSARIUSZ END */
