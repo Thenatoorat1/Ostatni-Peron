@@ -211,8 +211,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #slots .slot,#wmSlots .slot{position:relative;width:64px;height:64px;background:#191814;border:1px solid #4a463e;border-radius:4px;overflow:hidden}
 #inv .slot.ok{border-color:#7fe06a!important}#inv .slot.bad{border-color:#ff5a43!important}
 #inv .slot .sl{position:absolute;left:3px;top:1px;font-size:11px;color:var(--muted);letter-spacing:.05em}
-#itemInfo{max-width:min(980px,100%);min-height:64px;font-size:15px;color:var(--text);background:#191814;border:1px solid #4a463e;border-radius:6px;padding:8px 12px;box-sizing:border-box;width:100%}
-#itemInfo b{color:var(--amber);font-size:17px}#itemInfo .cat{margin-left:8px;color:var(--muted)}#itemInfo p{margin:3px 0}#itemInfo .eff{color:var(--green)}#itemInfo .hint{color:var(--muted)}
+#itemInfo{position:fixed;z-index:80;pointer-events:none;display:none;max-width:340px;font-size:15px;color:var(--text);background:rgba(20,19,15,.97);border:1px solid #6c6858;border-radius:6px;padding:8px 12px;box-sizing:border-box;box-shadow:0 6px 18px #000a}
+#itemInfo.on{display:block}#itemInfo .meta{color:var(--muted);font-size:14px}#itemInfo b{color:var(--amber);font-size:17px}#itemInfo .cat{margin-left:8px;color:var(--muted)}#itemInfo p{margin:3px 0}#itemInfo .eff{color:var(--green)}#itemInfo .hint{color:var(--muted)}
 #invStats{font-size:15px;color:var(--muted)}#invStats b{color:var(--text)}
 #inv .bar2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #stance{display:flex;gap:6px;flex-wrap:wrap}
@@ -289,6 +289,14 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
 #side2 button{min-height:34px;font-size:14px;padding:0 8px;background:linear-gradient(#4b493f,#2a2822);border-color:#6c6858;color:#e7dcc0}
 #side2 kbd{color:#ff5a43;font-family:var(--f-term)}
 
+
+#bSort{flex:1.25}
+#dismPop{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#dismPop[hidden]{display:none}
+#dismPop .box{background:#191814;border:2px solid #6c6858;border-radius:8px;padding:16px 20px;max-width:420px;box-shadow:0 10px 30px #000c}
+#dismPop h3{margin:0 0 8px;color:var(--amber)}#dismPop p{margin:6px 0;font-size:16px}#dismPop .parts b{color:var(--green)}#dismPop .note{color:#ff8a6a}
+#dismPop .row{display:flex;gap:8px;margin-top:12px}#dismPop button{flex:1;background:#2c2a24;border:1px solid #4a463e;color:var(--text);border-radius:4px;padding:7px 10px;font:inherit;font-size:16px;cursor:pointer}
+#dismPop button:hover:not(:disabled){border-color:var(--amber)}#dismPop button:disabled{opacity:.4;cursor:default}
 /* pause menu and dialogue window */
 #pause{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(4,4,3,.62);backdrop-filter:blur(2px)}
 #pause .pbox{width:min(420px,calc(100% - 32px));background:linear-gradient(#3b3a35,#22211d);border:3px solid #6c6858;border-radius:10px;box-shadow:0 10px 40px #000,inset 0 0 12px #000;padding:16px 18px;color:#e7dcc0}
@@ -357,7 +365,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <section id="inv" hidden aria-label="Ekwipunek">
       <div class="wrap">
         <div class="pane bag"><div class="ph"><h3>PLECAK</h3><span id="bagKg"></span></div><div class="grid" id="gPlayer"></div>
-          <div class="bagb"><button id="bUse">Użyj</button><button id="bCraft" title="Bandaże, odtrutka, mołotow… (przy warsztacie w bazie więcej)">⚒ Wytwarzanie</button><button id="bDism" title="Rozłóż zaznaczony przedmiot na części">Rozłóż</button><button id="bSplit">Podziel</button><button id="bTrash" title="Wyrzuć">✕ Wyrzuć</button></div></div>
+          <div class="bagb"><button id="bUse">Użyj</button><button id="bCraft" title="Bandaże, odtrutka, mołotow… (przy warsztacie w bazie więcej)">⚒ Wytwarzanie</button><button id="bDism" title="Rozłóż zaznaczony przedmiot na części">Rozłóż</button><button id="bSplit">Podziel</button><button id="bSort" title="Sortuj plecak: wg typu → wagi → wartości (kolejne kliknięcia)">⇅ Sortuj</button><button id="bTrash" title="Wyrzuć">✕ Wyrzuć</button></div></div>
         <div class="pane hero"><div class="ph"><h3>TY</h3><span id="heroHp"></span></div><div class="hpbar"><i id="heroHpB"></i></div>
           <div id="slots"><div class="col" id="slotsL"></div><div class="fig"><div id="heroFig"></div></div><div class="col" id="slotsR"></div></div>
           <div id="invStats"></div></div>
@@ -365,6 +373,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       </div>
       <div id="wmPop" hidden><div class="ph"><h3 id="wmTitle">BROŃ</h3><button id="wmClose">✕</button></div><div class="wmg"><div class="wmIcon" id="wmIcon"></div><div id="wmSlots"></div></div><p id="wmInfo"></p></div>
       <div id="itemInfo"></div>
+      <div id="dismPop" hidden><div class="box"><h3>ROZŁOŻYĆ PRZEDMIOT?</h3><p id="dismTxt"></p><p class="parts" id="dismParts"></p><p class="note" id="dismNote"></p><div class="row"><button id="dismYes">Rozłóż</button><button id="dismNo">Anuluj</button></div></div></div>
       <div class="bar2"><button id="bInvClose"><kbd>I</kbd>Zamknij</button></div>
       <p style="margin:0;color:var(--muted);font-size:15px;text-align:center">Przeciągnij przedmiot myszą (R obraca). Dwuklik: użyj, załóż albo przenieś. Kliknij broń, żeby otworzyć jej ulepszenia.</p>
     </section>
@@ -2407,7 +2416,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={kill,mkSpider,snapWall,bldAt,equipFrom,unequip,openUI:()=>{try{openUI()}catch(e){}},get PKIM(){return PKIM},get PACKS(){return PACKS},regridPlan,packApplyDims,get ZAW(){return ZAW},zawNode,rostGate,get RUDA(){return RUDA},get ROST(){return ROST},rostJoin,rostSwitch,spawnRuda,rudaSpar,rostTick,get chars(){return chars},get pl(){return player},get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},get CUR(){return CUR},get cur(){return cur},get WEAP(){return WEAP},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={IT,kill,mkSpider,snapWall,bldAt,equipFrom,unequip,openUI:()=>{try{openUI()}catch(e){}},get PKIM(){return PKIM},get PACKS(){return PACKS},regridPlan,packApplyDims,get ZAW(){return ZAW},zawNode,rostGate,get RUDA(){return RUDA},get ROST(){return ROST},rostJoin,rostSwitch,spawnRuda,rudaSpar,rostTick,get chars(){return chars},get pl(){return player},get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},get CUR(){return CUR},get cur(){return cur},get WEAP(){return WEAP},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -2485,21 +2494,25 @@ function drawHero(){for(const im of [...heroFig.children,...hudFig.children]){co
   heroFig.style.filter=hudFig.style.filter=player.alive?'':'grayscale(1) brightness(.6)';}
 // backpack buttons work on the selected item
 let selIt=null;
-function updBagButtons(){const ok=selIt&&player.inv.items.includes(selIt);if(!ok)selIt=null;document.getElementById('bUse').disabled=!ok;document.getElementById('bSplit').disabled=!(ok&&selIt.q>1);document.getElementById('bTrash').disabled=!ok;document.getElementById('bCraft').disabled=false;document.getElementById('bDism').disabled=!(ok&&DISM[selIt.id]&&(DISM[selIt.id].field||nearBench()));
+function updBagButtons(){const ok=selIt&&player.inv.items.includes(selIt);if(!ok)selIt=null;document.getElementById('bUse').disabled=!ok;document.getElementById('bSplit').disabled=!(ok&&selIt.q>1);document.getElementById('bTrash').disabled=!ok;document.getElementById('bCraft').disabled=false;document.getElementById('bDism').disabled=!ok;
   for(const b of gPl.querySelectorAll('.itm'))b.style.outline=b._it===selIt?'2px solid var(--amber)':'';}
 document.getElementById('bUse').addEventListener('click',()=>{if(selIt)quickAct(player.inv,selIt);});
 document.getElementById('bCraft').addEventListener('click',()=>openCraft(nearBench()));
-document.getElementById('bDism').addEventListener('click',()=>{if(!selIt)return;craftBench=nearBench();dismantle(selIt.id);selIt=null;refreshUI();updBagButtons();});
+document.getElementById('bDism').addEventListener('click',()=>{if(selIt)askDismantle(selIt.id);});
+document.getElementById('bSort').addEventListener('click',sortBag);
 document.getElementById('bSplit').addEventListener('click',()=>{if(!selIt||selIt.q<2)return;const h=selIt.q>>1,g=player.inv;
   for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(fits(g,selIt.id,x,y,0)){selIt.q-=h;g.items.push({id:selIt.id,q:h,x,y,r:0});refreshUI();return;}log('Nie ma miejsca, żeby podzielić.');});
 document.getElementById('bTrash').addEventListener('click',()=>{if(!selIt)return;const g=player.inv;g.items.splice(g.items.indexOf(selIt),1);log(`Wyrzucasz: ${IT[selIt.id].n}.`);selIt=null;refreshUI();});
 function refreshUI(){if(!uiOpen)return;renderGrid(gPl,player.inv);if(uiCont){renderGrid(gCo,uiCont.g);}renderSlots();updAmmoUI();}
+const tipPtr={x:0,y:0};
+function placeTip(){const w=infoEl.offsetWidth,h=infoEl.offsetHeight;let x=tipPtr.x+18,y=tipPtr.y+18;if(x+w>innerWidth-8)x=tipPtr.x-w-14;if(y+h>innerHeight-8)y=Math.max(8,tipPtr.y-h-14);infoEl.style.left=Math.max(8,x)+'px';infoEl.style.top=y+'px';}
+addEventListener('pointermove',e=>{tipPtr.x=e.clientX;tipPtr.y=e.clientY;if(infoEl.classList.contains('on')){if(e.target.closest&&e.target.closest('.itm,.slot,.wmSlot,.ghost'))placeTip();else infoEl.classList.remove('on');}},true);
 function showInfo(id,q){const d=IT[id];let u='';if(d.use){const p=[];if(d.use.heal)p.push(`leczy ${d.use.heal}`);if(d.use.healAll)p.push(`leczy całe ciało ${d.use.healAll}`);if(d.use.food)p.push('grzeje od środka');if(d.use.warm)p.push('rozgrzewa');if(d.use.drunk)p.push('upaja');u=p.join(', ');}
   if(d.cloth&&d.cloth.pack)u=`pojemność ${d.cloth.pack.w}×${d.cloth.pack.h} pól, udźwig +${d.cloth.pack.kg} kg`;else if(d.cloth)u=`izolacja ${Math.round(d.cloth.ins*100)}%${d.cloth.rain?', chroni przed deszczem':''}${d.cloth.steady?', stabilne ręce':''}${d.cloth.camo?`, maskowanie -${Math.round((1-d.cloth.camo)*100)}% (w bezruchu -${Math.round((1-d.cloth.camo*d.cloth.still)*100)}%), kroki -${Math.round((1-d.cloth.quiet)*100)}%`:''}`;
   if(d.melee)u=`obrażenia ${d.melee.dmg}, zasięg ${d.melee.reach/10} m${d.melee.stealth?', cicha śmierć od tyłu':''}`;
   if(d.light)u=d.light.dyn?`ładowana korbką (przytrzymaj K) · naładowanie ${Math.round(100*((player.charge&&player.charge[id])||0)/d.light.dyn.cap)}%`:d.light.batt?'na baterie':'pali się '+Math.round(d.light.burn/3600)+' min';
   if(MODS[id])u='pasuje do: '+MODS[id].w.map(w=>GUN[w].n.toLowerCase()).join(', ')+(MODS[id].batt?' · na baterie':'');
-  infoEl.innerHTML=`<b>${d.n}</b>${q>1?' ×'+q:''}<span class="cat">${d.c} · ${d.w}×${d.h} · ${(wtOf(id)*(q||1)).toFixed(2).replace(/\.?0+$/,'')} kg</span><p>${d.d}</p>${u?`<p class="eff">${u}</p>`:''}<p class="hint">${d.use?'Dwuklik: użyj':(d.cloth||d.melee||d.light||MODS[id])?'Dwuklik: załóż':'Dwuklik: przenieś'}</p>`;}
+  infoEl.innerHTML=`<b>${d.n}</b>${q>1?' ×'+q:''}<span class="cat">${d.c} · ${d.w}×${d.h} · ${(wtOf(id)*(q||1)).toFixed(2).replace(/\.?0+$/,'')} kg</span><p class="meta"><span style="color:${CLS_COL[clsOf(id)]}">Klasa: ${CLS_N[clsOf(id)]}</span> · ${valOf(id)?`wartość ${valOf(id)} kap.${q>1?` (razem ${valOf(id)*q})`:''}`:'nie do sprzedania'}</p><p>${d.d}</p>${u?`<p class="eff">${u}</p>`:''}<p class="hint">${d.use?'Dwuklik: użyj':(d.cloth||d.melee||d.light||MODS[id])?'Dwuklik: załóż':'Dwuklik: przenieś'}</p>`;infoEl.classList.add('on');placeTip();}
 function quickAct(g,it){
   if(g===player.inv&&GUN[it.id]){openWm(it.id);return;}
   if(g===player.inv){if(useItem(g,it)){refreshUI();return;}if(uiCont){if(!addItem(uiCont.g,it.id,it.q)){g.items.splice(g.items.indexOf(it),1);}refreshUI();}return;}
@@ -2545,9 +2558,9 @@ function openUI(cont){
   if(!uiOpen){try{sfx('plecak_szelest',player.x,player.y,player.z,.5);}catch(e){}}uiOpen=true;uiCont=cont||null;invEl.hidden=false;paneCont.hidden=!uiCont;
   if(uiCont)document.getElementById('contName').textContent=uiCont.name;
   const avail=Math.min(stage.clientWidth-60,980);const cols=player.inv.w+(uiCont?uiCont.g.w:0)+5;CELLPX=Math.max(24,Math.min(44,Math.floor(avail/cols),Math.floor((stage.clientHeight-330)/Math.max(player.inv.h,uiCont?uiCont.g.h:0))));
-  for(const k in keys)keys[k]=false;refreshUI();infoEl.innerHTML='<p class="hint">Najedź na przedmiot, żeby zobaczyć opis.</p>';
+  for(const k in keys)keys[k]=false;refreshUI();infoEl.classList.remove('on');
 }
-function closeUI(){if(uiOpen){try{sfx('plecak_zapiecie',player.x,player.y,player.z,.5);}catch(e){}}wmOpen=null;selIt=null;document.getElementById('wmPop').hidden=true;if(drag){drag.ghost.remove();drag=null;}uiOpen=false;uiCont=null;invEl.hidden=true;updAmmoUI();}
+function closeUI(){try{closeDism();infoEl.classList.remove('on');}catch(e){}if(uiOpen){try{sfx('plecak_zapiecie',player.x,player.y,player.z,.5);}catch(e){}}wmOpen=null;selIt=null;document.getElementById('wmPop').hidden=true;if(drag){drag.ghost.remove();drag=null;}uiOpen=false;uiCont=null;invEl.hidden=true;updAmmoUI();}
 document.getElementById('bTakeAll').addEventListener('click',takeAll);
 document.getElementById('bInvClose').addEventListener('click',closeUI);
 document.getElementById('bInv').addEventListener('click',()=>{if(!ready)return;uiOpen?closeUI():openUI(null);});
@@ -3925,7 +3938,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.18.5';
+const GAME_VERSION='0.19.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4333,6 +4346,58 @@ function makeRecipe(r){if(!canMake(r)||!(craftBench||r.field))return;for(const [
   sfx(r.out==='antidote'?'odtrutka':'warsztat',player.x,player.y,player.z,.8);gainXP('int',3);log(`Wytwarzasz: ${IT[r.out].n}${r.q>1?' ×'+r.q:''}.`);}
 function dismantle(id){const D=DISM[id];if(!D||!(craftBench||D.field)||!takeItem(player.inv,id,1))return;let lost=0;for(const [p,n] of D.parts)lost+=addItem(player.inv,p,n);
   sfx(D.field?'ubranie':'warsztat',player.x,player.y,player.z,.8);gainXP('int',1.5);log(`Rozkładasz: ${IT[id].n} → ${D.parts.map(([p,n])=>IT[p].n+' ×'+n).join(', ')}.${lost?' Część nie zmieściła się w plecaku.':''}`);}
+
+// ---- klasy przedmiotów i ceny (kapsle) — pod handel z kupcami ----
+const CLS_N=['Szmelc','Zwykły','Dobry','Rzadki','Unikat'],CLS_COL=['#8a877d','#e0dac6','#7ccf6a','#5aa8ff','#ffb23a'],CLS_MUL=[.5,1,1.8,3.5,6];
+const CAT_BASE={'Medyczne':14,'Jedzenie':6,'Materiały':5,'Broń biała':18,'Pamiątki':8,'Amunicja':3,'Broń palna':120,'Broń ciężka':300,'Broń energetyczna':400,'Rzucane':25,'Ubranie':30,'Światło':12,'Dodatki do broni':45,'Zioła':4,'Narzędzia':30,'Notatki':2,'Klucze':0,'Misja':0};
+const CAT_CLS={'Broń palna':2,'Broń ciężka':3,'Broń energetyczna':4,'Rzucane':2,'Dodatki do broni':2,'Narzędzia':2,'Notatki':0};
+const CLS_OV={rags:0,soda_can:0,scrap_metal:0,tea_bags:0,family_photo:0,nuts_bolts:0,first_aid_kit:2,antidote:2,antibiotics:2,mre:2,vodka:2,hunting_knife:2,machete:2,police_baton:2,android_arm:3,walkie_talkie:2,locket:2,grenade:2,molotov:1,charge:3,gasmask:2,hunter_cloak:3,cyber_mma_gloves:4,plecak_p3:2,plecak_p3b:3,plecak_p3c:3,plecak_p4:3,strap_led:2,headlamp:2,wlight:2,scope:3,suppressor:3,laser:3,cyber_chip:4,cyber_arm:4,cyber_eye:4,guard_core:4,drone_core:3,servos:3,armor_plate:3,target_mod:3,beetle_plate:2,acid_sac:2,water_filter:2,gas_filter:2,skaner:3,energy_cell:2,rocket:3,minigun:3,bazooka:3,gearrifle:4,mag_ext:2,bury_tags:4,keycard_deep:4,ogniwo:4,rejestrator:4,gruczol:4,safe_key:4,code_note:4,hunter_map:4};
+const NOSELL=new Set(['bury_tags','keycard_deep','ogniwo','rejestrator','gruczol','safe_key','code_note','hunter_map']);
+const VAL_OV={rifle:240,shotgun:190,pistol:140,minigun:950,bazooka:820,gearrifle:1600,fuel_can:45,water_bottle:10,canteen:22,first_aid_kit:48,cyber_chip:700,cyber_arm:900,cyber_eye:800,guard_core:850,drone_core:260,servos:120,armor_plate:150,target_mod:170,skaner:220,rocket:60,energy_cell:35,grenade:55,charge:110,plecak_p1:25,plecak_p2:55,plecak_p3:120,plecak_p3b:190,plecak_p3c:260,plecak_p4:210,hunter_cloak:230,cyber_mma_gloves:620,gasmask:95,android_arm:310,scope:150,suppressor:170,laser:140,ammo_762:3,ammo_9mm:3,ammo_shell:4,scrap_metal:2,rags:1,soda_can:1,nuts_bolts:2};
+const clsOf=id=>CLS_OV[id]!==undefined?CLS_OV[id]:(CAT_CLS[IT[id].c]!==undefined?CAT_CLS[IT[id].c]:1);
+const valOf=id=>NOSELL.has(id)?0:(VAL_OV[id]!==undefined?VAL_OV[id]:Math.max(1,Math.round((CAT_BASE[IT[id].c]||4)*CLS_MUL[clsOf(id)])));
+const CAT_ORDER=['Broń palna','Broń ciężka','Broń energetyczna','Broń biała','Rzucane','Amunicja','Dodatki do broni','Ubranie','Światło','Narzędzia','Medyczne','Jedzenie','Zioła','Materiały','Pamiątki','Notatki','Klucze','Misja'];
+// ---- rozkładanie wszystkich przedmiotów (uzupełnia DISM o wpisy, których jeszcze nie było)
+const DISM_X={
+  bandage:[['rags',1]],first_aid_kit:[['bandage',1],['rags',1],['disinfectant',1]],canteen:[['scrap_metal',1],['rags',1]],
+  canned_food:[['scrap_metal',1]],canned_meat:[['scrap_metal',1]],sardines:[['scrap_metal',1]],canned_soup:[['scrap_metal',1]],mre:[['rags',1],['scrap_metal',1]],
+  fuel_can:[['scrap_metal',2]],cyber_chip:[['copper_wire',2],['batteries',1]],cyber_arm:[['servos',1],['copper_wire',2],['scrap_metal',2]],cyber_eye:[['copper_wire',1],['glue',1],['batteries',1]],
+  guard_core:[['batteries',2],['copper_wire',3],['scrap_metal',2]],drone_core:[['batteries',2],['copper_wire',2]],water_filter:[['rags',2],['scrap_metal',1]],
+  hunting_knife:[['scrap_metal',1]],hatchet:[['scrap_metal',1],['rope',1]],machete:[['scrap_metal',2]],police_baton:[['scrap_metal',1],['rags',1]],android_arm:[['servos',1],['copper_wire',2],['scrap_metal',3]],
+  energy_cell:[['batteries',1],['copper_wire',1]],rocket:[['scrap_metal',2],['nuts_bolts',1]],
+  pistol:[['scrap_metal',3],['nuts_bolts',2]],rifle:[['scrap_metal',4],['nuts_bolts',3],['rope',1]],shotgun:[['scrap_metal',4],['nuts_bolts',2]],minigun:[['scrap_metal',8],['nuts_bolts',4],['servos',1],['copper_wire',3]],
+  bazooka:[['scrap_metal',6],['nuts_bolts',3]],gearrifle:[['scrap_metal',4],['servos',1],['copper_wire',2],['nuts_bolts',3]],
+  molotov:[['rags',1]],grenade:[['scrap_metal',1],['nuts_bolts',1]],charge:[['copper_wire',1],['duct_tape',1],['batteries',1]],
+  gasmask:[['rags',1],['scrap_metal',1]],hunter_cloak:[['rags',4],['rope',1]],cyber_mma_gloves:[['copper_wire',2],['rags',1]],
+  plecak_p1:[['rags',3],['rope',1]],plecak_p2:[['rags',4],['rope',1],['nuts_bolts',1]],plecak_p3:[['rags',5],['duct_tape',1],['nuts_bolts',2]],plecak_p3b:[['rags',6],['duct_tape',1],['nuts_bolts',2]],plecak_p3c:[['rags',7],['duct_tape',2],['nuts_bolts',3]],plecak_p4:[['rags',6],['rope',2],['scrap_metal',1]],
+  torch:[['rags',1]],strap_light:[['batteries',1],['copper_wire',2],['scrap_metal',1]],strap_led:[['batteries',2],['copper_wire',2],['scrap_metal',1]],
+  scope:[['scrap_metal',2],['copper_wire',1]],suppressor:[['scrap_metal',2],['rags',1]],muzzle_brake:[['scrap_metal',1],['nuts_bolts',1]],laser:[['batteries',1],['copper_wire',1],['scrap_metal',1]],wlight:[['batteries',1],['copper_wire',1],['scrap_metal',1]],
+  stock_light:[['scrap_metal',2],['nuts_bolts',1]],stock_pad:[['rags',2],['scrap_metal',1]],mag_ext:[['scrap_metal',2]],mag_dual:[['scrap_metal',1],['duct_tape',1]],mag_light:[['scrap_metal',1]],sidesaddle:[['rags',1],['nuts_bolts',1]],
+  gas_filter:[['rags',1],['scrap_metal',1]],skaner:[['batteries',1],['copper_wire',2],['scrap_metal',1]]};
+for(const k in DISM_X)if(!DISM[k])DISM[k]={parts:DISM_X[k]};
+const partsTxt=ps=>ps.map(([p,n])=>`<b>${IT[p].n}</b> ×${n}`).join(', ');
+let dismId=null;
+function askDismantle(id){const D=DISM[id],pop=document.getElementById('dismPop'),yes=document.getElementById('dismYes');dismId=id;
+  document.getElementById('dismTxt').innerHTML=`Czy na pewno chcesz rozłożyć <b>${IT[id].n}</b> na części?${(selIt&&selIt.q>1)?' (rozłożysz 1 szt.)':''}`;
+  const pt=document.getElementById('dismParts'),nt=document.getElementById('dismNote');
+  if(!D){pt.innerHTML='Z tego przedmiotu nie da się odzyskać żadnych części.';nt.textContent='';yes.disabled=true;}
+  else{pt.innerHTML='Dostaniesz: '+partsTxt(D.parts)+'.';const need=!(D.field||nearBench());nt.textContent=need?'Do rozłożenia tego przedmiotu potrzebujesz warsztatu (w bazie).':'';yes.disabled=need;}
+  pop.hidden=false;}
+function closeDism(){document.getElementById('dismPop').hidden=true;dismId=null;}
+document.getElementById('dismNo').addEventListener('click',closeDism);
+document.getElementById('dismYes').addEventListener('click',()=>{const id=dismId;closeDism();if(!id)return;craftBench=nearBench();dismantle(id);if(selIt&&!player.inv.items.includes(selIt))selIt=null;refreshUI();updBagButtons();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('dismPop').hidden){e.stopImmediatePropagation();e.preventDefault();closeDism();}},true);
+// ---- sortowanie plecaka: typ -> waga -> wartość (kolejne kliknięcia)
+let sortMode=-1;const SORT_N=['wg typu','wg wagi ↓','wg wartości ↓'];
+function sortBag(){sortMode=(sortMode+1)%3;const g=player.inv,its=[...g.items],name=it=>IT[it.id].n,
+  cmp=[(a,b)=>(CAT_ORDER.indexOf(IT[a.id].c)-CAT_ORDER.indexOf(IT[b.id].c))||(clsOf(b.id)-clsOf(a.id))||name(a).localeCompare(name(b),'pl'),
+       (a,b)=>(wtOf(b.id)*b.q-wtOf(a.id)*a.q)||name(a).localeCompare(name(b),'pl'),
+       (a,b)=>(valOf(b.id)*b.q-valOf(a.id)*a.q)||name(a).localeCompare(name(b),'pl')][sortMode];
+  its.sort(cmp);const tmp={w:g.w,h:g.h,items:[]},plan=[];
+  for(const it of its){let ok=false;for(const r of [it.r?1:0,it.r?0:1]){if(ok)break;for(let y=0;y<g.h&&!ok;y++)for(let x=0;x<g.w&&!ok;x++)if(fits(tmp,it.id,x,y,!!r)){tmp.items.push({id:it.id,q:it.q,x,y,r:!!r});plan.push([it,x,y,!!r]);ok=true;}}
+    if(!ok){log('Nie udało się posortować plecaka.');sortMode=(sortMode+2)%3;return;}}
+  for(const [it,x,y,r] of plan){it.x=x;it.y=y;it.r=r;}
+  document.getElementById('bSort').textContent='⇅ '+SORT_N[sortMode];sfx('plecak_zapiecie',player.x,player.y,player.z,.4);refreshUI();}
 craftEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='crClose'){closeCraft();return;}
   if(b.dataset.r!==undefined)makeRecipe(RECIPES[+b.dataset.r]);else if(b.dataset.d)dismantle(b.dataset.d);renderCraft();if(uiOpen)refreshUI();updQuest();});
 
