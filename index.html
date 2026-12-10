@@ -4009,7 +4009,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.25.0';
+const GAME_VERSION='0.25.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4108,6 +4108,17 @@ let dustOn=true;(function(){const c=document.getElementById('tDust'),g=c.getCont
       g.beginPath();g.moveTo(CX+Math.cos(a)*r1,CY+Math.sin(a)*r1);let px=CX+Math.cos(a)*r1,py=CY+Math.sin(a)*r1;for(let i=1;i<=4;i++){const rr=r1+(r2-r1)*i/4,aa=a+(b-a)*i/4+(Math.random()-.5)*.05;px=CX+Math.cos(aa)*rr;py=CY+Math.sin(aa)*rr;g.lineTo(px,py);}
       g.lineWidth=1.4;g.strokeStyle='rgba(170,225,255,.7)';g.stroke();}
     g.shadowBlur=0;g.globalCompositeOperation='source-over';})(0);})();
+// dźwięk ekranu tytułowego: trzaski plazmy w pętli + zwarcie prawej lampy (startuje po 1. geście — przeglądarki blokują autoplay)
+(function(){const T='assets/tytul/',pl=new Audio(T+'plazma_a.mp3'),la=new Audio(T+'lampa_a.mp3'),lb=new Audio(T+'lampa_b.mp3');pl.loop=true;
+  let on=false,tm=[];const vol=k=>muted?0:Math.min(1,k*VOL.master*VOL.sfx);
+  function cycle(){if(!titleOpen){stop();return;}const l2=document.querySelector('#title .l2'),lo=document.querySelector('#title .lampoff');
+    for(const e of [l2,lo]){e.style.animation='none';void e.offsetWidth;e.style.animation='';}   // synchronizacja mrugania z dźwiękiem
+    la.volume=vol(.7);lb.volume=vol(.7);tm.push(setTimeout(()=>{la.currentTime=0;la.play().catch(()=>{});},2650),setTimeout(()=>{lb.currentTime=0;lb.play().catch(()=>{});},5600),setTimeout(cycle,7000));}
+  function stop(){on=false;tm.forEach(clearTimeout);tm=[];pl.pause();la.pause();lb.pause();}
+  function start(){if(on||!titleOpen)return;on=true;removeEventListener('pointerdown',start);removeEventListener('keydown',start);pl.volume=vol(.32);pl.play().catch(()=>{on=false;});cycle();
+    setInterval(()=>{if(on)pl.volume=vol(.28+.1*Math.random());},180);}
+  addEventListener('pointerdown',start);addEventListener('keydown',start);
+  const o=titleEl;new MutationObserver(()=>{if(o.classList.contains('gone'))stop();}).observe(o,{attributes:true,attributeFilter:['class']});})();
 const pauseEl=document.getElementById('pause');
 const VOL_UI=[['vMaster','master'],['vMusic','music'],['vSfx','sfx'],['vVoice','voice']];
 function syncVolUI(){for(const [id,k] of VOL_UI){const el=document.getElementById(id);el.value=Math.round(VOL[k]*100);document.getElementById(id+'T').textContent=Math.round(VOL[k]*100)+'%';}
