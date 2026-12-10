@@ -126,7 +126,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 @keyframes stIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@keyframes stPulse{50%{box-shadow:0 0 12px var(--sc),inset 0 0 8px rgba(0,0,0,.6)}}
 #qpause{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;text-align:center;padding:10px 26px;background:rgba(10,9,7,.72);border:2px solid #e8a63a;border-radius:8px;box-shadow:0 6px 24px #000}
 #qpause b{display:block;font-family:var(--f-term);font-weight:400;font-size:44px;letter-spacing:.35em;color:#ffb23a;padding-left:.35em}#qpause span{font-family:var(--f-term);font-size:18px;color:#c9b98e}
-#craft,#radioP{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:rgba(4,4,3,.55)}
+#craft,#radioP,#rep{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:rgba(4,4,3,.55)}
+#rep{z-index:30}#rep[hidden]{display:none}
 #craft .pbox,#radioP .pbox{background:linear-gradient(#3b3a35,#22211d);border:3px solid #6c6858;border-radius:10px;box-shadow:0 10px 40px #000,inset 0 0 12px #000;padding:12px 16px;color:#e7dcc0}
 .cbox{width:min(980px,calc(100% - 24px));max-height:calc(100% - 24px);display:flex;flex-direction:column}
 .ovp .ch{display:flex;align-items:center;justify-content:space-between;gap:10px}.ovp h2{margin:0;font-family:var(--f-term);font-weight:400;font-size:30px;letter-spacing:.22em;color:var(--amber)}
@@ -340,6 +341,9 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
 #pause .vol{display:grid;gap:4px;margin:8px 0}#pause label{display:flex;justify-content:space-between;font-family:var(--f-term);font-size:19px;color:#b9a77a;letter-spacing:.06em}#pause label b{color:var(--green);font-weight:400}
 #pause input[type=range]{width:100%;accent-color:#e8a63a}
 #pause .pbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#pause .pbtn button{flex:1 1 120px;min-height:38px;background:linear-gradient(#4b493f,#2a2822);color:#e7dcc0;border:2px solid #6c6858;border-bottom-color:#15140f;border-radius:5px;font-family:var(--f-ui);font-size:15px;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+#rep .repbox{width:min(520px,calc(100% - 32px))}#rep textarea{width:100%;box-sizing:border-box;margin:10px 0 0;background:#14130f;color:#e7dcc0;border:2px solid #6c6858;border-radius:5px;padding:8px;font:15px/1.35 var(--f-ui);resize:vertical}
+#rep .rtype{display:flex;gap:18px;margin-top:10px;font-family:var(--f-term);font-size:20px;color:#b9a77a}#rep .rtype label{cursor:pointer;display:flex;gap:6px;align-items:center}#rep p{margin:8px 0 0;font-size:13px;color:var(--muted);text-align:center}
+#rep .pbtn{display:flex;gap:8px;margin-top:12px}#rep .pbtn button{flex:1;min-height:38px;background:linear-gradient(#4b493f,#2a2822);color:#e7dcc0;border:2px solid #6c6858;border-radius:5px;font-family:var(--f-ui);font-size:15px;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}#rep .pbtn button:hover{border-color:#ffb23a}
 #pause .pbtn button:hover{border-color:#ffb23a}#pause kbd{color:#ff5a43;font-family:var(--f-term);margin-right:6px}#pause p{margin:10px 0 0;font-size:13px;color:var(--muted);text-align:center}
 #dlg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:12;width:min(760px,calc(100% - 24px))}
 #dlg .dbox{display:grid;grid-template-columns:150px 1fr;gap:12px;background:linear-gradient(#36352f,#1e1d1a);border:3px solid #6c6858;border-radius:10px;box-shadow:0 8px 30px #000,inset 0 0 10px #000;padding:10px}
@@ -382,13 +386,14 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
         <button id="bZoomOut" aria-label="Oddal"><kbd>−</kbd>Zoom</button>
         <button id="bCenter" aria-label="Wróć kamerą do postaci" title="Strzałki / prawy przycisk myszy: rozglądanie się"><kbd>V</kbd>⌖</button>
         <button id="bMute"><kbd>M</kbd>Dźwięk</button>
+        <button id="bRep" title="Zgłoś błąd lub sugestię">✉ Zgłoś</button>
       </div>
     <div id="pause" hidden><div class="pbox"><h2>PAUZA</h2>
       <div class="vol"><label>Głośność ogólna <b id="vMasterT"></b></label><input type="range" id="vMaster" min="0" max="100"></div>
       <div class="vol"><label>Muzyka <b id="vMusicT"></b></label><input type="range" id="vMusic" min="0" max="100"></div>
       <div class="vol"><label>Efekty <b id="vSfxT"></b></label><input type="range" id="vSfx" min="0" max="100"></div>
       <div class="vol"><label>Głosy postaci <b id="vVoiceT"></b></label><input type="range" id="vVoice" min="0" max="150"></div>
-      <div class="pbtn"><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
+      <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
       <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
@@ -397,6 +402,12 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div id="radioP" class="ovp" hidden><div class="pbox rbox"><div class="ch"><h2>TERMINAL RADIOWY</h2><button id="rClose"><kbd>Esc</kbd>Zamknij</button></div>
       <div class="rscr"><div class="rtop"><span>ODBIORNIK KF · ANTENA: SZYB WENT.</span><b id="rFreq">7.000 MHz</b></div><div class="rbar"><i id="rBar"></i></div><pre id="rLog"></pre></div>
       <div class="pbtn"><button id="rScan">📡 Wyszukaj sygnał</button></div></div></div>
+    <div id="rep" class="ovp" hidden><div class="pbox repbox"><div class="ch"><h2 style="font-size:24px;letter-spacing:.12em">ZGŁOŚ BŁĄD / SUGESTIĘ</h2><button id="repX"><kbd>Esc</kbd>Zamknij</button></div>
+      <div class="rtype"><label><input type="radio" name="repT" value="bug" checked> Błąd</label><label><input type="radio" name="repT" value="sug"> Sugestia</label></div>
+      <textarea id="repTxt" maxlength="1500" rows="6" placeholder="Opisz, co się stało (gdzie, co robiłeś/aś) albo co by się przydało…"></textarea>
+      <input id="repWww" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <p id="repInfo">Do zgłoszenia dołączamy wersję gry i miejsce na mapie. Żadnych danych osobowych.</p>
+      <div class="pbtn"><button id="repSend">Wyślij</button></div></div></div>
     <div id="qpause" hidden><b>PAUZA</b><span>Spacja — wznów · I ekwipunek · 1–6 broń · strzałki/Q/E kamera</span></div>
     <div id="dead" hidden><div>NIE ŻYJESZ · R</div></div>
     <section id="inv" hidden aria-label="Ekwipunek">
@@ -4028,7 +4039,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.27.4';
+const GAME_VERSION='0.28.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4132,6 +4143,26 @@ let dustOn=true;(function(){const c=document.getElementById('tDust'),g=c.getCont
   addEventListener('pointerdown',start);addEventListener('keydown',start);
   const o=titleEl;new MutationObserver(()=>{if(o.classList.contains('gone'))stop();}).observe(o,{attributes:true,attributeFilter:['class']});})();
 const pauseEl=document.getElementById('pause');
+// ── zgłoszenia błędów / sugestii → GitHub Issues przez Cloudflare Worker (instrukcja: tools/ZGLOSZENIA.md)
+const REPORT_URL='';   // adres Workera, np. 'https://ostatni-peron-zgloszenia.<konto>.workers.dev'
+(()=>{const box=document.getElementById('rep'),txt=document.getElementById('repTxt'),info=document.getElementById('repInfo'),send=document.getElementById('repSend');let fromPause=false,wasPaused=false;
+  const LS='op_zgl_last',QU='op_zgl_kolejka';
+  function open(fp){if(box.hidden===false)return;fromPause=fp;wasPaused=paused;paused=true;pauseEl.hidden=true;for(const k in keys)keys[k]=false;box.hidden=false;txt.focus();info.textContent='Do zgłoszenia dołączamy wersję gry i miejsce na mapie. Żadnych danych osobowych.';}
+  function close(){box.hidden=true;if(fromPause)setPause(true);else{paused=wasPaused;pauseEl.hidden=true;}}
+  document.getElementById('bRep').onclick=()=>open(false);document.getElementById('pRep').onclick=()=>open(true);document.getElementById('repX').onclick=close;
+  addEventListener('keydown',e=>{if(box.hidden)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close();}},true);
+  addEventListener('keyup',e=>{if(!box.hidden)e.stopImmediatePropagation();},true);
+  send.onclick=async()=>{const t=txt.value.trim();if(t.length<5){info.textContent='Napisz kilka słów więcej.';return;}
+    if(document.getElementById('repWww').value){close();return;}
+    let last=0;try{last=+localStorage.getItem(LS)||0;}catch(e){}if(Date.now()-last<30000){info.textContent='Poczekaj chwilę przed kolejnym zgłoszeniem.';return;}
+    const p={type:document.querySelector('input[name=repT]:checked').value,text:t.slice(0,1500),ver:GAME_VERSION,screen:innerWidth+'x'+innerHeight,pos:player?[Math.round(player.x),Math.round(player.y)]:null,rot:typeof ROT!=='undefined'?ROT:null,ua:navigator.userAgent.slice(0,120)};
+    send.disabled=true;
+    try{
+      if(!REPORT_URL){const q=JSON.parse(localStorage.getItem(QU)||'[]');q.push(p);localStorage.setItem(QU,JSON.stringify(q.slice(-20)));info.textContent='Wysyłka jeszcze nieaktywna — zgłoszenie zapisane w tej przeglądarce.';}
+      else{const r=await fetch(REPORT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});if(!r.ok)throw new Error(r.status);info.textContent='Dzięki! Zgłoszenie wysłane.';}
+      try{localStorage.setItem(LS,String(Date.now()));}catch(e){}txt.value='';setTimeout(close,1100);
+    }catch(err){info.textContent='Nie udało się wysłać. Spróbuj za chwilę.';}
+    send.disabled=false;};})();
 const VOL_UI=[['vMaster','master'],['vMusic','music'],['vSfx','sfx'],['vVoice','voice']];
 function syncVolUI(){for(const [id,k] of VOL_UI){const el=document.getElementById(id);el.value=Math.round(VOL[k]*100);document.getElementById(id+'T').textContent=Math.round(VOL[k]*100)+'%';}
   document.getElementById('pMute').lastChild.textContent=muted?'Włącz dźwięk':'Wycisz wszystko';}
