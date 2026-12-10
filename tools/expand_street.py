@@ -198,7 +198,12 @@ def vnoise(scale, seed):
 def sample_old(ox_, oy_):  # old ground at old world coordinates (ground plane)
     sx = np.clip((ox_ - oy_) * 2 + oOX, 0, oBW - 1.001); sy = np.clip(ox_ + oy_ + oOY, 0, oBH - 1.001)
     return np.dstack([ndimage.map_coordinates(old[..., c], [sy, sx], order=1) for c in range(3)])
-T = np.asarray(Image.open(MAG + 'tekstura_pustkowie.png').convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32)
+_zp = MAG + 'tex_src/ziemia.png'   # nowa tekstura ziemi (ChatGPT); jasność dopasowana do dawnej tekstury pustkowia
+if os.path.exists(_zp):
+    T = np.asarray(Image.open(_zp).convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32)
+    T = (T - T.mean((0, 1))) * .9 + np.array([170, 130, 93], np.float32)
+else:
+    T = np.asarray(Image.open(MAG + 'tekstura_pustkowie.png').convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32)
 T = grade_dry(T) * 0.78   # darker and less orange to sit with the street textures
 def sampT(T, u, v, size):
     n = T.shape[0]; uu = (u / size * n) % n; vv = (v / size * n) % n
