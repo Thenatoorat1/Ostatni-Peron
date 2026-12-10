@@ -2702,7 +2702,7 @@ function drawInteract(){
   else if(n.t==='torch'){P=proj(n.tr.x,n.tr.y,10);txt='F  Podnieś pochodnię';}
   else if(n.t==='npc'){P=proj(n.ch.x,n.ch.y,4);txt=`F  Rozmawiaj: ${n.ch.name}`;}
   else if(n.t==='ladder'){P=proj(player.x,player.y,player.z+26);txt=n.dir==='up'?'F  Wejdź po drabinie na dach':'F  Zejdź po drabinie';}
-  else{contPos(n.c,A3);P=proj(A3[0],A3[1],A3[2]+(n.c.kind==='corpse'?8:14));txt=`F  ${n.c.searched?'Otwórz':'Przeszukaj'}: ${n.c.name}`;}
+  else{contPos(n.c,A3);P=proj(A3[0],A3[1],A3[2]+(n.c.kind==='corpse'?8:14));txt=n.c.lock==='key'&&n.c.locked?`F  ${countItem(player.inv,'safe_key')?'Użyj klucza':'Potrzebny klucz'}: ${n.c.name}`:`F  ${n.c.searched?'Otwórz':'Przeszukaj'}: ${n.c.name}`;}
   tText(P,(x,X,Y,k)=>{ // podpowiedź "F ..." na warstwie ekranowej
     const m=/^F\s+(.*)$/.exec(txt),key=m?'F':'',body=m?m[1]:txt,fs=Math.round(18*k);
     x.save();x.font=`700 ${fs}px "Barlow Condensed",Arial`;const bw=Math.ceil(x.measureText(body).width),kw=key?fs+6:0,pad=10,w=pad*2+kw+(key?8:0)+bw,h=fs+12,bx=X-w/2,by=Y-h-6;
@@ -4028,7 +4028,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.27.3';
+const GAME_VERSION='0.27.4';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
