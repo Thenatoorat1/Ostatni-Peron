@@ -55,6 +55,8 @@ print('trees removed near buildings', _n0 - len(w.objects))
 old_objs = list(w.objects)
 w.resize(NW, NW)
 for o in w.objects: w.translate(o, DX, DY)
+from car_views import add_car_views
+add_car_views(w, 'mag/sklep_src/wrak_auta_4.png')   # wrak samochodu: 4 sprite'y, po jednym na widok kamery
 
 def grade_dry(r):  # warm, slightly desaturated like the rest of the street sprites
     g = r.mean(2, keepdims=True); return np.clip(g + (r - g) * 0.85, 0, 255) * np.array([1.0, 0.97, 0.92])
