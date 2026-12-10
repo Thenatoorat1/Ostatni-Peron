@@ -3366,6 +3366,7 @@ function boxCol(m,face,u,v,b,o){
     case 'server':{o[0]=26;o[1]=29;o[2]=34;if(face){if(((v*1)|0)%3===0){const li=hsh2(u*2|0,v|0,17);o[0]=li>.7?255:li>.4?60:30;o[1]=li>.7?90:li>.4?255:90;o[2]=li>.7?60:li>.4?120:255;}else if(((u%4)+4)%4<.4){o[0]=52;o[1]=56;o[2]=62;}}else{o[0]=50;o[1]=54;o[2]=58;}break;}
     case 'reactor':{const L=face===1?d:w;const t=Math.cos((u/L-.5)*3.1);const sh=.4+.6*Math.max(0,t);o[0]=70*sh;o[1]=80*sh;o[2]=92*sh;if(face&&(((v%7)+7)%7<2.2)){o[0]=120*sh+60;o[1]=255*sh;o[2]=255*sh;}if(face===0){o[0]=90;o[1]=230;o[2]=240;}break;}
     case 'rail':{o[0]=120;o[1]=104;o[2]=86;break;}
+    case 'ladder':{const n=hsh2(u*3|0,v*3|0,41);o[0]=84+n*30;o[1]=78+n*26;o[2]=72+n*22;if(n>.8){o[0]=150;o[1]=78;o[2]=38;}if(face===0){o[0]+=30;o[1]+=28;o[2]+=26;}break;}
     case 'fire':{const n=hsh2(u*3|0,v*3|0,23);o[0]=255;o[1]=90+n*110;o[2]=20+n*30;break;}
     case 'crystal':{const n=hsh2(u*2|0,v*3|0,29);o[0]=90+n*70;o[1]=200+n*55;o[2]=255;if(face===0){o[0]=190;o[1]=255;o[2]=255;}break;}
     case 'bones':{const n=hsh2(u*3|0,v*3|0,31);o[0]=196+n*40;o[1]=186+n*34;o[2]=156+n*30;break;}
@@ -3379,12 +3380,14 @@ function boxCol(m,face,u,v,b,o){
   o[0]*=k;o[1]*=k;o[2]*=k;
 }
 async function loadTexImg(url){const im=new Image();im.src=url;await im.decode();const n=im.naturalWidth,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,n,n).data,a=new Uint8Array(n*n*3);for(let i=0,k=0;i<n*n;i++,k+=3){a[k]=d[i*4];a[k+1]=d[i*4+1];a[k+2]=d[i*4+2];}a.n=n;return a;}
+const LAD={x:33.5,y:36.8,z0:72,z1:102}; // metalowa drabina z prętów wbitych w skałę (rysowana nakładką)
 async function caveLoad(){
   if(CAVE.j)return;
   const [j,px]=await Promise.all([fetch(ASSET+'jaskinia/cave.json').then(r=>r.json()),loadPix(ASSET+'jaskinia/cave.png')]);
   {const cry=j.boxes.filter(b=>b.m==='crystal'),keep=new Set(cry.filter((b,i)=>i%3===0)),gone=cry.filter(b=>!keep.has(b));
    j.boxes=j.boxes.filter(b=>b.m!=='crystal'||keep.has(b));
    j.lights=j.lights.filter(l=>!gone.some(b=>Math.hypot(l.x-(b.x0+b.x1)/2,l.y-(b.y0+b.y1)/2)<4));}
+  {const ex=j.objs.find(o=>o.kind==='cexit');if(ex){ex.x=LAD.x;ex.y=LAD.y+2.6;}} // wyjście u stóp drabiny
   const N=j.N,n=N*N,fh=new Float32Array(n),mt=new Uint8Array(n),fl=new Uint8Array(n),bo=new Uint8Array(n);
   for(let i=0;i<n;i++){const v=px.d[i];fh[i]=(((v&255)<<8)|((v>>8)&255))/64-8;const b=(v>>16)&255;mt[i]=b&31;fl[i]=(b>>5)&3;bo[i]=b>>7;}
   CAVE.N=N;CAVE.j=j;CAVE.fh=fh;CAVE.mt=mt;CAVE.fl=fl;CAVE.bo=bo;CAVE.rot=0;CAVE.p0={fh:fh.slice(),mt:mt.slice(),fl:fl.slice(),bo:bo.slice(),j:JSON.stringify(j)};
@@ -3738,7 +3741,7 @@ function caveAct(n){
     log('Przy szczątkach Burego leży strzępek dziennika. Czytasz…','hit');CAVE_LORE_B.forEach((t,i)=>setTimeout(()=>log(t),500+i*800));
     setTimeout(()=>{let l=addItem(player.inv,'keycard_deep',1)+addItem(player.inv,'bury_tags',1)+addItem(player.inv,'bandage',2)+addItem(player.inv,'ammo_762',12);if(l)log('Nie wszystko mieści się w plecaku.');log('Zabierasz: kartę „Głębia”, nieśmiertelniki Burego, bandaże, amunicję.','hit');gainXP('int',8);sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();},500+CAVE_LORE_B.length*800);return;}
 }
-function caveIntro(){log('Jaskinia. Powietrze pachnie rdzą i ozonem, a gdzieś z dołu dochodzi niski, równy huk. Latarka (L) się przyda.');log('Wyjście na Ulicę Kolejową: słup światła tuż za miejscem, w którym zszedłeś — znacznik „WYJŚCIE”, klawisz F.');log('Kamera w jaskini obraca się Q / E (też w pauzie) — ściany są wysokie, warto się rozejrzeć.');}
+function caveIntro(){log('Jaskinia. Powietrze pachnie rdzą i ozonem, a gdzieś z dołu dochodzi niski, równy huk. Latarka (L) się przyda.');log('Wyjście na Ulicę Kolejową: metalowa drabina w skale pod słupem światła — znacznik „WYJŚCIE”, klawisz F.');log('Kamera w jaskini obraca się Q / E (też w pauzie) — ściany są wysokie, warto się rozejrzeć.');}
 
 // ================= maps, the base under the station, the first mission =================
 let CUR='ulica',UNDER=false,mapBusy=false;const MAPS={},MAP_DIR={ulica:ASSET,baza:ASSET+'baza/'};
@@ -3996,7 +3999,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.24.1';
+const GAME_VERSION='0.24.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4223,10 +4226,14 @@ function tFlush(){
 function tRR(x,bx,by,w,h,r){x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+w,by,bx+w,by+h,r);x.arcTo(bx+w,by+h,bx,by+h,r);x.arcTo(bx,by+h,bx,by,r);x.arcTo(bx,by,bx+w,by,r);x.closePath();}
 function drawCaveExit(){ // jaskinia: widoczny znacznik wyjścia (słup światła + napis na warstwie ekranowej)
   if(CUR!=='jaskinia'||!player||!player.alive)return;const m=MOBJ.find(o=>o.kind==='cexit');if(!m)return;
+  {const bx=Math.round(proj(LAD.x,LAD.y+1.2,LAD.z0)[0]),by=Math.round(proj(LAD.x,LAD.y+1.2,LAD.z0)[1]),ty=Math.round(proj(LAD.x,LAD.y+1.2,LAD.z1)[1]),hw=7;
+   ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(bx-hw-2,ty,hw*2+5,by-ty);   // cień na skale
+   for(const sx of [-hw,hw-1]){ctx.fillStyle='#4a423b';ctx.fillRect(bx+sx,ty,2,by-ty);ctx.fillStyle='#a8977f';ctx.fillRect(bx+sx,ty,1,by-ty);}
+   for(let y=by-9;y>ty+2;y-=9){ctx.fillStyle='#3a342f';ctx.fillRect(bx-hw,y+1,hw*2,2);ctx.fillStyle='#bba78a';ctx.fillRect(bx-hw,y,hw*2,1);ctx.fillStyle='#8a5a30';ctx.fillRect(bx-hw+3,y+1,2,1);ctx.fillRect(bx+hw-6,y+2,1,1);}
+   ctx.restore();}
   const z=caveH(m.x,m.y),B=proj(m.x,m.y,z),T=proj(m.x,m.y,z+46),t=performance.now()/1000,pul=.75+.25*Math.sin(t*2.4),near=Math.hypot(m.x-player.x,m.y-player.y)<16;
   ctx.save();ctx.globalCompositeOperation='lighter';
-  const g=ctx.createLinearGradient(0,T[1],0,B[1]);g.addColorStop(0,'rgba(255,225,150,0)');g.addColorStop(1,`rgba(255,225,150,${.34*pul})`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(B[0]-7,B[1]);ctx.lineTo(T[0]-3,T[1]);ctx.lineTo(T[0]+3,T[1]);ctx.lineTo(B[0]+7,B[1]);ctx.closePath();ctx.fill();
-  const r=ctx.createRadialGradient(B[0],B[1],0,B[0],B[1],16);r.addColorStop(0,`rgba(255,240,190,${.7*pul})`);r.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=r;ctx.beginPath();ctx.ellipse(B[0],B[1],16,8,0,0,6.2832);ctx.fill();ctx.restore();
+  const r=ctx.createRadialGradient(B[0],B[1],0,B[0],B[1],16);r.addColorStop(0,`rgba(255,236,170,${.45*pul})`);r.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=r;ctx.beginPath();ctx.ellipse(B[0],B[1],16,8,0,0,6.2832);ctx.fill();ctx.restore();
   if(near)return;
   tText(proj(m.x,m.y,z+22),(x,X,Y,k)=>{const fs=Math.round(19*k),tx='WYJŚCIE';x.save();x.font=`700 ${fs}px "Barlow Condensed",Arial`;const w=Math.ceil(x.measureText(tx).width)+fs+22,h=fs+12,bx=X-w/2,by=Y-h;
     x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;x.fillStyle='rgba(12,10,7,.92)';tRR(x,bx,by,w,h,4);x.fill();x.shadowColor='transparent';x.lineWidth=2;x.strokeStyle='#ffd27a';tRR(x,bx,by,w,h,4);x.stroke();
