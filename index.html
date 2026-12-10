@@ -94,14 +94,17 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #title .demo{margin-top:-10px;font-family:var(--f-ui);font-weight:700;font-size:clamp(28px,5vh,46px);letter-spacing:.55em;padding:2px 10px 2px 28px;color:#ffb23a;border:3px solid #ffb23a;border-radius:4px;transform:rotate(-3deg);text-shadow:0 0 10px rgba(255,150,40,.5);box-shadow:0 0 18px rgba(255,140,30,.25),inset 0 0 10px rgba(255,140,30,.2);background:rgba(20,12,4,.55)}
 #title .ver{font-family:var(--f-term);font-size:21px;color:#c9b98e;letter-spacing:.12em;text-shadow:0 2px 3px #000;margin-bottom:14px}
 #title .tbtn{display:flex;flex-direction:column;gap:10px;width:min(440px,100%)}
-#title button{min-height:52px;font-family:var(--f-ui);font-weight:700;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:#f1e4c2;cursor:pointer;
-  background:linear-gradient(#4f4b3f,#2a2720);border:2px solid #7d7663;border-bottom-color:#15140f;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .12s,border-color .12s,box-shadow .12s}
-#title button:hover:not(:disabled),#title button:focus-visible{border-color:#ffb23a;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.7),0 0 16px rgba(255,170,50,.35);outline:none}
-#title button.go{background:linear-gradient(#a2541d,#5b2a0c);border-color:#e08a3a;color:#fff3dc;font-size:24px;white-space:nowrap;letter-spacing:.1em}
+#title button{--bh:56px;position:relative;isolation:isolate;height:var(--bh);min-height:var(--bh);padding:0 calc(var(--bh)*.55);font-family:var(--f-ui);font-weight:700;font-size:21px;letter-spacing:.09em;white-space:nowrap;text-transform:uppercase;color:#f1e4c2;text-shadow:0 1px 2px #000,0 0 6px #000;cursor:pointer;background:none;border:0;box-shadow:none;transition:transform .12s}
+#title button::before{content:'';position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:0 calc(var(--bh)/2);border-image:url(assets/ui/pasek_obudowa.webp) 0 113 0 113 fill/0 calc(var(--bh)/2) 0 calc(var(--bh)/2) stretch;filter:drop-shadow(0 5px 9px rgba(0,0,0,.6)) saturate(.8) brightness(.92);transition:filter .12s}
+#title button:hover:not(:disabled),#title button:focus-visible{transform:translateY(-2px);outline:none;color:#fff3d0}
+#title button:hover:not(:disabled)::before,#title button:focus-visible::before{filter:drop-shadow(0 0 12px rgba(255,170,50,.55)) hue-rotate(-38deg) saturate(1.3) brightness(1.3)}
+#title button.go{color:#fff3dc;font-size:24px;white-space:nowrap;letter-spacing:.1em}
+#title button.go::before{filter:drop-shadow(0 5px 9px rgba(0,0,0,.6)) hue-rotate(-78deg) saturate(1.9) brightness(1.15)}
+#title button.go:hover:not(:disabled)::before{filter:drop-shadow(0 0 14px rgba(255,150,40,.6)) hue-rotate(-78deg) saturate(2) brightness(1.4)}
 #title button:disabled{opacity:.6;cursor:wait}
 #title .foot{position:absolute;z-index:2;bottom:12px;left:0;right:0;text-align:center;font-family:var(--f-term);font-size:17px;color:#8f8467;letter-spacing:.08em;padding:0 16px}
 #pause.fromTitle{position:fixed;z-index:110}
-@media (max-height:620px){#title .logo{width:min(560px,80vw,80vh)}#title button{min-height:42px;font-size:19px}}
+@media (max-height:620px){#title .logo{width:min(560px,80vw,80vh)}#title button{--bh:46px;font-size:19px}}
 #weapons.stowed{opacity:.4;filter:grayscale(.7)}
 #status{position:absolute;top:210px;left:max(10px,env(safe-area-inset-left,0px));z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none}
 #status .st{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;background:rgba(12,11,9,.82);border:1px solid var(--sc);border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.5),inset 0 0 8px rgba(0,0,0,.6);font-family:var(--f-ui);font-weight:700;font-size:14px;letter-spacing:.05em;color:var(--sc);text-transform:uppercase;animation:stIn .3s ease-out}
@@ -124,7 +127,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 .rbox{width:min(620px,calc(100% - 24px))}.rscr{margin:10px 0;background:#050d05;border:3px solid #5a574d;border-radius:8px;box-shadow:inset 0 0 16px #000;padding:10px 12px;font-family:var(--f-term);color:#7dff7a}
 .rtop{display:flex;justify-content:space-between;font-size:17px;color:#58c856}.rtop b{font-weight:400;color:#b6ff9a}.rbar{height:8px;background:#0e200e;border:1px solid #2c5a2a;margin:8px 0}.rbar i{display:block;height:100%;width:0;background:#6dff6a;box-shadow:0 0 8px #6dff6a}
 #rLog{margin:0;white-space:pre-wrap;font-family:var(--f-term);font-size:20px;line-height:1.2;min-height:120px;text-shadow:0 0 6px rgba(110,255,100,.45)}
-#tStart.ld{position:relative;isolation:isolate;height:56px;min-height:56px;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;color:#f4ffd0!important;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000,0 0 8px #000}
+#tStart.ld.go::before{filter:drop-shadow(0 5px 9px rgba(0,0,0,.6))}
+#tStart.ld{transform:none!important;color:#f4ffd0!important;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000,0 0 8px #000}
 #tStart.ld::before{content:'';position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:0 28px;border-image:url(assets/ui/pasek_obudowa.webp) 0 113 0 113 fill/0 28px 0 28px stretch;filter:drop-shadow(0 5px 9px rgba(0,0,0,.6))}
 #tStart .lq{position:absolute;z-index:-1;left:9px;right:9px;top:20%;bottom:18.5%;border-radius:17px;overflow:hidden;box-shadow:inset 0 0 8px #000}
 #tStart .lf{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*1%);background:url(assets/ui/pasek_kwas.webp) 0 100%/auto 190% repeat-x;animation:lqs 12s linear infinite;transition:width .18s linear;filter:drop-shadow(0 0 5px #7cff2a88);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
@@ -3978,7 +3982,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.22.0';
+const GAME_VERSION='0.22.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
