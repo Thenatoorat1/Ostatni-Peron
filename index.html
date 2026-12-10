@@ -4,7 +4,7 @@
 <div id="title" role="dialog" aria-label="Ekran startowy">
   <div class="bg"></div><canvas class="dust" id="tDust"></canvas>
   <div class="tbox">
-    <div class="lg"><canvas id="tPl" width="1100" height="636"></canvas><img class="logo" src="assets/tytul/logo.webp" alt="Ostatni Peron"><span class="lm a"><img src="assets/tytul/lampa_zgasla.webp" alt=""><img class="on" src="assets/tytul/lampa_swieci.webp" alt=""></span><span class="lm b"><img src="assets/tytul/lampa_zgasla.webp" alt=""><img class="on" src="assets/tytul/lampa_swieci.webp" alt=""></span><i class="lamp l1"></i><i class="lamp l2"></i></div>
+    <div class="lg"><canvas id="tPl" width="1500" height="1000"></canvas><img class="logo" src="assets/tytul/logo.webp" alt="Ostatni Peron"><span class="lm a"><img src="assets/tytul/lampa_zgasla.webp" alt=""><img class="on" src="assets/tytul/lampa_swieci.webp" alt=""></span><span class="lm b"><img src="assets/tytul/lampa_zgasla.webp" alt=""><img class="on" src="assets/tytul/lampa_swieci.webp" alt=""></span><i class="lamp l1"></i><i class="lamp l2"></i></div>
     <img class="demo" src="assets/tytul/tablica_alfa.webp" alt="ALFA">
     <div class="ver" id="tVer"></div>
     <div class="tbtn">
@@ -90,7 +90,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #title .dust{position:absolute;inset:0;pointer-events:none;z-index:1}
 #title .tbox{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(860px,calc(100% - 32px));margin-top:-2vh}
 #title .lg{position:relative;width:min(760px,92vw,95vh);line-height:0}
-#title .lg #tPl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#title .lg #tPl{position:absolute;left:-18.18%;top:-28.6%;width:136.36%;height:157.2%;pointer-events:none}
 #title .lg .logo{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.85));animation:tGlow 5s ease-in-out infinite}
 #title .lamp,#title .lm{position:absolute;pointer-events:none}
 #title .lm{top:25%;width:13.2%;height:auto;line-height:0}
@@ -4013,7 +4013,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.26.0';
+const GAME_VERSION='0.26.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4098,10 +4098,10 @@ let dustOn=true;(function(){const c=document.getElementById('tDust'),g=c.getCont
     g.fillStyle=p.e?`rgba(255,${150+Math.sin(p.w*3)*40|0},60,${.55+.35*Math.sin(p.w*2)})`:'rgba(210,200,180,.35)';g.beginPath();g.arc(p.x*c.width,p.y*c.height,p.r,0,6.283);g.fill();}
     requestAnimationFrame(tick);})();})();
 // plazma w pierścieniu logo: 4 klatki wygenerowane (assets/tytul/plazma_klatki.webp), płynne przenikanie, rysowane za logo
-(function(){const c=document.getElementById('tPl'),g=c.getContext('2d'),im=new Image(),CX=550,CY=316,S=800;im.src='assets/tytul/plazma_klatki.webp';let t=0,last=0,fl=1;
+(function(){const c=document.getElementById('tPl'),g=c.getContext('2d'),im=new Image(),CX=750,CY=498,S=800;im.src='assets/tytul/plazma_klatki.webp';let t=0,last=0,fl=1;
   (function tick(ts){if(!dustOn)return;requestAnimationFrame(tick);if(!im.complete||ts-last<33)return;last=ts;t+=.033*5;   // ~5 klatek/s
     const i=Math.floor(t)%4,j=(i+1)%4,f=t%1,s=f*f*(3-2*f);if(Math.random()<.12)fl=.75+Math.random()*.5;fl+=(1-fl)*.2;   // migotanie jasności
-    g.clearRect(0,0,1100,636);g.globalCompositeOperation='lighter';
+    g.clearRect(0,0,1500,1000);g.globalCompositeOperation='lighter';
     g.globalAlpha=Math.min(1,(1-s)*fl);g.drawImage(im,i*S,0,S,S,CX-S/2,CY-S/2,S,S);
     g.globalAlpha=Math.min(1,s*fl);g.drawImage(im,j*S,0,S,S,CX-S/2,CY-S/2,S,S);
     g.globalAlpha=1;g.globalCompositeOperation='source-over';})(0);})();
