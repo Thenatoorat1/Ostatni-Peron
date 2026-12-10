@@ -200,18 +200,19 @@ def sample_old(ox_, oy_):  # old ground at old world coordinates (ground plane)
     return np.dstack([ndimage.map_coordinates(old[..., c], [sy, sx], order=1) for c in range(3)])
 _zp = MAG + 'tex_src/ziemia.png'   # nowa tekstura ziemi (ChatGPT); jasność dopasowana do dawnej tekstury pustkowia
 if os.path.exists(_zp):
-    T = np.asarray(Image.open(_zp).convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32)
-    T = (T - T.mean((0, 1))) * .9 + np.array([170, 130, 93], np.float32)
+    from PIL import ImageFilter
+    T = np.asarray(Image.open(_zp).convert('RGB').resize((300, 300), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.4, 110, 2))).astype(np.float32)
+    T = (T - T.mean((0, 1))) * 1.15 + np.array([170, 130, 93], np.float32)
 else:
     T = np.asarray(Image.open(MAG + 'tekstura_pustkowie.png').convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32)
-T = grade_dry(T) * 0.78   # darker and less orange to sit with the street textures
+T = grade_dry(T) * 0.86   # darker and less orange to sit with the street textures
 def sampT(T, u, v, size):
     n = T.shape[0]; uu = (u / size * n) % n; vv = (v / size * n) % n
     u0 = np.floor(uu).astype(int) % n; v0 = np.floor(vv).astype(int) % n; fu = (uu - np.floor(uu))[..., None]; fv = (vv - np.floor(vv))[..., None]
     u1 = (u0 + 1) % n; v1 = (v0 + 1) % n
     return T[v0, u0] * (1 - fu) * (1 - fv) + T[v0, u1] * fu * (1 - fv) + T[v1, u0] * (1 - fu) * fv + T[v1, u1] * fu * fv
 n1 = vnoise(26, 11); n2 = vnoise(7, 12); n3 = vnoise(60, 13)
-dirt = sampT(T, gx, gy, 70) * (0.82 + 0.3 * n1)[..., None]
+dirt = sampT(T, gx, gy, 130) * (0.82 + 0.3 * n1)[..., None]
 # grass from the old map (old x 0..30, y 190..300 is plain grass) tiled in world space, mixed in by noise
 grs = sample_old(2 + (gx % 26), 262 + (gy % 30))
 gw = np.clip((n3 - .45) * 3, 0, 1) * np.clip((n2 - .3) * 2, 0, 1)

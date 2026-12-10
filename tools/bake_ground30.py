@@ -4,17 +4,20 @@ Uruchamiać z katalogu głównego repo."""
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from PIL import ImageFilter
 W = D = 300; H = 180
 BW = (W + D) * 2 + 8; BH = (W + D) + 2 * H + 8; OX = 2 * D; OY = 2 * H
 SRC = 'mag/tex_src/'; OUT = 'assets/ulica30/'
 
 def prep(name, n, mean, contrast=1.0):
-    a = np.asarray(Image.open(SRC + name + '.png').convert('RGB').resize((n, n), Image.LANCZOS)).astype(np.float32)
+    # gęstość ~2.3 piksela tekstury na jednostkę świata (blisko 1:1 z ekranem), wyostrzone, żeby pęknięcia nie znikały
+    im = Image.open(SRC + name + '.png').convert('RGB').resize((n, n), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.4, 110, 2))
+    a = np.asarray(im).astype(np.float32)
     return (a - a.mean((0, 1))) * contrast + np.array(mean, np.float32)
-T_asf = prep('asfalt', 192, (112, 108, 102), .95)
-T_bruk = prep('plyty', 128, (110, 102, 88), .9)
-T_gr = prep('trawa', 128, (112, 100, 78), .9)
-TS = {'asf': (T_asf, 80.0), 'bruk': (T_bruk, 30.0), 'gr': (T_gr, 44.0)}
+T_asf = prep('asfalt', 420, (104, 100, 94), 1.2)
+T_bruk = prep('plyty', 210, (118, 110, 94), 1.12)
+T_gr = prep('trawa', 230, (120, 106, 82), 1.12)
+TS = {'asf': (T_asf, 170.0), 'bruk': (T_bruk, 90.0), 'gr': (T_gr, 100.0)}
 yy, xx = np.mgrid[0:BH, 0:BW]
 sxp = xx + 0.5; syp = yy + 0.5
 gx = ((sxp - OX) / 2 + (syp - OY)) / 2; gy = ((syp - OY) - (sxp - OX) / 2) / 2
