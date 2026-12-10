@@ -79,7 +79,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #top{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));background:rgba(10,9,7,.78);border:1px solid #6b5c3c;padding:8px 14px;display:flex;flex-direction:column;gap:2px;max-width:min(600px,calc(100% - 32px))}
 #top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.12em;color:var(--amber)}
 #top p{margin:0;font-size:15px;color:var(--muted);letter-spacing:.02em;line-height:1.3}
-#tip{position:absolute;pointer-events:none;background:rgba(10,8,6,.92);border:1px solid var(--red);padding:3px 8px;font-family:var(--f-term);font-size:19px;color:#ffb39e;white-space:nowrap}
+#tip{position:absolute;pointer-events:none;background:rgba(10,8,6,.96);border:2px solid var(--red);border-radius:3px;padding:4px 11px;font-family:var(--f-ui);font-weight:700;font-size:22px;letter-spacing:.03em;color:#ffe0d4;text-shadow:0 1px 2px #000;box-shadow:0 2px 10px rgba(0,0,0,.6);white-space:nowrap;z-index:5}
 #dead{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #dead div{font-family:var(--f-term);font-size:48px;color:var(--red);text-shadow:0 0 12px #000,0 0 4px #000;letter-spacing:.06em}
 #title{position:fixed;inset:0;z-index:100;overflow:hidden;background:#0b0907;display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
@@ -2428,7 +2428,7 @@ function drawFx(){
   for(const t of tracers){if(t.c){ctx.strokeStyle=`rgba(90,190,255,${Math.min(1,t.life/10)})`;ctx.lineWidth=3;ctx.shadowColor='#6cf';ctx.shadowBlur=10;}else{ctx.strokeStyle=`rgba(255,226,150,${t.life/7})`;ctx.lineWidth=1;}ctx.beginPath();ctx.moveTo(t.a[0],t.a[1]);ctx.lineTo(t.b[0],t.b[1]);ctx.stroke();ctx.shadowBlur=0;}
   ctx.restore();
   ctx.save();ctx.globalAlpha=.022;ctx.translate((rnd()*128)|0,(rnd()*128)|0);ctx.fillStyle=grain;ctx.fillRect(-128,-128,BW+128,BH+128);ctx.restore();
-  drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawEyes();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawCorpseMarks();drawBubbles();drawInteract();
+  drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawEyes();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawCorpseMarks();drawBubbles();drawInteract();tFlush();
   drawAim();
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
@@ -2662,11 +2662,17 @@ function drawInteract(){
   else if(n.t==='gen'){const f=n.o.fp;P=proj((f[0]+f[2])/2,(f[1]+f[3])/2,26);txt=!BASE.core&&countItem(player.inv,'drone_core')?'F  Zamontuj rdzeń drona w generatorze':countItem(player.inv,'fuel_can')?`F  Zatankuj generator (paliwo ${Math.round(BASE.fuel)}%)`:`F  Generator · paliwo ${Math.round(BASE.fuel)}%`;}
   else if(n.t==='bench'||n.t==='radio'||n.t==='water'){const f=n.o.fp;P=proj((f[0]+f[2])/2,(f[1]+f[3])/2,24);txt=n.t==='bench'?'F  Warsztat: wytwarzanie i rozkładanie':n.t==='radio'?'F  Terminal radiowy: szukaj sygnałów':BASE.filt<=0?(countItem(player.inv,'water_filter')?'F  Wymień wkład filtra wody':'Beczka na deszczówkę (filtr zapchany)'):`F  Nalej wody (${BASE.water} butelki)`;}
   else if(n.t==='torch'){P=proj(n.tr.x,n.tr.y,10);txt='F  Podnieś pochodnię';}
-  else if(n.t==='npc'){P=proj(n.ch.x,n.ch.y,26);txt=`F  Rozmawiaj: ${n.ch.name}`;}
+  else if(n.t==='npc'){P=proj(n.ch.x,n.ch.y,4);txt=`F  Rozmawiaj: ${n.ch.name}`;}
   else if(n.t==='ladder'){P=proj(player.x,player.y,player.z+26);txt=n.dir==='up'?'F  Wejdź po drabinie na dach':'F  Zejdź po drabinie';}
   else{contPos(n.c,A3);P=proj(A3[0],A3[1],A3[2]+(n.c.kind==='corpse'?8:14));txt=`F  ${n.c.searched?'Otwórz':'Przeszukaj'}: ${n.c.name}`;}
-  ctx.save();ctx.font='bold 12px "Barlow Condensed",Arial';const w=ctx.measureText(txt).width+12;ctx.fillStyle='rgba(10,9,7,.82)';ctx.fillRect(P[0]-w/2,P[1]-16,w,16);
-  ctx.strokeStyle='#e8a63a';ctx.strokeRect(P[0]-w/2+.5,P[1]-15.5,w-1,15);ctx.fillStyle='#ffe2a8';ctx.textAlign='center';ctx.fillText(txt,P[0],P[1]-4);ctx.restore();
+  tText(P,(x,X,Y,k)=>{ // podpowiedź "F ..." na warstwie ekranowej
+    const m=/^F\s+(.*)$/.exec(txt),key=m?'F':'',body=m?m[1]:txt,fs=Math.round(18*k);
+    x.save();x.font=`700 ${fs}px "Barlow Condensed",Arial`;const bw=Math.ceil(x.measureText(body).width),kw=key?fs+6:0,pad=10,w=pad*2+kw+(key?8:0)+bw,h=fs+12,bx=X-w/2,by=Y-h-6;
+    x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;x.shadowOffsetY=2;x.fillStyle='rgba(12,10,7,.94)';tRR(x,bx,by,w,h,4);x.fill();
+    x.shadowColor='transparent';x.lineWidth=2;x.strokeStyle='#e8a63a';tRR(x,bx,by,w,h,4);x.stroke();
+    x.textBaseline='middle';x.textAlign='center';
+    if(key){x.fillStyle='#e8a63a';tRR(x,bx+pad-2,by+4,kw,h-8,3);x.fill();x.fillStyle='#17110a';x.fillText(key,bx+pad-2+kw/2,by+h/2+1);}
+    x.textAlign='left';x.fillStyle='#fff0c8';x.fillText(body,bx+pad+kw+(key?8:0)-2,by+h/2+1);x.restore();});
 }
 // HUD bars: body temperature, wetness, own noise and the highest awareness among enemies
 const barT=document.getElementById('bT'),barW=document.getElementById('bW'),barN=document.getElementById('bN'),barD=document.getElementById('bD'),dState=document.getElementById('dState');
@@ -3971,7 +3977,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.21.2';
+const GAME_VERSION='0.21.3';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4179,14 +4185,41 @@ function tintFor(ch,pi,im){if(ch.npcmx)return c=>satC(c,1.6,1.16);const n=ch.T.d
 function drawBraid(ch){const hi=ch.T.pidx.head;if(!ch.alive&&ch.dying>20||!ch.att[hi])return;partCenter(ch,hi,B3);const a=ch.dir*Math.PI/4,fx=-Math.sin(a),fy=Math.cos(a);
   for(let t=0;t<8;t++){const x=B3[0]-fx*(1.15+t*.07),y=B3[1]-fy*(1.15+t*.07),z=B3[2]+.8-t*.8,P=proj(x,y,z),sx=Math.round(P[0]),sy=Math.round(P[1]),d=x+y+z-.1;
     for(let q=0;q<2;q++){const X=sx+q;if(X<1||sy<1||X>=BW-1||sy>=BH-1)continue;const p=sy*BW+X;if(d>fDep[p]){fDep[p]=d;fCol[p]=((t+q)&1)?0xff16202c:0xff22303e;}}}}
-function drawSpeech(ch){ // a speech bubble with the words
-  const P=proj(ch.x,ch.y,ch.z+30),a=Math.min(1,ch.bubble/14);ctx.save();ctx.globalAlpha=a;ctx.font='bold 11px "Barlow Condensed",Arial';
-  const words=ch.sayTxt.split(' '),lines=[];let ln='';for(const w of words){const t=ln?ln+' '+w:w;if(ctx.measureText(t).width>150&&ln){lines.push(ln);ln=w;}else ln=t;}if(ln)lines.push(ln);
-  const wd=Math.max(...lines.map(l=>ctx.measureText(l).width))+12,ht=lines.length*12+8,x=P[0]-wd/2,y=P[1]-ht-8;
-  ctx.fillStyle='rgba(242,232,200,.94)';ctx.strokeStyle='#14130f';ctx.lineWidth=1;ctx.beginPath();ctx.rect(x,y,wd,ht);ctx.fill();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(P[0]-4,y+ht);ctx.lineTo(P[0],y+ht+6);ctx.lineTo(P[0]+4,y+ht);ctx.fill();
-  ctx.fillStyle='#14130f';ctx.textAlign='center';lines.forEach((l,i)=>ctx.fillText(l,P[0],y+15+i*12));
-  ctx.textAlign='left';ctx.font='bold 9px "Barlow Condensed",Arial';ctx.fillStyle='#7a3010';ctx.fillText(ch.name.toUpperCase(),x+3,y-2);ctx.restore();}
+// Napisy w świecie (chmurki, podpowiedzi "F ...") rysujemy na osobnej warstwie w pełnej rozdzielczości ekranu —
+// scena ma niską rozdzielczość i skalowana rozmywa tekst.
+const TL={cv:null,cx:null,q:[]};
+function tText(P,fn){TL.q.push([P[0],P[1],fn]);}
+function tFlush(){
+  const r=stage.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(!TL.cv){TL.cv=document.createElement('canvas');TL.cv.id='cT';TL.cv.style.cssText='position:absolute;left:0;top:0;pointer-events:none';cv.after(TL.cv);TL.cx=TL.cv.getContext('2d');}
+  const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr),x=TL.cx;
+  if(TL.cv.width!==w||TL.cv.height!==h){TL.cv.width=w;TL.cv.height=h;TL.cv.style.width=r.width+'px';TL.cv.style.height=r.height+'px';}
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);
+  if(!TL.q.length)return;
+  x.setTransform(dpr,0,0,dpr,0,0);
+  const cl=parseFloat(cv.style.left)||0,ct=parseFloat(cv.style.top)||0,s=(parseFloat(cv.style.width)||r.width)/BW,k=Math.max(.95,Math.min(1.25,s/3));
+  for(const [px,py,fn] of TL.q)fn(x,cl+px*s,ct+py*s,k,r.width,r.height);
+  TL.q.length=0;
+}
+function tRR(x,bx,by,w,h,r){x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+w,by,bx+w,by+h,r);x.arcTo(bx+w,by+h,bx,by+h,r);x.arcTo(bx,by+h,bx,by,r);x.arcTo(bx,by,bx+w,by,r);x.closePath();}
+function drawSpeech(ch){ // chmurka z tekstem (warstwa ekranowa, duża czcionka, wysoki kontrast)
+  const P=proj(ch.x,ch.y,ch.z+30),a=Math.min(1,ch.bubble/14),txt=ch.sayTxt,nm=ch.name.toUpperCase();
+  tText(P,(x,X,Y,k,cw)=>{
+    x.save();x.globalAlpha=a;const fs=Math.round(19*k),lh=Math.round(fs*1.22),maxW=Math.round(250*k);
+    x.font=`700 ${fs}px "Barlow Condensed",Arial`;
+    const words=txt.split(' '),lines=[];let ln='';for(const w of words){const t=ln?ln+' '+w:w;if(x.measureText(t).width>maxW&&ln){lines.push(ln);ln=w;}else ln=t;}if(ln)lines.push(ln);
+    const wd=Math.ceil(Math.max(...lines.map(l=>x.measureText(l).width)))+22,ht=lines.length*lh+14;
+    let bx=X-wd/2;bx=Math.max(6,Math.min(cw-wd-6,bx));const by=Math.max(30,Y-ht-18);
+    x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=8;x.shadowOffsetY=2;
+    x.fillStyle='#f8f0d6';tRR(x,bx,by,wd,ht,5);x.fill();
+    x.beginPath();x.moveTo(X-7,by+ht-1);x.lineTo(X,by+ht+10);x.lineTo(X+7,by+ht-1);x.fill();
+    x.shadowColor='transparent';x.lineWidth=2;x.strokeStyle='#14130f';tRR(x,bx,by,wd,ht,5);x.stroke();
+    x.fillStyle='#0c0b08';x.textAlign='center';x.textBaseline='alphabetic';lines.forEach((l,i)=>x.fillText(l,bx+wd/2,by+7+(i+1)*lh-lh*.22));
+    // pasek z imieniem: ciemne tło + bursztynowe litery (czytelne na każdym tle)
+    const nf=Math.round(13*k);x.font=`700 ${nf}px "Barlow Condensed",Arial`;const nw=Math.ceil(x.measureText(nm).width)+14+nm.length*.8;
+    x.fillStyle='#17110a';tRR(x,bx,by-nf-8,nw,nf+8,3);x.fill();x.lineWidth=1.5;x.strokeStyle='#e8a63a';x.stroke();
+    x.fillStyle='#ffc45a';x.textAlign='left';if('letterSpacing' in x)x.letterSpacing='.8px';x.fillText(nm,bx+7,by-5);if('letterSpacing' in x)x.letterSpacing='0px';
+    x.restore();});}
 
 // ================= dialogue with Kreska (Fallout-style talking head) =================
 let dlgOpen=false,dlgCh=null,dlgVo=null,dlgOpts=[];
