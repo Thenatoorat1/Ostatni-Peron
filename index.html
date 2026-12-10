@@ -3574,7 +3574,7 @@ async function hqBuild(){
     for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let best=0,acid=0;for(let dy=0;dy<=11;dy++){const yy=y+dy;if(yy>=bh)break;const v=m0[yy*bw+x],a=v>=2,vv=(a?v-2:v)*(1-dy/13);if(vv>best){best=vv;acid=a?1:0;}}mist[y*bw+x]=best>.04?((acid?128:0)|Math.min(127,best*127))|0:0;}
     HQ.cs=cs;HQ.glow=glow;HQ.mist=mist;
     HQ.hi=col;HQ.ref=ref;HQ.bw=bw;HQ.bh=bh;
-    if(!HQ.cv){HQ.cv=document.createElement('canvas');HQ.cv.id='cH';HQ.cv.style.cssText='position:absolute;display:none;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges';cv.parentNode.insertBefore(HQ.cv,cv);HQ.cx=HQ.cv.getContext('2d');}
+    if(!HQ.cv){HQ.cv=document.createElement('canvas');HQ.cv.id='cH';HQ.cv.style.cssText='position:absolute;display:none;pointer-events:none;image-rendering:auto';cv.parentNode.insertBefore(HQ.cv,cv);HQ.cx=HQ.cv.getContext('2d');}
     HQ.cv.width=W2;HQ.cv.height=H2;HQ.img=HQ.cx.createImageData(W2,H2);HQ.u32=new Uint32Array(HQ.img.data.buffer);
     HQ.ok=true;hqSync();if(typeof log==='function')log('Jakość jaskini: wysoka — gotowe.');
   }finally{HQ.busy=false;}
@@ -3996,7 +3996,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.23.0';
+const GAME_VERSION='0.23.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
