@@ -126,7 +126,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #rLog{margin:0;white-space:pre-wrap;font-family:var(--f-term);font-size:20px;line-height:1.2;min-height:120px;text-shadow:0 0 6px rgba(110,255,100,.45)}
 #tStart.ld{position:relative;isolation:isolate;overflow:hidden;background:#171d0e!important;color:#f4ffd0!important;text-shadow:0 1px 3px #000,0 0 6px #000;border-color:#6f9a2a!important}
 #tStart.ld::before{content:'';position:absolute;z-index:-1;left:0;top:0;bottom:0;width:calc(var(--p,0)*1%);background:linear-gradient(180deg,#d3ff5a 0%,#8fe01f 35%,#4f9a0e 100%);box-shadow:0 0 18px #9aff2a99 inset;transition:width .18s linear}
-#tStart.ld::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(var(--p,0)*1% - 9px);width:18px;background:radial-gradient(circle at 0 50%,#d3ff5a 0 8px,transparent 9px) 0 0/18px 22px repeat-y;animation:acid 1.1s linear infinite;opacity:calc(var(--p,0)*100)}
+#tStart.ld::after{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(var(--p,0)*1% - 1px);width:12px;transition:left .18s linear;background:radial-gradient(circle at 0 50%,#d3ff5a 0 8px,transparent 9px) 0 0/18px 22px repeat-y;animation:acid 1.1s linear infinite}
 #tStart.ld i{position:absolute;z-index:-1;left:0;bottom:0;width:calc(var(--p,0)*1%);height:100%;background:radial-gradient(circle,#eaffa0 0 2px,transparent 3px) 12px 80%/38px 30px;animation:bub 1.6s linear infinite;opacity:.55}
 @keyframes acid{from{background-position:0 0}to{background-position:0 22px}}
 @keyframes bub{from{background-position:12px 80%}to{background-position:12px -40%}}
@@ -3971,7 +3971,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.21.1';
+const GAME_VERSION='0.21.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
