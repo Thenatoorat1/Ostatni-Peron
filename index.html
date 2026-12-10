@@ -129,10 +129,12 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #rLog{margin:0;white-space:pre-wrap;font-family:var(--f-term);font-size:20px;line-height:1.2;min-height:120px;text-shadow:0 0 6px rgba(110,255,100,.45)}
 #tStart.ld.go::before{filter:drop-shadow(0 5px 9px rgba(0,0,0,.6))}
 #tStart.ld{transform:none!important;color:#f4ffd0!important;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000,0 0 8px #000}
-#tStart.ld::before{content:'';position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:0 28px;border-image:url(assets/ui/pasek_obudowa.webp) 0 113 0 113 fill/0 28px 0 28px stretch;filter:drop-shadow(0 5px 9px rgba(0,0,0,.6))}
-#tStart .lq{position:absolute;z-index:-1;left:9px;right:9px;top:20%;bottom:18.5%;border-radius:17px;overflow:hidden;box-shadow:inset 0 0 8px #000}
-#tStart .lf{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*1%);background:url(assets/ui/pasek_kwas.webp) 0 100%/auto 190% repeat-x;animation:lqs 12s linear infinite;transition:width .18s linear;filter:drop-shadow(0 0 5px #7cff2a88);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
-#tStart .lw{position:absolute;bottom:0;height:100%;width:54px;left:calc(var(--p,0)*1% - 23px);transition:left .18s linear;background:url(assets/ui/pasek_fala.webp) 0 100%/216px 100%;animation:lqw .6s steps(4) infinite;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 66%,transparent 100%)}
+#tStart.ld::before,.pbar::before{content:'';position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:0 28px;border-image:url(assets/ui/pasek_obudowa.webp) 0 113 0 113 fill/0 28px 0 28px stretch;filter:drop-shadow(0 5px 9px rgba(0,0,0,.6))}
+#tStart .lq,.pbar .lq{position:absolute;z-index:-1;left:9px;right:9px;top:20%;bottom:18.5%;border-radius:17px;overflow:hidden;box-shadow:inset 0 0 8px #000}
+#tStart .lf,.pbar .lf{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*1%);background:url(assets/ui/pasek_kwas.webp) 0 100%/auto 190% repeat-x;animation:lqs 12s linear infinite;transition:width .18s linear;filter:drop-shadow(0 0 5px #7cff2a88);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+#tStart .lw,.pbar .lw{position:absolute;bottom:0;height:100%;width:54px;left:calc(var(--p,0)*1% - 23px);transition:left .18s linear;background:url(assets/ui/pasek_fala.webp) 0 100%/216px 100%;animation:lqw .6s steps(4) infinite;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 66%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 66%,transparent 100%)}
+#cvLoad{position:absolute;inset:0;z-index:9;display:grid;place-items:center;pointer-events:all}#cvLoad[hidden]{display:none}
+.pbar{--bh:56px;position:relative;isolation:isolate;display:grid;place-items:center;width:min(440px,80vw);height:var(--bh);font-family:var(--f-ui);font-weight:700;font-size:21px;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;color:#f4ffd0;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 8px #000}
 @keyframes lqs{to{background-position:-478px 100%}}
 @keyframes lqw{to{background-position:-216px 100%}}
 #loading{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-term);font-size:30px;color:var(--green);background:var(--bg)}
@@ -344,6 +346,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <div id="quest" aria-label="Zadanie"></div>
     <div id="talk" hidden><img class="tp" src="assets/portret_kwatermistrz.jpg" alt=""><b>KWATERMISTRZ</b><p></p><button id="talkOk">Dalej</button></div>
     <div id="fade"></div>
+    <div id="cvLoad" hidden><div class="pbar"><span id="cvLoadT">Wczytywanie…</span><b class="lq"><u class="lf"></u><s class="lw"></s></b></div></div>
     <div id="aimPanel" hidden><div class="lbl" id="aimTitle">CEL</div><p class="ah">Czas stoi. Wybierz, w co strzelasz (klik na liście albo na ciele wroga). Esc: rezygnujesz.</p><div id="aimList"></div><button id="aimNo">Anuluj</button></div>
     <div id="keypad" hidden><div class="lbl">SEJF · SZYFR</div><div id="kpDials"></div><p id="kpHint"></p><div class="kpb"><button id="kpOk">Otwórz</button><button id="kpNo">Odejdź</button></div></div>
     <div id="ovl" aria-label="Ciało i wykrycie">
@@ -577,6 +580,7 @@ async function loadAssets(){
   if(TYPES.szkielet){try{const mj=await fetch(ASSET+'chars_mx_s.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_s_color.png'),loadPix(ASSET+'chars_mx_s_geo.png')]);addMx(TYPES.szkielet,mj,mc,mg);}catch(e){console.warn('chars_mx_s',e);delete TYPES.szkielet;}}
   if(TYPES.ruda){try{const mj=await fetch(ASSET+'chars_mx_r.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_r_color.png'),loadPix(ASSET+'chars_mx_r_geo.png')]);addMx(TYPES.ruda,mj,mc,mg);}catch(e){console.warn('chars_mx_r',e);delete TYPES.ruda;}}
   for(const [k,fn] of [['kreska','kr'],['zawias','za']]){if(!TYPES[k])continue;try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES[k],mj,mc,mg);}catch(e){console.warn('chars_mx_'+fn,e);delete TYPES[k];}}
+  try{await loadCave();}catch(e){console.warn('loadCave',e);}
   deriveHeavy();
 }
 function resetWorld(){
@@ -2433,12 +2437,12 @@ function drawFx(){
   for(const t of tracers){if(t.c){ctx.strokeStyle=`rgba(90,190,255,${Math.min(1,t.life/10)})`;ctx.lineWidth=3;ctx.shadowColor='#6cf';ctx.shadowBlur=10;}else{ctx.strokeStyle=`rgba(255,226,150,${t.life/7})`;ctx.lineWidth=1;}ctx.beginPath();ctx.moveTo(t.a[0],t.a[1]);ctx.lineTo(t.b[0],t.b[1]);ctx.stroke();ctx.shadowBlur=0;}
   ctx.restore();
   ctx.save();ctx.globalAlpha=.022;ctx.translate((rnd()*128)|0,(rnd()*128)|0);ctx.fillStyle=grain;ctx.fillRect(-128,-128,BW+128,BH+128);ctx.restore();
-  drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawEyes();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawCorpseMarks();drawBubbles();drawInteract();tFlush();
+  drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawEyes();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawCorpseMarks();drawCaveExit();drawBubbles();drawInteract();tFlush();
   drawAim();
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={IT,kill,mkSpider,snapWall,bldAt,equipFrom,unequip,openUI:()=>{try{openUI()}catch(e){}},get PKIM(){return PKIM},get PACKS(){return PACKS},regridPlan,packApplyDims,get ZAW(){return ZAW},zawNode,rostGate,get RUDA(){return RUDA},get ROST(){return ROST},rostJoin,rostSwitch,spawnRuda,rudaSpar,rostTick,get chars(){return chars},get pl(){return player},get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},get CUR(){return CUR},get cur(){return cur},get WEAP(){return WEAP},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={enterMap,get HQ(){return HQ},get CAVE(){return CAVE},get MOBJ(){return MOBJ},IT,kill,mkSpider,snapWall,bldAt,equipFrom,unequip,openUI:()=>{try{openUI()}catch(e){}},get PKIM(){return PKIM},get PACKS(){return PACKS},regridPlan,packApplyDims,get ZAW(){return ZAW},zawNode,rostGate,get RUDA(){return RUDA},get ROST(){return ROST},rostJoin,rostSwitch,spawnRuda,rudaSpar,rostTick,get chars(){return chars},get pl(){return player},get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},get CUR(){return CUR},get cur(){return cur},get WEAP(){return WEAP},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -3378,6 +3382,9 @@ async function loadTexImg(url){const im=new Image();im.src=url;await im.decode()
 async function caveLoad(){
   if(CAVE.j)return;
   const [j,px]=await Promise.all([fetch(ASSET+'jaskinia/cave.json').then(r=>r.json()),loadPix(ASSET+'jaskinia/cave.png')]);
+  {const cry=j.boxes.filter(b=>b.m==='crystal'),keep=new Set(cry.filter((b,i)=>i%3===0)),gone=cry.filter(b=>!keep.has(b));
+   j.boxes=j.boxes.filter(b=>b.m!=='crystal'||keep.has(b));
+   j.lights=j.lights.filter(l=>!gone.some(b=>Math.hypot(l.x-(b.x0+b.x1)/2,l.y-(b.y0+b.y1)/2)<4));}
   const N=j.N,n=N*N,fh=new Float32Array(n),mt=new Uint8Array(n),fl=new Uint8Array(n),bo=new Uint8Array(n);
   for(let i=0;i<n;i++){const v=px.d[i];fh[i]=(((v&255)<<8)|((v>>8)&255))/64-8;const b=(v>>16)&255;mt[i]=b&31;fl[i]=(b>>5)&3;bo[i]=b>>7;}
   CAVE.N=N;CAVE.j=j;CAVE.fh=fh;CAVE.mt=mt;CAVE.fl=fl;CAVE.bo=bo;CAVE.rot=0;CAVE.p0={fh:fh.slice(),mt:mt.slice(),fl:fl.slice(),bo:bo.slice(),j:JSON.stringify(j)};
@@ -3402,7 +3409,7 @@ function caveRotData(){const N=CAVE.N,J=CAVE.j;
   CAVE.rot=(CAVE.rot+1)%4;ROT=CAVE.rot;}
 let caveRotBusy=false;
 function caveRotate(dir){if(caveRotBusy||mapBusy||!ready||!player||!player.alive)return;caveRotBusy=true;fadeTo(true);
-  setTimeout(()=>{try{const n=dir>0?1:3;for(let i=0;i<n;i++)caveRot1();log(`Kamera jaskini: obrót ${CAVE.rot*90}°.`);}finally{fadeTo(false);caveRotBusy=false;setTimeout(()=>{if(!caveRotBusy)fadeTo(false);},2500);}},330);}
+  setTimeout(async()=>{try{const n=dir>0?1:3;for(let i=0;i<n;i++)caveRot1();log(`Kamera jaskini: obrót ${CAVE.rot*90}°.`);const pz=paused;paused=true;try{await hqWait();}finally{paused=pz;}}finally{fadeTo(false);caveRotBusy=false;setTimeout(()=>{if(!caveRotBusy)fadeTo(false);},2500);}},330);}
 function caveRot1(){const N=CAVE.N,rp2=(x,y)=>[N-y,x],rx=(o,kx,ky)=>{const r=rp2(o[kx],o[ky]);o[kx]=r[0];o[ky]=r[1];};
   for(const ch of chunks)shatter(ch);chunks=[];
   chars.forEach(ch=>{rx(ch,'x','y');rx(ch,'tx','ty');rx(ch,'hx','hy');if(ch.gx!==undefined)rx(ch,'gx','gy');if(ch.wp)ch.wp=ch.wp.map(p=>rp2(p[0],p[1]));ch.cover=null;ch.think=0;ch.path=null;ch.dir=(ch.dir+2)%8;ch.legDir=null;});
@@ -3731,7 +3738,7 @@ function caveAct(n){
     log('Przy szczątkach Burego leży strzępek dziennika. Czytasz…','hit');CAVE_LORE_B.forEach((t,i)=>setTimeout(()=>log(t),500+i*800));
     setTimeout(()=>{let l=addItem(player.inv,'keycard_deep',1)+addItem(player.inv,'bury_tags',1)+addItem(player.inv,'bandage',2)+addItem(player.inv,'ammo_762',12);if(l)log('Nie wszystko mieści się w plecaku.');log('Zabierasz: kartę „Głębia”, nieśmiertelniki Burego, bandaże, amunicję.','hit');gainXP('int',8);sfx('misja_ok',player.x,player.y,player.z,.7);updQuest();},500+CAVE_LORE_B.length*800);return;}
 }
-function caveIntro(){log('Jaskinia. Powietrze pachnie rdzą i ozonem, a gdzieś z dołu dochodzi niski, równy huk. Latarka (L) się przyda.');log('Kamera w jaskini obraca się Q / E (też w pauzie) — ściany są wysokie, warto się rozejrzeć.');}
+function caveIntro(){log('Jaskinia. Powietrze pachnie rdzą i ozonem, a gdzieś z dołu dochodzi niski, równy huk. Latarka (L) się przyda.');log('Wyjście na Ulicę Kolejową: słup światła tuż za miejscem, w którym zszedłeś — znacznik „WYJŚCIE”, klawisz F.');log('Kamera w jaskini obraca się Q / E (też w pauzie) — ściany są wysokie, warto się rozejrzeć.');}
 
 // ================= maps, the base under the station, the first mission =================
 let CUR='ulica',UNDER=false,mapBusy=false;const MAPS={},MAP_DIR={ulica:ASSET,baza:ASSET+'baza/'};
@@ -3756,11 +3763,18 @@ async function loadMap(name){if(MAPS[name])return;const d=MAP_DIR[name];
   MAPS[name]=makeWorld(wj,ground,wc,wg,wm);}
 function fadeTo(on){const f=document.getElementById('fade');f.classList.toggle('on',on);}
 async function loadCave(){if(MAPS.jaskinia)return;await caveLoad();const NN=CAVE.N,bw=(NN*2)*2+8,bh=NN*2+2*H+8;MAPS.jaskinia=makeWorld({W:NN,D:NN,H,objects:[],rects:[]},{d:new Uint32Array(bw*bh)},null,null,null);}
+async function hqWait(){ // jaskinia: czekamy na wersję wysokiej jakości pod paskiem wczytywania
+  if(!HQ.on||!CAVE.rh)return;const ov=document.getElementById('cvLoad'),bar=ov.firstElementChild,tx=document.getElementById('cvLoadT');
+  ov.hidden=false;let sh=0;HQ.pct=0;clearTimeout(HQ.t);const t0=performance.now();hqBuild();
+  while(!HQ.ok&&performance.now()-t0<60000){const t=Math.min(.97,HQ.pct||0);sh+=(t-sh)*.25;bar.style.setProperty('--p',sh*100);tx.textContent='Wczytywanie jaskini… '+Math.round(sh*100)+'%';await new Promise(r=>setTimeout(r,60));}
+  bar.style.setProperty('--p',100);tx.textContent='Wczytywanie jaskini… 100%';await new Promise(r=>setTimeout(r,300));ov.hidden=true;
+}
 async function enterMap(name){
   if(mapBusy)return;mapBusy=true;fadeTo(true);sfx('teleport',player.x,player.y,player.z,1);
   try{await Promise.all([name==='jaskinia'?loadCave():loadMap(name),new Promise(r=>setTimeout(r,650))]);
     if(name==='jaskinia'){caveRestore();setDims(CAVE.N,CAVE.N);caveBuild();caveRender(MAPS.jaskinia[0].layers[0]);}
     CUR=name;UNDER=name==='baza'||name==='jaskinia';PRISTINE=MAPS[name];const keep=player;reset(keep);
+    if(name==='jaskinia'){const pz=paused;paused=true;try{await hqWait();}finally{paused=pz;}}
   }finally{mapBusy=false;setTimeout(()=>fadeTo(false),80);}
 }
 // ---- the base ----
@@ -3982,7 +3996,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.22.1';
+const GAME_VERSION='0.23.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4207,6 +4221,17 @@ function tFlush(){
   TL.q.length=0;
 }
 function tRR(x,bx,by,w,h,r){x.beginPath();x.moveTo(bx+r,by);x.arcTo(bx+w,by,bx+w,by+h,r);x.arcTo(bx+w,by+h,bx,by+h,r);x.arcTo(bx,by+h,bx,by,r);x.arcTo(bx,by,bx+w,by,r);x.closePath();}
+function drawCaveExit(){ // jaskinia: widoczny znacznik wyjścia (słup światła + napis na warstwie ekranowej)
+  if(CUR!=='jaskinia'||!player||!player.alive)return;const m=MOBJ.find(o=>o.kind==='cexit');if(!m)return;
+  const z=caveH(m.x,m.y),B=proj(m.x,m.y,z),T=proj(m.x,m.y,z+46),t=performance.now()/1000,pul=.75+.25*Math.sin(t*2.4),near=Math.hypot(m.x-player.x,m.y-player.y)<16;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const g=ctx.createLinearGradient(0,T[1],0,B[1]);g.addColorStop(0,'rgba(255,225,150,0)');g.addColorStop(1,`rgba(255,225,150,${.34*pul})`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(B[0]-7,B[1]);ctx.lineTo(T[0]-3,T[1]);ctx.lineTo(T[0]+3,T[1]);ctx.lineTo(B[0]+7,B[1]);ctx.closePath();ctx.fill();
+  const r=ctx.createRadialGradient(B[0],B[1],0,B[0],B[1],16);r.addColorStop(0,`rgba(255,240,190,${.7*pul})`);r.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=r;ctx.beginPath();ctx.ellipse(B[0],B[1],16,8,0,0,6.2832);ctx.fill();ctx.restore();
+  if(near)return;
+  tText(proj(m.x,m.y,z+22),(x,X,Y,k)=>{const fs=Math.round(19*k),tx='WYJŚCIE';x.save();x.font=`700 ${fs}px "Barlow Condensed",Arial`;const w=Math.ceil(x.measureText(tx).width)+fs+22,h=fs+12,bx=X-w/2,by=Y-h;
+    x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;x.fillStyle='rgba(12,10,7,.92)';tRR(x,bx,by,w,h,4);x.fill();x.shadowColor='transparent';x.lineWidth=2;x.strokeStyle='#ffd27a';tRR(x,bx,by,w,h,4);x.stroke();
+    x.fillStyle='#ffe9b0';x.textBaseline='middle';x.textAlign='left';x.fillText('▲',bx+9,by+h/2+1);x.fillText(tx,bx+9+fs+4,by+h/2+1);x.restore();});
+}
 function drawSpeech(ch){ // chmurka z tekstem (warstwa ekranowa, duża czcionka, wysoki kontrast)
   const P=proj(ch.x,ch.y,ch.z+30),a=Math.min(1,ch.bubble/14),txt=ch.sayTxt,nm=ch.name.toUpperCase();
   tText(P,(x,X,Y,k,cw)=>{
