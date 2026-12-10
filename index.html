@@ -4,8 +4,8 @@
 <div id="title" role="dialog" aria-label="Ekran startowy">
   <div class="bg"></div><canvas class="dust" id="tDust"></canvas>
   <div class="tbox">
-    <div class="lg"><canvas id="tPl" width="1100" height="636"></canvas><img class="logo" src="assets/tytul/logo.webp" alt="Ostatni Peron"><i class="lamp l1"></i><i class="lamp l2"></i><i class="lampoff"></i></div>
-    <div class="demo">ALFA</div>
+    <div class="lg"><canvas id="tPl" width="1100" height="636"></canvas><img class="logo" src="assets/tytul/logo.webp" alt="Ostatni Peron"><span class="lm a"><img src="assets/tytul/lampa_zgasla.webp" alt=""><img class="on" src="assets/tytul/lampa_swieci.webp" alt=""></span><span class="lm b"><img src="assets/tytul/lampa_zgasla.webp" alt=""><img class="on" src="assets/tytul/lampa_swieci.webp" alt=""></span><i class="lamp l1"></i><i class="lamp l2"></i></div>
+    <img class="demo" src="assets/tytul/tablica_alfa.webp" alt="ALFA">
     <div class="ver" id="tVer"></div>
     <div class="tbtn">
       <button class="go" id="tStart" disabled>Wczytywanie…</button>
@@ -92,16 +92,20 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #title .lg{position:relative;width:min(760px,92vw,95vh);line-height:0}
 #title .lg #tPl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #title .lg .logo{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.85));animation:tGlow 5s ease-in-out infinite}
-#title .lamp,#title .lampoff{position:absolute;pointer-events:none;border-radius:50%}
-#title .lamp{width:21%;height:14%;top:21%;mix-blend-mode:screen;background:radial-gradient(ellipse at center,rgba(255,200,90,.85) 0,rgba(255,150,40,.45) 38%,rgba(255,120,20,0) 70%);animation:lamp 3.2s ease-in-out infinite}
-#title .l1{left:5%}
-#title .l2{left:74.2%;animation:lampbad 7s linear infinite}
-#title .lampoff{left:80.2%;top:26.2%;width:11%;height:9%;border-radius:30%;background:#120c06;opacity:0;animation:lampoff 7s linear infinite}
+#title .lamp,#title .lm{position:absolute;pointer-events:none}
+#title .lm{top:25%;width:13.2%;height:auto;line-height:0}
+#title .lm img{display:block;width:100%;height:auto}
+#title .lm .on{position:absolute;inset:0;animation:lampon 3.2s ease-in-out infinite}
+#title .lm.a{left:8.6%}#title .lm.b{left:79%}
+#title .lm.b .on{animation:lampbad 7s linear infinite}
+#title .lamp{width:25%;height:20%;top:20.5%;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(ellipse at center,rgba(255,190,80,.55) 0,rgba(255,140,40,.28) 38%,rgba(255,120,20,0) 70%);animation:lamp 3.2s ease-in-out infinite}
+#title .l1{left:2.7%}
+#title .l2{left:73.2%;animation:lampbad 7s linear infinite}
+@keyframes lampon{0%,100%{opacity:.88}50%{opacity:1}}
 @keyframes lamp{0%,100%{opacity:.75}50%{opacity:1}}
 @keyframes lampbad{0%,38%{opacity:.95}39%{opacity:.15}40%{opacity:.9}41.5%{opacity:.1}43%{opacity:.85}44%{opacity:.2}45%,80%{opacity:.95}81%{opacity:0}85%{opacity:0}86%{opacity:.8}87%{opacity:.1}88.5%,100%{opacity:.95}}
-@keyframes lampoff{0%,38%{opacity:0}39%{opacity:.75}40%{opacity:.1}41.5%{opacity:.8}43%{opacity:.2}44%{opacity:.7}45%,80%{opacity:0}81%,85%{opacity:.85}86%{opacity:.1}87%{opacity:.8}88.5%,100%{opacity:0}}
 @keyframes tGlow{0%,100%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(90,170,255,.15))}50%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(90,170,255,.45))}}
-#title .demo{margin-top:-10px;font-family:var(--f-ui);font-weight:700;font-size:clamp(28px,5vh,46px);letter-spacing:.55em;padding:2px 10px 2px 28px;color:#ffb23a;border:3px solid #ffb23a;border-radius:4px;transform:rotate(-3deg);text-shadow:0 0 10px rgba(255,150,40,.5);box-shadow:0 0 18px rgba(255,140,30,.25),inset 0 0 10px rgba(255,140,30,.2);background:rgba(20,12,4,.55)}
+#title .demo{display:block;margin-top:-6px;width:clamp(150px,26vh,230px);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.75))}
 #title .ver{font-family:var(--f-term);font-size:21px;color:#c9b98e;letter-spacing:.12em;text-shadow:0 2px 3px #000;margin-bottom:14px}
 #title .tbtn{display:flex;flex-direction:column;gap:10px;width:min(440px,100%)}
 #title button{--bh:56px;position:relative;isolation:isolate;height:var(--bh);min-height:var(--bh);padding:0 calc(var(--bh)*.55);font-family:var(--f-ui);font-weight:700;font-size:21px;letter-spacing:.09em;white-space:nowrap;text-transform:uppercase;color:#f1e4c2;text-shadow:0 1px 2px #000,0 0 6px #000;cursor:pointer;background:none;border:0;box-shadow:none;transition:transform .12s}
@@ -4009,7 +4013,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.25.1';
+const GAME_VERSION='0.26.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4093,25 +4097,18 @@ let dustOn=true;(function(){const c=document.getElementById('tDust'),g=c.getCont
   (function tick(){if(!dustOn)return;g.clearRect(0,0,c.width,c.height);for(const p of P){p.y-=p.v;p.w+=.01;p.x+=Math.sin(p.w)*.0004;if(p.y<-.02){p.y=1.02;p.x=Math.random();}
     g.fillStyle=p.e?`rgba(255,${150+Math.sin(p.w*3)*40|0},60,${.55+.35*Math.sin(p.w*2)})`:'rgba(210,200,180,.35)';g.beginPath();g.arc(p.x*c.width,p.y*c.height,p.r,0,6.283);g.fill();}
     requestAnimationFrame(tick);})();})();
-// plazma w pierścieniu logo (rysowana za logo — widać ją tam, gdzie logo jest przezroczyste)
-(function(){const c=document.getElementById('tPl'),g=c.getContext('2d'),CX=550,CY=316,R=275;let t=0,last=0;
-  function bolt(a0,a1,amp,w,col){const n=14,pts=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n,r=R+(i&&i<n?(Math.random()-.5)*amp:0);pts.push([CX+Math.cos(a)*r,CY+Math.sin(a)*r]);}
-    g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=col;g.lineWidth=w;g.stroke();}
-  (function tick(ts){if(!dustOn)return;requestAnimationFrame(tick);if(ts-last<45)return;last=ts;t+=.045;
-    g.clearRect(0,0,1100,636);g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';
-    const pulse=.6+.4*Math.sin(t*2.2);
-    g.shadowColor='rgba(80,170,255,1)';g.shadowBlur=18;
-    g.lineWidth=7;g.strokeStyle=`rgba(40,120,255,${.14+.12*pulse})`;g.beginPath();g.arc(CX,CY,R,0,6.283);g.stroke();     // poświata
-    for(let k=0;k<3;k++){const a=t*(.9+k*.55)*(k%2?-1:1)+k*2.1,len=.35+.25*Math.sin(t*1.7+k);bolt(a,a+len,10,2.2,'rgba(150,215,255,.85)');}   // biegnące wyładowania
-    for(let k=0;k<4;k++){const a=Math.random()*6.283,l=.18+Math.random()*.3;bolt(a,a+l,26,1.3,'rgba(190,235,255,'+(.35+Math.random()*.5)+')');}  // trzaski
-    if(Math.random()<.22){const a=Math.random()*6.283,r1=R,r2=R+25+Math.random()*45,b=a+(Math.random()-.5)*.25;   // odgałęzienie na zewnątrz
-      g.beginPath();g.moveTo(CX+Math.cos(a)*r1,CY+Math.sin(a)*r1);let px=CX+Math.cos(a)*r1,py=CY+Math.sin(a)*r1;for(let i=1;i<=4;i++){const rr=r1+(r2-r1)*i/4,aa=a+(b-a)*i/4+(Math.random()-.5)*.05;px=CX+Math.cos(aa)*rr;py=CY+Math.sin(aa)*rr;g.lineTo(px,py);}
-      g.lineWidth=1.4;g.strokeStyle='rgba(170,225,255,.7)';g.stroke();}
-    g.shadowBlur=0;g.globalCompositeOperation='source-over';})(0);})();
+// plazma w pierścieniu logo: 4 klatki wygenerowane (assets/tytul/plazma_klatki.webp), płynne przenikanie, rysowane za logo
+(function(){const c=document.getElementById('tPl'),g=c.getContext('2d'),im=new Image(),CX=550,CY=316,S=800;im.src='assets/tytul/plazma_klatki.webp';let t=0,last=0,fl=1;
+  (function tick(ts){if(!dustOn)return;requestAnimationFrame(tick);if(!im.complete||ts-last<33)return;last=ts;t+=.033*5;   // ~5 klatek/s
+    const i=Math.floor(t)%4,j=(i+1)%4,f=t%1,s=f*f*(3-2*f);if(Math.random()<.12)fl=.75+Math.random()*.5;fl+=(1-fl)*.2;   // migotanie jasności
+    g.clearRect(0,0,1100,636);g.globalCompositeOperation='lighter';
+    g.globalAlpha=Math.min(1,(1-s)*fl);g.drawImage(im,i*S,0,S,S,CX-S/2,CY-S/2,S,S);
+    g.globalAlpha=Math.min(1,s*fl);g.drawImage(im,j*S,0,S,S,CX-S/2,CY-S/2,S,S);
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';})(0);})();
 // dźwięk ekranu tytułowego: trzaski plazmy w pętli + zwarcie prawej lampy (startuje po 1. geście — przeglądarki blokują autoplay)
 (function(){const T='assets/tytul/',pl=new Audio(T+'plazma_a.mp3'),la=new Audio(T+'lampa_a.mp3'),lb=new Audio(T+'lampa_b.mp3');pl.loop=true;
   let on=false,tm=[];const vol=k=>muted?0:Math.min(1,k*VOL.master*VOL.sfx);
-  function cycle(){if(!titleOpen){stop();return;}const l2=document.querySelector('#title .l2'),lo=document.querySelector('#title .lampoff');
+  function cycle(){if(!titleOpen){stop();return;}const l2=document.querySelector('#title .l2'),lo=document.querySelector('#title .lm.b .on');
     for(const e of [l2,lo]){e.style.animation='none';void e.offsetWidth;e.style.animation='';}   // synchronizacja mrugania z dźwiękiem
     la.volume=vol(.7);lb.volume=vol(.7);tm.push(setTimeout(()=>{la.currentTime=0;la.play().catch(()=>{});},2650),setTimeout(()=>{lb.currentTime=0;lb.play().catch(()=>{});},5600),setTimeout(cycle,7000));}
   function stop(){on=false;tm.forEach(clearTimeout);tm=[];pl.pause();la.pause();lb.pause();}
