@@ -212,7 +212,8 @@ def sampT(T, u, v, size):
     u1 = (u0 + 1) % n; v1 = (v0 + 1) % n
     return T[v0, u0] * (1 - fu) * (1 - fv) + T[v0, u1] * fu * (1 - fv) + T[v1, u0] * (1 - fu) * fv + T[v1, u1] * fu * fv
 n1 = vnoise(26, 11); n2 = vnoise(7, 12); n3 = vnoise(60, 13)
-dirt = sampT(T, gx, gy, 130) * (0.82 + 0.3 * n1)[..., None]
+T_hp = T - ndimage.gaussian_filter(T, (3, 3, 0), mode='wrap'); T_hp = np.repeat(T_hp.mean(2, keepdims=True), 3, 2)
+dirt = (sampT(T, gx, gy, 130) + .45 * sampT(T_hp, gx, gy, 48))  * (0.82 + 0.3 * n1)[..., None]
 # grass from the old map (old x 0..30, y 190..300 is plain grass) tiled in world space, mixed in by noise
 grs = sample_old(2 + (gx % 26), 262 + (gy % 30))
 gw = np.clip((n3 - .45) * 3, 0, 1) * np.clip((n2 - .3) * 2, 0, 1)
@@ -250,6 +251,7 @@ col[pud] = np.array([112, 128, 40]) * (0.85 + 0.3 * n2[pud])[..., None] + (n2[pu
 # ambient darkening near the map edge
 ed = np.clip(np.minimum.reduce([gx, gy, NW - gx, NW - gy]) / 25, 0, 1)
 col *= (0.78 + 0.22 * ed)[..., None]
+col = col + .35 * (col - ndimage.gaussian_filter(col, (.9, .9, 0)))   # wyostrzenie końcowe
 out = np.zeros((BH, BW, 4), np.uint8)
 out[..., :3] = np.clip(col, 0, 255); out[..., 3] = np.where(inside, 255, 0)
 for side in range(1, 14):

@@ -18,12 +18,16 @@ T_asf = prep('asfalt', 420, (104, 100, 94), 1.2)
 T_bruk = prep('plyty', 210, (118, 110, 94), 1.12)
 T_gr = prep('trawa', 230, (120, 106, 82), 1.12)
 TS = {'asf': (T_asf, 170.0), 'bruk': (T_bruk, 90.0), 'gr': (T_gr, 100.0)}
+# warstwa drobnego detalu: górnoprzepustowy filtr tekstury, próbkowany ~2.7x drobniej (ziarno żwiru, pęknięcia na poziomie piksela)
+HP = {k: (lambda h: (np.repeat(h.mean(2, keepdims=True), 3, 2), sz / 2.7))(T - ndimage.gaussian_filter(T, (3, 3, 0), mode='wrap')) for k, (T, sz) in TS.items()}   # tylko jasność, bez szumu barwnego
 yy, xx = np.mgrid[0:BH, 0:BW]
 sxp = xx + 0.5; syp = yy + 0.5
 gx = ((sxp - OX) / 2 + (syp - OY)) / 2; gy = ((syp - OY) - (sxp - OX) / 2) / 2
 inside = (gx >= 0) & (gy >= 0) & (gx < W) & (gy < D)
 def samp(name):
-    T, size = TS[name]; n = T.shape[0]
+    return samp0(*TS[name]) + .42 * samp0(*HP[name])
+def samp0(T, size):
+    n = T.shape[0]
     u = (gx / size * n) % n; v = (gy / size * n) % n
     u0 = np.floor(u).astype(int) % n; v0 = np.floor(v).astype(int) % n; fu = (u - np.floor(u))[..., None]; fv = (v - np.floor(v))[..., None]
     u1 = (u0 + 1) % n; v1 = (v0 + 1) % n
@@ -47,6 +51,7 @@ col[road] = A_[road] * (0.94 + 0.12 * n1[road])[..., None]
 col[curb] = (np.array([150, 146, 138]) * (0.9 + 0.2 * n2[curb])[..., None])
 mark = road & (np.abs(gy - 148) < 1.2) & (((gx // 20) % 2) == 0) & (n2 > 0.3)
 col[mark] = col[mark] * 0.4 + np.array([190, 178, 120]) * 0.6
+col = col + .4 * (col - ndimage.gaussian_filter(col, (.9, .9, 0)))   # wyostrzenie końcowe
 out = np.zeros((BH, BW, 4), np.uint8)
 out[..., :3] = np.clip(col, 0, 255); out[..., 3] = np.where(inside, 255, 0)
 for side in range(1, 14):
