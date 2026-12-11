@@ -4040,7 +4040,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.28.3';
+const GAME_VERSION='0.28.4';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4915,7 +4915,7 @@ function rudaTick(ts){
 function rudaAI(ch,ts){
   const S=RUDA,dx=player.x-ch.x,dy=player.y-ch.y,dp=Math.hypot(dx,dy);ch.moving=false;
   if(dlgOpen&&dlgCh===ch){ch.dir=dirTo(dx,dy);return;}
-  if(ch.dodgeT>0){ch.dodgeT-=ts;const l=dp||1;ch.gait='run';goTo(ch,ch.x-dx/l*10,ch.y-dy/l*10,SPEED.run*.9,ts);return;}
+  if(ch.dodgeT>0){ch.dodgeT-=ts;const l=dp||1;ch.gait='run';goTo(ch,ch.x-dx/l*10,ch.y-dy/l*10,SPEED.run*.9,ts);ch.dir=dirTo(dx,dy);ch.fvx=ch.fvy=0;return;}   // unik: cofa się twarzą do gracza, a po uniku nie „pamięta” kierunku ucieczki
   if(ch.atk)return;
   if(S.hostile||S.spar){
     if(!player.alive){S.hostile=false;S.spar=false;ch.team=1;return;}
