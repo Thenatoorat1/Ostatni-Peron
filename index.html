@@ -11,6 +11,7 @@
       <button class="go" id="tStart" disabled>Wczytywanie…</button>
       <button id="tSet">Ustawienia</button>
       <button id="tGlos" disabled>Glosariusz (tymczasowy)</button><!-- GLOSARIUSZ -->
+      <button id="tRep">✉ Zgłoś błąd / sugestię</button>
     </div>
   </div>
   <div class="foot">Ostatni Peron · wersja alfa · Enter — start</div>
@@ -89,7 +90,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #title::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 42%,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%),linear-gradient(rgba(0,0,0,0) 55%,rgba(8,6,4,.88) 100%)}
 #title .dust{position:absolute;inset:0;pointer-events:none;z-index:1}
 #title .tbox{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(860px,calc(100% - 32px));margin-top:-2vh}
-#title .lg{position:relative;width:min(760px,92vw,95vh);line-height:0}
+#title .lg{position:relative;width:min(760px,92vw,82vh);line-height:0}
 #title .lg #tPl{position:absolute;left:-18.18%;top:-28.6%;width:136.36%;height:157.2%;pointer-events:none}
 #title .lg .logo{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.85));animation:tGlow 5s ease-in-out infinite}
 #title .lamp,#title .lm{position:absolute;pointer-events:none}
@@ -105,10 +106,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 @keyframes lamp{0%,100%{opacity:.75}50%{opacity:1}}
 @keyframes lampbad{0%,38%{opacity:.95}39%{opacity:.15}40%{opacity:.9}41.5%{opacity:.1}43%{opacity:.85}44%{opacity:.2}45%,80%{opacity:.95}81%{opacity:0}85%{opacity:0}86%{opacity:.8}87%{opacity:.1}88.5%,100%{opacity:.95}}
 @keyframes tGlow{0%,100%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.85)) drop-shadow(0 0 6px rgba(90,170,255,.15))}50%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.85)) drop-shadow(0 0 22px rgba(90,170,255,.45))}}
-#title .demo{display:block;margin-top:-6px;width:clamp(150px,26vh,230px);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.75))}
-#title .ver{font-family:var(--f-term);font-size:21px;color:#c9b98e;letter-spacing:.12em;text-shadow:0 2px 3px #000;margin-bottom:14px}
-#title .tbtn{display:flex;flex-direction:column;gap:10px;width:min(440px,100%)}
-#title button{--bh:56px;position:relative;isolation:isolate;height:var(--bh);min-height:var(--bh);padding:0 calc(var(--bh)*.55);font-family:var(--f-ui);font-weight:700;font-size:21px;letter-spacing:.09em;white-space:nowrap;text-transform:uppercase;color:#f1e4c2;text-shadow:0 1px 2px #000,0 0 6px #000;cursor:pointer;background:none;border:0;box-shadow:none;transition:transform .12s}
+#title .demo{display:block;margin-top:-6px;width:clamp(120px,22vh,230px);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.75))}
+#title .ver{font-family:var(--f-term);font-size:21px;color:#c9b98e;letter-spacing:.12em;text-shadow:0 2px 3px #000;margin-bottom:clamp(6px,1.6vh,14px)}
+#title .tbtn{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,10px);width:min(440px,100%)}
+#title button{--bh:clamp(38px,6.4vh,56px);position:relative;isolation:isolate;height:var(--bh);min-height:var(--bh);padding:0 calc(var(--bh)*.55);font-family:var(--f-ui);font-weight:700;font-size:21px;letter-spacing:.09em;white-space:nowrap;text-transform:uppercase;color:#f1e4c2;text-shadow:0 1px 2px #000,0 0 6px #000;cursor:pointer;background:none;border:0;box-shadow:none;transition:transform .12s}
 #title button::before{content:'';position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:0 calc(var(--bh)/2);border-image:url(assets/ui/pasek_obudowa.webp) 0 113 0 113 fill/0 calc(var(--bh)/2) 0 calc(var(--bh)/2) stretch;filter:drop-shadow(0 5px 9px rgba(0,0,0,.6)) saturate(.8) brightness(.92);transition:filter .12s}
 #title button:hover:not(:disabled),#title button:focus-visible{transform:translateY(-2px);outline:none;color:#fff3d0}
 #title button:hover:not(:disabled)::before,#title button:focus-visible::before{filter:drop-shadow(0 0 12px rgba(255,170,50,.55)) hue-rotate(-38deg) saturate(1.3) brightness(1.3)}
@@ -127,8 +128,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #qpause{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;text-align:center;padding:10px 26px;background:rgba(10,9,7,.72);border:2px solid #e8a63a;border-radius:8px;box-shadow:0 6px 24px #000}
 #qpause b{display:block;font-family:var(--f-term);font-weight:400;font-size:44px;letter-spacing:.35em;color:#ffb23a;padding-left:.35em}#qpause span{font-family:var(--f-term);font-size:18px;color:#c9b98e}
 #craft,#radioP,#rep{position:absolute;inset:0;z-index:16;display:grid;place-items:center;background:rgba(4,4,3,.55)}
-#rep{z-index:30}#rep[hidden]{display:none}
-#craft .pbox,#radioP .pbox{background:linear-gradient(#3b3a35,#22211d);border:3px solid #6c6858;border-radius:10px;box-shadow:0 10px 40px #000,inset 0 0 12px #000;padding:12px 16px;color:#e7dcc0}
+#rep{z-index:30}#rep.fromTitle{position:fixed;z-index:120}#rep[hidden]{display:none}
+#craft .pbox,#radioP .pbox,#rep .pbox{background:linear-gradient(#3b3a35,#22211d);border:3px solid #6c6858;border-radius:10px;box-shadow:0 10px 40px #000,inset 0 0 12px #000;padding:12px 16px;color:#e7dcc0}
 .cbox{width:min(980px,calc(100% - 24px));max-height:calc(100% - 24px);display:flex;flex-direction:column}
 .ovp .ch{display:flex;align-items:center;justify-content:space-between;gap:10px}.ovp h2{margin:0;font-family:var(--f-term);font-weight:400;font-size:30px;letter-spacing:.22em;color:var(--amber)}
 .ovp .ch button,.ovp .pbtn button,.crow button{background:linear-gradient(#4b493f,#2a2822);color:#e7dcc0;border:2px solid #6c6858;border-bottom-color:#15140f;border-radius:5px;font-family:var(--f-ui);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;cursor:pointer}
@@ -4039,7 +4040,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.28.2';
+const GAME_VERSION='0.28.3';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4145,11 +4146,11 @@ let dustOn=true;(function(){const c=document.getElementById('tDust'),g=c.getCont
 const pauseEl=document.getElementById('pause');
 // ── zgłoszenia błędów / sugestii → GitHub Issues przez Cloudflare Worker (instrukcja: tools/ZGLOSZENIA.md)
 const REPORT_URL='https://ostatni-peron-zgloszenia.habibispam.workers.dev';   // adres Workera, np. 'https://ostatni-peron-zgloszenia.<konto>.workers.dev'
-(()=>{const box=document.getElementById('rep'),txt=document.getElementById('repTxt'),info=document.getElementById('repInfo'),send=document.getElementById('repSend');let fromPause=false,wasPaused=false;
+(()=>{const box=document.getElementById('rep'),txt=document.getElementById('repTxt'),info=document.getElementById('repInfo'),send=document.getElementById('repSend');let fromPause=false,wasPaused=false,home=null;
   const LS='op_zgl_last',QU='op_zgl_kolejka';
-  function open(fp){if(box.hidden===false)return;fromPause=fp;wasPaused=paused;paused=true;pauseEl.hidden=true;for(const k in keys)keys[k]=false;box.hidden=false;txt.focus();info.textContent='Do zgłoszenia dołączamy wersję gry i miejsce na mapie. Żadnych danych osobowych.';}
-  function close(){box.hidden=true;if(fromPause)setPause(true);else{paused=wasPaused;pauseEl.hidden=true;}}
-  document.getElementById('bRep').onclick=()=>open(false);document.getElementById('pRep').onclick=()=>open(true);document.getElementById('repX').onclick=close;
+  function open(fp,tt){if(box.hidden===false)return;fromPause=fp;if(tt){home=box.parentNode;document.body.appendChild(box);box.classList.add('fromTitle');}wasPaused=paused;paused=true;pauseEl.hidden=true;for(const k in keys)keys[k]=false;box.hidden=false;txt.focus();info.textContent='Do zgłoszenia dołączamy wersję gry i miejsce na mapie. Żadnych danych osobowych.';}
+  function close(){box.hidden=true;if(home){home.appendChild(box);box.classList.remove('fromTitle');home=null;}if(fromPause)setPause(true);else{paused=wasPaused;pauseEl.hidden=true;}}
+  document.getElementById('bRep').onclick=()=>open(false);document.getElementById('tRep').onclick=()=>open(false,true);document.getElementById('pRep').onclick=()=>open(true);document.getElementById('repX').onclick=close;
   addEventListener('keydown',e=>{if(box.hidden)return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close();}},true);
   addEventListener('keyup',e=>{if(!box.hidden)e.stopImmediatePropagation();},true);
   send.onclick=async()=>{const t=txt.value.trim();if(t.length<5){info.textContent='Napisz kilka słów więcej.';return;}
@@ -4889,7 +4890,7 @@ function rudaPose(ch){
   if(ch.stance==='prone'){ch.pose=ch.moving?nm('mpc',ch.anim/(STRIDE.crawl*4/C.pcrawl),C.pcrawl):P.mpc0;return;}
   if(ch.moving){const run=ch.gait==='run'&&ch.stance!=='crouch';
     ch.pose=armed?(run?nm('mr',ch.anim/(STRIDE.run*4/C.run),C.run):nm('mx',ch.anim/(STRIDE.walk*4/C.walk),C.walk)):(run?nm('ur',ch.anim/(STRIDE.run*4/C.urun),C.urun):nm('uw',ch.anim/(STRIDE.walk*4/C.uwalk),C.uwalk));return;}
-  ch.pose=armed?P.mxi:nm('ui',performance.now()/120,C.uidle);
+  ch.pose=armed?P.mxi:nm('ui',performance.now()/450,C.uidle);
 }
 function rudaStrike(ch){const now=performance.now();ch.cmb=(now-(ch.cmbT||0)<900)?(ch.cmb||0)+1:0;ch.cmbT=now;const k=ch.cmb%3===2;ch.atk={n:k?'kick':'punch',t:0,dur:k?22:24};return k;}
 function rudaHit(ch,dmg,sev){const tg=player,cand=tg.T.defs.map((d,i)=>i).filter(i=>tg.att[i]);if(!cand.length)return;const pi=cand[(rnd()*cand.length)|0];partCenter(tg,pi,A3);
