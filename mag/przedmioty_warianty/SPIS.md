@@ -1,0 +1,44 @@
+# Oryginały: przedmioty, elementy broni (zużycie, kolory) — 2026-12-11
+Źródło: Przedmioty_Bronie_ElementyBroni.zip. Bezstratny WebP, piksele identyczne z PNG.
+
+- `ramka_zdjecie_czerwona_a.webp` (1193×1319) ← Antyczna fotografia rodzinna w czerwonej ramie-3.png
+- `ramka_zdjecie_czerwona_b.webp` (1199×1312) ← Postarzana rama z rodzinnym portretem-4.png
+- `ramka_zdjecie_oliwkowa_a.webp` (1199×1312) ← Antyczna oliwkowa ramka ze zdjęciem-2.png
+- `ramka_zdjecie_oliwkowa_b.webp` (1197×1314) ← Zabytkowa ramka z rodzinnym portretem-1.png
+- `ogniwo_energetyczne_4_stany.webp` (1254×1254) ← Cztery etapy zużycia ogniwa energetycznego.png
+- `siekierka_4_stany.webp` (1536×1024) ← Cztery etapy zużycia siekiery.png
+- `noz_kuchenny_4_stany.webp` (1536×1024) ← Cztery stadia zużycia noża kuchennego.png
+- `lom_4_stany.webp` (1536×1024) ← Cztery stadia zużycia łomu.png
+- `klucz_do_rur_4_stany.webp` (1254×1254) ← Cztery stany zużycia klucza hydraulicznego.png
+- `koncentrat_energetyczny_4_stany.webp` (1536×1024) ← Cztery stopnie zużycia pomarańczowego urządzenia.png
+- `kanister_czerwony_4_stany.webp` (1254×1254) ← Cztery wcielenia czerwonego kanistra.png
+- `etui_narzedziowe_4_kolory.webp` (1254×1254) ← Cztery zużyte etui narzędziowe na magencie.png
+- `puszka_konserwa_4_stany.webp` (1536×1024) ← Etapy korozji metalowej puszki.png
+- `kij_baseballowy_4_stany.webp` (1536×1024) ← Ewolucja zniszczenia drewnianego kija baseballowego.png
+- `granat_4_stany.webp` (1536×1024) ← Ewolucja zużycia granatu w kratkę.png
+- `kanister_4_kolory.webp` (1254×1254) ← Obraz ChatGPT 11 gru 2026, 11_36_54-1.png
+- `kanister_6_wariantow.webp` (1536×1024) ← Obraz ChatGPT 11 gru 2026, 11_36_55-2.png
+- `manierka_4_kolory.webp` (1254×1254) ← Obraz ChatGPT 11 gru 2026, 11_36_59-1.png
+- `manierka_6_wariantow.webp` (1536×1024) ← Obraz ChatGPT 11 gru 2026, 11_37_00-2.png
+- `czolowka_oliwkowa_wojskowa.webp` (1536×1024) ← Postapokaliptyczna czołówka wojskowa-1.png
+- `radio_4_stany.webp` (1254×1254) ← Radio przez cztery etapy zużycia.png
+- `bateria_duza_skorodowana.webp` (1536×1024) ← Skorodowana bateria na magentowym tle.png
+- `apteczka_4_stany.webp` (1536×1024) ← Stopniowe zużycie apteczki metalowej.png
+- `kolba_skladana_oliwkowa_wytarta.webp` (1774×887) ← Wytarty oliwkowy składany szkielet kolby-1.png
+- `kolba_skladana_piaskowa_wytarta.webp` (1774×887) ← Wytarty piaskowy składany kolba na magentowym tle-4.png
+- `kolba_skladana_oliwkowa_zardzewiala.webp` (1774×887) ← Zardzewiała oliwkowa kolba składana-5.png
+- `baterie_zardzewiale_w_tasmie.webp` (1536×1024) ← Zardzewiałe baterie owinięte taśmą.png
+- `kolba_skladana_czerwona_zardzewiala.webp` (1774×887) ← Zardzewiały czerwony składany wspornik metalowy-6.png
+- `ladowarka_akumulatorow.webp` (1536×1024) ← Zniszczona ładowarka do akumulatorów.png
+- `bateria_aa_zuzyta.webp` (1254×1254) ← Zużyta bateria AA na różowym tle.png
+- `latarka_czarna_otwarta_z_nakretka.webp` (1536×1024) ← Zużyta czarna latarka z baterią i nakrętką-2.png
+- `czolowka_czerwona_a.webp` (1536×1024) ← Zużyta czerwona opaska z czołówką-4.png
+- `czolowka_czerwona_b.webp` (1536×1024) ← Zużyta czerwona opaska z reflektorem-5.png
+- `czolowka_czerwona_c.webp` (1764×891) ← Zużyta czołówka na czerwonym pasku-6.png
+- `kolba_skladana_granatowa.webp` (1774×887) ← Zużyta granatowa kolba składana-3.png
+- `latarka_taktyczna_czarna.webp` (1536×1024) ← Zużyta latarka taktyczna na różowym tle-1.png
+- `czolowka_oliwkowa_a.webp` (1536×1024) ← Zużyta oliwkowa czołówka na magentowym tle-2.png
+- `czolowka_oliwkowa_b.webp` (1536×1024) ← Zużyta oliwkowa czołówka terenowa-3.png
+- `bateria_aa_skorodowana.webp` (1254×1254) ← Zużyta, skorodowana bateria na różowym tle.png
+- `kolba_skladana_czerwona_zuzyta.webp` (1774×887) ← Zużyty czerwony metalowy wspornik ramowy-2.png
+- `akumulator_zielony.webp` (1536×1024) ← Zużyty zielony akumulator z ikoną błyskawicy.png
