@@ -380,13 +380,13 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <button data-s="prone" title="Padnij (X)"><svg viewBox="0 0 40 24"><circle cx="6" cy="14" r="3.4"/><path d="M10 15h18M28 15l8 2M28 15l7-3M12 15l-2 5M16 18l9 1"/></svg><b>PADNIJ</b></button>
     </div>
     <div id="side2" style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="bRep" title="Zgłoś błąd lub sugestię">✉ Zgłoś</button>
         <button id="bRotL" aria-label="Obróć kamerę w lewo"><kbd>Q</kbd>⟲</button>
         <button id="bRotR" aria-label="Obróć kamerę w prawo"><kbd>E</kbd>⟳</button>
         <button id="bZoomIn" aria-label="Przybliż"><kbd>+</kbd>Zoom</button>
         <button id="bZoomOut" aria-label="Oddal"><kbd>−</kbd>Zoom</button>
         <button id="bCenter" aria-label="Wróć kamerą do postaci" title="Strzałki / prawy przycisk myszy: rozglądanie się"><kbd>V</kbd>⌖</button>
         <button id="bMute"><kbd>M</kbd>Dźwięk</button>
-        <button id="bRep" title="Zgłoś błąd lub sugestię">✉ Zgłoś</button>
       </div>
     <div id="pause" hidden><div class="pbox"><h2>PAUZA</h2>
       <div class="vol"><label>Głośność ogólna <b id="vMasterT"></b></label><input type="range" id="vMaster" min="0" max="100"></div>
@@ -4039,7 +4039,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.28.1';
+const GAME_VERSION='0.28.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
