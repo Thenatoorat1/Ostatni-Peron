@@ -2587,11 +2587,11 @@ let ZET=80,shopTip=null;
 const ZBUYS=new Set(['Materiały','Broń biała','Narzędzia','Ubranie','Światło','Amunicja','Dodatki do broni','Broń palna','Rzucane','Medyczne','Jedzenie']);
 const zBuyP=id=>Math.max(1,Math.round(valOf(id)*1.3)),zSellP=id=>Math.max(1,Math.floor(valOf(id)*.4)),zWants=id=>valOf(id)>0&&ZBUYS.has(IT[id].c);
 function showInfo(id,q){showInfoBase(id,q);if(!shopTip)return;
-  infoEl.insertAdjacentHTML('beforeend',shopTip==='b'?`<p class="meta" style="color:#ffcf5a">Cena u Zawiasa: ${zBuyP(id)} żet.${ZET<zBuyP(id)?' (brakuje)':''}</p>`:zWants(id)?`<p class="meta" style="color:#ffcf5a">Zawias da: ${zSellP(id)} żet.</p>`:`<p class="meta" style="color:#c9806a">Zawias tego nie skupuje.</p>`);}
+  infoEl.insertAdjacentHTML('beforeend',shopTip==='b'?`<p class="meta" style="color:#ffcf5a">Cena u Zawiasa: ${zBuyP(id)} żet.${ZET<zBuyP(id)?` (brakuje ${zBuyP(id)-ZET} żet.)`:''}</p>`:zWants(id)?`<p class="meta" style="color:#ffcf5a">Zawias da: ${zSellP(id)} żet.</p>`:`<p class="meta" style="color:#c9806a">Zawias tego nie skupuje.</p>`);}
 function zStock(){if(ZAW.g)return ZAW.g;const g=ZAW.g={w:8,h:10,items:[]};
   for(const [id,q] of [['plecak_p1',1],['plecak_p2',1],['plecak_p3',1],['plecak_p3b',1],['plecak_p3c',1],['plecak_p4',1],['pistol',1],['ammo_9mm',36],['ammo_762',30],['ammo_shell',12],['bandage',5],['first_aid_kit',1],['batteries',6],['scrap_metal',12],['rags',10],['duct_tape',3],['copper_wire',4],['nuts_bolts',10],['rope',2],['canned_food',4],['water_bottle',3],['hunting_knife',1],['machete',1],['hatchet',1]])if(IT[id])addItem(g,id,q);
   return g;}
-function zBuy(it){const p=zBuyP(it.id);if(ZET<p){log(`Zawias: „Brakuje ci żetonów.” (${IT[it.id].n}: ${p} żet.)`,'hit');return;}
+function zBuy(it){const p=zBuyP(it.id);if(ZET<p){log(`Zawias: „Brakuje ci żetonów.” (${IT[it.id].n}: ${p} żet., brakuje ${p-ZET})`,'hit');return;}
   if(addItem(player.inv,it.id,1)){log('Nie masz gdzie tego schować.','hit');return;}
   ZET-=p;it.q--;if(it.q<=0)ZAW.g.items.splice(ZAW.g.items.indexOf(it),1);sfx('podniesienie',player.x,player.y,player.z,.6);log(`Kupujesz: ${IT[it.id].n} za ${p} żet.`);refreshUI();}
 function zSell(it){if(!zWants(it.id)){log('Zawias: „Tego nie skupuję.”','hit');return;}
@@ -4043,7 +4043,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.29.0';
+const GAME_VERSION='0.29.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
