@@ -1318,9 +1318,10 @@ const SLOT_L=['gun:rifle','gun:shotgun','gun:pistol','melee','light'],SLOT_R=['h
 let ICONS={cell:48,rects:{}},iconImg=null;
 const NEWIC={pistol:ASSET+'bronie/pistol.png',ammo_9mm:ASSET+'bronie/ammo_9mm.png',gearrifle:ASSET+'bronie/gearrifle.png',minigun:ASSET+'bronie/minigun.png',bazooka:ASSET+'bronie/bazooka.png'};
 // icons that live in their own files: id -> size in grid cells
+const VARN={},rv=id=>VARN[id]?Math.floor(Math.random()*(VARN[id]+1)):0; // warianty ikon: assets/warianty/<id>_<n>.png (n≥1), 0 = ikona z atlasu
 const NEWIC_SZ={pistol:[2,1],ammo_9mm:[1,1],gasmask:[2,2],gas_filter:[1,1],drone_core:[1,2],servos:[3,2],armor_plate:[3,2],target_mod:[2,2]};
 for(const k in NEWIC_SZ)NEWIC[k]=ASSET+'przedmioty/'+k+'.png';
-async function loadItems(){const j=await fetch(ASSET+'items.json').then(r=>r.json());ICONS=j;for(const k in NEWIC){const z=NEWIC_SZ[k]||[3,2];j.rects[k]=[0,0,z[0]*j.cell,z[1]*j.cell,z[0],z[1]];}if(j.rects.map)j.rects.hunter_map=j.rects.map;j.rects.rocket=j.rects.ammo_762;j.rects.energy_cell=j.rects.batteries||j.rects.ammo_762;for(const id in IT){const r=j.rects[id];if(r){IT[id].w=r[4];IT[id].h=r[5];}else{IT[id].w=IT[id].h=1;}}}
+async function loadItems(){try{Object.assign(VARN,await fetch(ASSET+'warianty/_liczba.json').then(r=>r.json()));}catch(e){}const j=await fetch(ASSET+'items.json').then(r=>r.json());ICONS=j;for(const k in NEWIC){const z=NEWIC_SZ[k]||[3,2];j.rects[k]=[0,0,z[0]*j.cell,z[1]*j.cell,z[0],z[1]];}if(j.rects.map)j.rects.hunter_map=j.rects.map;j.rects.rocket=j.rects.ammo_762;j.rects.energy_cell=j.rects.batteries||j.rects.ammo_762;for(const id in IT){const r=j.rects[id];if(r){IT[id].w=r[4];IT[id].h=r[5];}else{IT[id].w=IT[id].h=1;}}}
 const mkGrid=(w,h,name)=>({w,h,items:[],name});
 const iw=it=>it.r?IT[it.id].h:IT[it.id].w, ih=it=>it.r?IT[it.id].w:IT[it.id].h;
 function fits(g,id,x,y,r,ignore){
@@ -2493,8 +2494,9 @@ document.querySelectorAll('#weapons button').forEach(b=>b.addEventListener('clic
 // ================= inventory and loot window (grid, drag and drop, rotate with R) =================
 const invEl=document.getElementById('inv'),gPl=document.getElementById('gPlayer'),gCo=document.getElementById('gCont'),paneCont=document.getElementById('paneCont'),infoEl=document.getElementById('itemInfo'),slotsEl=document.getElementById('slots');
 let uiOpen=false,uiCont=null,drag=null,CELLPX=40;
-function iconStyle(el,id,w,h){
+function iconStyle(el,id,w,h,v){
   const r=ICONS.rects[id];if(!r)return;const s=CELLPX/ICONS.cell;
+  if(v>0&&VARN[id]&&v<=VARN[id]){el.style.backgroundImage=`url(${ASSET}warianty/${id}_${v}.png)`;el.style.backgroundSize='100% 100%';el.style.backgroundPosition='0 0';el.style.width=r[2]*s+'px';el.style.height=r[3]*s+'px';return;}
   if(NEWIC[id]){el.style.backgroundImage=`url(${NEWIC[id]})`;el.style.backgroundSize='100% 100%';el.style.backgroundPosition='0 0';el.style.width=r[2]*s+'px';el.style.height=r[3]*s+'px';return;}
   el.style.backgroundImage=`url(${ASSET}items.png)`;el.style.backgroundSize=`${iconImg?iconImg.naturalWidth*s:768*s}px auto`;
   el.style.backgroundPosition=`${-r[0]*s}px ${-r[1]*s}px`;el.style.width=r[2]*s+'px';el.style.height=r[3]*s+'px';
@@ -2504,7 +2506,8 @@ function renderGrid(el,g){
   for(const it of g.items){
     const d=IT[it.id],box=document.createElement('div');box.className='itm';box._it=it;box._g=g;
     box.style.left=it.x*CELLPX+'px';box.style.top=it.y*CELLPX+'px';box.style.width=iw(it)*CELLPX+'px';box.style.height=ih(it)*CELLPX+'px';
-    const ic=document.createElement('div');ic.className='ic';iconStyle(ic,it.id);
+    if(VARN[it.id]&&it.v==null)it.v=rv(it.id);
+    const ic=document.createElement('div');ic.className='ic';iconStyle(ic,it.id,0,0,it.v);
     if(it.r){ic.style.transform='translate(-50%,-50%) rotate(90deg)';}
     box.appendChild(ic);
     if(it.q>1){const q=document.createElement('span');q.className='q';q.textContent=it.q;box.appendChild(q);}
@@ -2603,11 +2606,11 @@ function quickAct(g,it){
 }
 function takeAll(){if(!uiCont)return;let any=false;for(const it of [...uiCont.g.items]){const left=addItem(player.inv,it.id,it.q);if(left<it.q)any=true;if(left)it.q=left;else uiCont.g.items.splice(uiCont.g.items.indexOf(it),1);}
   if(any)sfx('podniesienie',player.x,player.y,player.z,.6);if(uiCont.g.items.length)log('Nie wszystko się zmieściło.');refreshUI();}
-function mkGhost(id,r){const gh=document.createElement('div');gh.className='ghost';const ic=document.createElement('div');ic.className='ic';iconStyle(ic,id);
+function mkGhost(id,r,v){const gh=document.createElement('div');gh.className='ghost';const ic=document.createElement('div');ic.className='ic';iconStyle(ic,id,0,0,v);
   const d=IT[id];gh.style.width=(r?d.h:d.w)*CELLPX+'px';gh.style.height=(r?d.w:d.h)*CELLPX+'px';if(r)ic.style.transform='translate(-50%,-50%) rotate(90deg)';gh.appendChild(ic);document.body.appendChild(gh);return gh;}
 function startDrag(e,box){
   if(e.button!==0)return;e.preventDefault();const it=box._it,rect=box.getBoundingClientRect();
-  drag={it,g:box._g,r:it.r,gx:(e.clientX-rect.left)/rect.width,gy:(e.clientY-rect.top)/rect.height,ghost:mkGhost(it.id,it.r),box};box.style.opacity=.25;moveGhost(e);
+  drag={it,g:box._g,r:it.r,gx:(e.clientX-rect.left)/rect.width,gy:(e.clientY-rect.top)/rect.height,ghost:mkGhost(it.id,it.r,it.v),box};box.style.opacity=.25;moveGhost(e);
 }
 function moveGhost(e){if(!drag)return;const g=drag.ghost,w=parseFloat(g.style.width),h=parseFloat(g.style.height);g.style.left=(e.clientX-drag.gx*w)+'px';g.style.top=(e.clientY-drag.gy*h)+'px';drag.cx=e.clientX;drag.cy=e.clientY;markDrop();}
 function dropTarget(){
@@ -2746,7 +2749,7 @@ addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;
   const k=e.key.toLowerCase();
   if(aimMode){if(e.key==='Escape')endAim();e.preventDefault();return;}
-  if(uiOpen){if(k==='r'&&drag){drag.r=drag.r?0:1;const gh=drag.ghost;drag.ghost=mkGhost(drag.it.id,drag.r);gh.remove();moveGhost({clientX:drag.cx,clientY:drag.cy});}
+  if(uiOpen){if(k==='r'&&drag){drag.r=drag.r?0:1;const gh=drag.ghost;drag.ghost=mkGhost(drag.it.id,drag.r,drag.it.v);gh.remove();moveGhost({clientX:drag.cx,clientY:drag.cy});}
     else if(k==='i'||k==='escape'||k==='tab'||k==='f'){e.preventDefault();closeUI();}return;}
   if(k==='i'||k==='tab'){e.preventDefault();if(ready&&player.alive)openUI(null);return;}
   if(k in PANK){PANK[k]=1;e.preventDefault();return;}
@@ -4040,7 +4043,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.28.4';
+const GAME_VERSION='0.29.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
