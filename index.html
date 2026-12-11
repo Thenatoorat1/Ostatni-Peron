@@ -2821,7 +2821,7 @@ function reset(keep){
   document.getElementById('dead').hidden=true;document.getElementById('talk').hidden=true;
   logEl.innerHTML='';
   if(CUR==='jaskinia'){caveIntro();return;}
-  if(CUR==='baza'){MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:200}];radioQ=[];if(!BASE.told){BASE.told=true;radio(null,'Dobrze, że jesteś. Generator ledwo zipie — paliwa na kilka godzin. Przynoś kanistry z Kolejowej, wlewaj do baku, a zapas odstawiaj do składziku obok. Filtr w beczce na deszczówkę przy słupie się zapchał — przy warsztacie zrobisz nowy wkład. I posiedź czasem przy terminalu, może ktoś nadaje.',260);}setEnergy(true);portalT=BASE.core?420:170;boostBase();if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
+  if(CUR==='baza'){MOBJ=[];portalFx=[{map:CUR,x:player.x,y:player.y,t:0,dur:200}];radioQ=[];if(!BASE.told){BASE.told=true;radio(null,'Dobrze, że jesteś. Generator ledwo zipie — paliwa na kilka godzin. Przynoś kanistry z Kolejowej, wlewaj do baku, a zapas odstawiaj do składziku obok. Filtr w beczce na deszczówkę przy słupie się zapchał — przy warsztacie zrobisz nowy wkład. I posiedź czasem przy terminalu, może ktoś nadaje.',260);}setEnergy(true);portalT=BASE.core?420:170;boostBase();if(MISSION.step===2&&countItem(player.inv,'ogniwo')>0)MISSION.step=3;updQuest();
     log('Ostatni Peron — baza w podziemiach stacji. Brama wypluwa cię przy torach.');log(MISSION.done?'Kwatermistrz czeka przy stole polowym. Skrytka (szafki pod ścianą) trzyma rzeczy między wyprawami.':'Kwatermistrz czeka przy stole polowym (F: rozmowa). Skrytka w szafkach pod ścianą trzyma rzeczy między wyprawami.');log('Brama w tunelu (F) wyrzuca na Ulicę Kolejową.');return;}
   log('Ulica Kolejowa. Brama wyrzuca cię między ruiny. Złomiarze za barierami, jeden na dachu pawilonu, wilczur przy wraku.');log('WASD ruch, Shift bieg, C kucanie, X czołganie. Klik strzał, 1–6 broń. F: drzwi, przeszukiwanie, rozmowa. I: plecak.');log('Latarka na szelce: L włącza/wyłącza, przytrzymaj K, żeby ją naładować. H rzut pochodnią, Q/E obrót kamery, strzałki lub prawy przycisk myszy — rozglądanie się bez ruszania postacią (V wraca), N przewiń czas o 2 h, Spacja pauza, B zwolnienie czasu.');log('Zadanie w prawym górnym rogu, skaner prowadzi do celu (pasek stanu).');
   initMission(keep);
@@ -3428,7 +3428,7 @@ const LAD={x:33.5,y:36.8,z0:72,z1:102}; // metalowa drabina z prętów wbitych w
 async function caveLoad(){
   if(CAVE.j)return;
   const [j,px]=await Promise.all([fetch(ASSET+'jaskinia/cave.json').then(r=>r.json()),loadPix(ASSET+'jaskinia/cave.png')]);
-  {const cry=j.boxes.filter(b=>b.m==='crystal'),keep=new Set(cry.filter((b,i)=>i%3===0)),gone=cry.filter(b=>!keep.has(b));
+  {const cry=j.boxes.filter(b=>b.m==='crystal'),keep=new Set(cry.filter((b,i)=>i%6===0)),gone=cry.filter(b=>!keep.has(b));
    j.boxes=j.boxes.filter(b=>b.m!=='crystal'||keep.has(b));
    j.lights=j.lights.filter(l=>!gone.some(b=>Math.hypot(l.x-(b.x0+b.x1)/2,l.y-(b.y0+b.y1)/2)<4));}
   {const ex=j.objs.find(o=>o.kind==='cexit');if(ex){ex.x=LAD.x;ex.y=LAD.y+2.6;}} // wyjście u stóp drabiny
@@ -3863,7 +3863,7 @@ function updRadio(ts){for(let i=radioQ.length-1;i>=0;i--){const r=radioQ[i];r.t-
   if(r.snd)setTimeout(()=>sfx(r.snd,player.x,player.y,player.z,1),450);log('📻 Radio: Kwatermistrz','radio');showTalk('📻 Radio — Kwatermistrz',r.txt);}}
 function initMission(keep){
   if(!keep)TIK.dead=false;
-  MOBJ=[];portalFx=[{x:player.x,y:player.y,t:0,dur:300}];radioQ=[];MISSION.runs++;
+  MOBJ=[];portalFx=[{map:CUR,x:player.x,y:player.y,t:0,dur:300}];radioQ=[];MISSION.runs++;
   sfx('portal_otwarcie',player.x,player.y,player.z,.9);setTimeout(()=>sfx('teleport',player.x,player.y,player.z,.8),250);
   if(!keep){Object.assign(MISSION,{step:0,done:false,spider:false,gland:false,read:false});}
   if(countItem(player.inv,'skaner')===0&&!(player.eq&&Object.values(player.eq).some(e=>e&&e.id==='skaner')))addItem(player.inv,'skaner',1);
@@ -3878,7 +3878,7 @@ function initMission(keep){
 function openExit(delay){MOBJ.push({kind:'exit',x:EXIT_PT[0],y:EXIT_PT[1],t:-(delay||0),open:false});}
 function missionTick(ts){
   if(CUR!=='ulica'||!player)return;
-  for(const m of MOBJ)if(m.kind==='exit'&&!m.open){m.t+=ts;if(m.t>=0){m.open=true;portalFx.push({x:m.x,y:m.y,t:0,dur:1e9,exit:true});sfx('portal_otwarcie',m.x,m.y,0,1);}}
+  for(const m of MOBJ)if(m.kind==='exit'&&!m.open){m.t+=ts;if(m.t>=0){m.open=true;portalFx.push({map:CUR,x:m.x,y:m.y,t:0,dur:1e9,exit:true});sfx('portal_otwarcie',m.x,m.y,0,1);}}
   missionTick.c=(missionTick.c||0)-ts;if(missionTick.c>0)return;missionTick.c=20;
   if(MISSION.step<2&&countItem(player.inv,'ogniwo')>0){MISSION.step=2;sfx('ogniwo',player.x,player.y,player.z,.8);openExit(60);
     radio('kw_portal','Mam sygnał ogniwa! Otwieram bramę na wschodnim końcu ulicy. Wracaj, zanim pole się rozpadnie.',40);updQuest();}
@@ -3925,7 +3925,7 @@ function updScanner(ts){if(CUR!=='ulica'||MISSION.step>0||!(countItem(player.inv
 // ---- portals: swirl, light, hum ----
 function drawPortalFx(){const t=performance.now()/1000;ctx.save();ctx.globalCompositeOperation='lighter';
   const list=portalFx.slice();if(CUR==='baza'&&portalOn)list.push({x:BP.fx[0],y:BP.fx[1],z:22,t:1,dur:1e9,gate:true});
-  for(const p of list){const age=p.t/(p.dur||1),fade=p.dur>1e8?1:Math.max(0,Math.min(1,p.t/30,(p.dur-p.t)/80));if(fade<=0)continue;
+  for(const p of list){if(p.map&&p.map!==CUR)continue;const age=p.t/(p.dur||1),fade=p.dur>1e8?1:Math.max(0,Math.min(1,p.t/30,(p.dur-p.t)/80));if(fade<=0)continue;
     const P=proj(p.x,p.y,p.z!==undefined?p.z:16),R=(p.gate?30:20)*fade;
     for(let k=0;k<3;k++){const g=ctx.createRadialGradient(P[0],P[1],0,P[0],P[1],R*(1.5+k*.6));g.addColorStop(0,`rgba(140,230,255,${.18*fade})`);g.addColorStop(1,'rgba(40,120,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(P[0],P[1],R*(1.5+k*.6)*.7,R*(1.5+k*.6),0,0,6.283);ctx.fill();}
     if(!p.gate){ctx.strokeStyle=`rgba(150,235,255,${.85*fade})`;ctx.lineWidth=2;for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(P[0],P[1],R*.62,R,0,t*2.4+k*2.1,t*2.4+k*2.1+2.2);ctx.stroke();}
@@ -4043,7 +4043,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.29.1';
+const GAME_VERSION='0.29.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
