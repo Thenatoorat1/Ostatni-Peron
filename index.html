@@ -4039,7 +4039,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.28.0';
+const GAME_VERSION='0.28.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4144,7 +4144,7 @@ let dustOn=true;(function(){const c=document.getElementById('tDust'),g=c.getCont
   const o=titleEl;new MutationObserver(()=>{if(o.classList.contains('gone'))stop();}).observe(o,{attributes:true,attributeFilter:['class']});})();
 const pauseEl=document.getElementById('pause');
 // ── zgłoszenia błędów / sugestii → GitHub Issues przez Cloudflare Worker (instrukcja: tools/ZGLOSZENIA.md)
-const REPORT_URL='';   // adres Workera, np. 'https://ostatni-peron-zgloszenia.<konto>.workers.dev'
+const REPORT_URL='https://ostatni-peron-zgloszenia.habibispam.workers.dev';   // adres Workera, np. 'https://ostatni-peron-zgloszenia.<konto>.workers.dev'
 (()=>{const box=document.getElementById('rep'),txt=document.getElementById('repTxt'),info=document.getElementById('repInfo'),send=document.getElementById('repSend');let fromPause=false,wasPaused=false;
   const LS='op_zgl_last',QU='op_zgl_kolejka';
   function open(fp){if(box.hidden===false)return;fromPause=fp;wasPaused=paused;paused=true;pauseEl.hidden=true;for(const k in keys)keys[k]=false;box.hidden=false;txt.focus();info.textContent='Do zgłoszenia dołączamy wersję gry i miejsce na mapie. Żadnych danych osobowych.';}
