@@ -538,10 +538,10 @@ function makeWorld(wj,ground,wc,wg,wm){
 }
 // experimental: player walk from Mixamo animation, rendered per body part (assets/chars_mx.*), so limbs can still come off
 let MXON=true;try{MXON=localStorage.getItem('op_mx')!=='0';}catch(e){}
-function addMx(T,mj,mc,mg,sfx='',hrOn=false){
+function addMx(T,mj,mc,mg,sfx='',hrf=null){
   let hrs=null;const dec=e=>{if(!e)return null;const r=[e[0],e[1],e[2],e[3]],col=cut(mc,r),g=cut(mg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
     let su=0,sv=0,sd=0,sz=0,c=0;for(let k=0;k<n;k++){if(!col[k])continue;const v=g[k];dep[k]=(v&255)/2-64;zh[k]=((v>>8)&255)/4;su+=k%r[2];sv+=(k/r[2])|0;sd+=dep[k];sz+=zh[k];c++;}
-    return {ox:e[4],oy:e[5],w:r[2],h:r[3],col,dep,zh,cu:su/c,cv:sv/c,md:sd/c,mz:sz/c,hrk:hrOn&&hrs?hrs+':'+e[0]+','+e[1]:null};};
+    return {ox:e[4],oy:e[5],w:r[2],h:r[3],col,dep,zh,cu:su/c,cv:sv/c,md:sd/c,mz:sz/c,hrk:hrf&&hrs?hrs+':'+e[0]+','+e[1]:null,hrf};};
   const NP0=T.NP,list=[],PFX={sidle:'si',attack:'sa',walk:'mx',idle:'mxi',run:'mr',sneak:'ms',fire:'mf',reload:'mrl',death:'md',pcrawl:'mpc',pidle:'mpi',pfire:'mpf',caim:'mca',climb:'mcl',dback:'mdb',uwalk:'uw',urun:'ur',uidle:'ui',punch:'pu',kick:'ki',dodge:'dg',jump:'jp',gwalk:'gw',grun:'gr',gidle:'gi',gfire:'gf'},SING={idle:1,pidle:1,caim:1,gidle:1},cnt={};
   for(const nm in PFX){const m=mj.sets[nm];if(!m)continue;cnt[nm]=m.n;for(let k=0;k<m.n;k++)list.push([m,k,PFX[nm]+(SING[nm]?'':k)+sfx,nm]);}
   const NP2=NP0+list.length,pn=mj.parts;T.mxCnt=Object.assign(T.mxCnt||{},cnt);
@@ -597,16 +597,16 @@ async function loadAssets(){
   {const b=TYPES.ty;if(b&&b.sets)TYPES.ruda=Object.assign({},b,{key:'ruda',name:'Ruda',P:Object.assign({},b.P),poseNames:b.poseNames.slice(),sets:Object.assign({},b.sets),ovl:Object.assign({},b.ovl),setJ:Object.assign({},b.setJ),mxCnt:{}});}
   for(const [k,nm] of [['kreska','Kreska'],['zawias','Zawias']]){const b=TYPES.ty;if(b&&b.sets)TYPES[k]=Object.assign({},b,{key:k,name:nm,P:Object.assign({},b.P),poseNames:b.poseNames.slice(),sets:Object.assign({},b.sets),ovl:Object.assign({},b.ovl),setJ:Object.assign({},b.setJ),mxCnt:{}});}
   {const b=TYPES.ty;if(b&&b.sets)TYPES.szkielet=Object.assign({},b,{key:'szkielet',name:'Rdzeń',P:Object.assign({},b.P),poseNames:b.poseNames.slice(),sets:Object.assign({},b.sets),ovl:Object.assign({},b.ovl),setJ:Object.assign({},b.setJ),mxCnt:{}});}
-  try{const mj=await fetch(ASSET+'chars_mx.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_color.png'),loadPix(ASSET+'chars_mx_geo.png')]);addMx(TYPES.ty,mj,mc,mg,'',true);}catch(e){console.warn('chars_mx',e);}
-  try{const mj=await fetch(ASSET+'chars_mx_x.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_x_color.png'),loadPix(ASSET+'chars_mx_x_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx_x',e);}
-  try{const mj=await fetch(ASSET+'chars_mx_g.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_g_color.png'),loadPix(ASSET+'chars_mx_g_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx_g',e);}
-  for(const [sf,fn] of [['k','k'],['p','p'],['c','c'],['k','xk'],['p','xp'],['c','xc'],['k','gk'],['p','gp'],['c','gc']]){try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES.ty,mj,mc,mg,sf);}catch(e){}}
-  try{const mj=await fetch(ASSET+'chars_mx_u.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_u_color.png'),loadPix(ASSET+'chars_mx_u_geo.png')]);addMx(TYPES.ty,mj,mc,mg);}catch(e){console.warn('chars_mx_u',e);}
-  for(const [sf,fn] of [['k','uk'],['p','up'],['c','uc']]){try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES.ty,mj,mc,mg,sf);}catch(e){}}
+  try{const mj=await fetch(ASSET+'chars_mx.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_color.png'),loadPix(ASSET+'chars_mx_geo.png')]);addMx(TYPES.ty,mj,mc,mg,'','mx');}catch(e){console.warn('chars_mx',e);}
+  try{const mj=await fetch(ASSET+'chars_mx_x.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_x_color.png'),loadPix(ASSET+'chars_mx_x_geo.png')]);addMx(TYPES.ty,mj,mc,mg,'','mx_x');}catch(e){console.warn('chars_mx_x',e);}
+  try{const mj=await fetch(ASSET+'chars_mx_g.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_g_color.png'),loadPix(ASSET+'chars_mx_g_geo.png')]);addMx(TYPES.ty,mj,mc,mg,'','mx_g');}catch(e){console.warn('chars_mx_g',e);}
+  for(const [sf,fn] of [['k','k'],['p','p'],['c','c'],['k','xk'],['p','xp'],['c','xc'],['k','gk'],['p','gp'],['c','gc']]){try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES.ty,mj,mc,mg,sf,'mx_'+fn);}catch(e){}}
+  try{const mj=await fetch(ASSET+'chars_mx_u.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_u_color.png'),loadPix(ASSET+'chars_mx_u_geo.png')]);addMx(TYPES.ty,mj,mc,mg,'','mx_u');}catch(e){console.warn('chars_mx_u',e);}
+  for(const [sf,fn] of [['k','uk'],['p','up'],['c','uc']]){try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES.ty,mj,mc,mg,sf,'mx_'+fn);}catch(e){}}
   try{deriveHeld(TYPES.ty);}catch(e){console.warn('deriveHeld',e);}
-  if(TYPES.szkielet){try{const mj=await fetch(ASSET+'chars_mx_s.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_s_color.png'),loadPix(ASSET+'chars_mx_s_geo.png')]);addMx(TYPES.szkielet,mj,mc,mg);}catch(e){console.warn('chars_mx_s',e);delete TYPES.szkielet;}}
-  if(TYPES.ruda){try{const mj=await fetch(ASSET+'chars_mx_r.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_r_color.png'),loadPix(ASSET+'chars_mx_r_geo.png')]);addMx(TYPES.ruda,mj,mc,mg);}catch(e){console.warn('chars_mx_r',e);delete TYPES.ruda;}}
-  for(const [k,fn] of [['kreska','kr'],['zawias','za']]){if(!TYPES[k])continue;try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES[k],mj,mc,mg);}catch(e){console.warn('chars_mx_'+fn,e);delete TYPES[k];}}
+  if(TYPES.szkielet){try{const mj=await fetch(ASSET+'chars_mx_s.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_s_color.png'),loadPix(ASSET+'chars_mx_s_geo.png')]);addMx(TYPES.szkielet,mj,mc,mg,'','mx_s');}catch(e){console.warn('chars_mx_s',e);delete TYPES.szkielet;}}
+  if(TYPES.ruda){try{const mj=await fetch(ASSET+'chars_mx_r.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_r_color.png'),loadPix(ASSET+'chars_mx_r_geo.png')]);addMx(TYPES.ruda,mj,mc,mg,'','mx_r');}catch(e){console.warn('chars_mx_r',e);delete TYPES.ruda;}}
+  for(const [k,fn] of [['kreska','kr'],['zawias','za']]){if(!TYPES[k])continue;try{const mj=await fetch(ASSET+'chars_mx_'+fn+'.json').then(r=>r.json()),[mc,mg]=await Promise.all([loadPix(ASSET+'chars_mx_'+fn+'_color.png'),loadPix(ASSET+'chars_mx_'+fn+'_geo.png')]);addMx(TYPES[k],mj,mc,mg,'','mx_'+fn);}catch(e){console.warn('chars_mx_'+fn,e);delete TYPES[k];}}
   try{await loadCave();}catch(e){console.warn('loadCave',e);}
   deriveHeavy();
 }
@@ -2413,6 +2413,20 @@ function updFx(ts){
 let mbx0=1e9,mbx1=-1,mby0=1e9,mby1=-1;
 const RIM=[0,shp(rgb(150,255,135),1),shp(rgb(255,105,80),1),0],RING=[0,shp(rgb(110,230,90),1),shp(rgb(235,70,50),1)];
 function mbb(sx,sy){if(sx<mbx0)mbx0=sx;if(sx>mbx1)mbx1=sx;if(sy<mby0)mby0=sy;if(sy>mby1)mby1=sy;}
+// atlasy hi-res postaci: po jednym na wariant (assets/hr/chars_<fn>.webp/json), ładowane leniwie, do 4 naraz (LRU)
+function hrAtlas(fn){
+  const A=GFX.chA[fn];
+  if(A){if(A.ok){A.t=performance.now();return A;}return null;}
+  if(!GFX.gl||!GFX.ok)return null;const gl2=GFX.gl;
+  const E=GFX.chA[fn]={ok:false,t:performance.now()};
+  fetch(ASSET+'hr/chars_'+fn+'.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{const im=new Image();im.onload=()=>{
+    let u=GFX.chU.indexOf(null);if(u<0){let bt=1e18;GFX.chU.forEach((e,i)=>{if(e.t<bt){bt=e.t;u=i;}});GFX.chU[u].ok=false;GFX.chA[GFX.chU[u].fn]=undefined;}
+    gl2.activeTexture(gl2.TEXTURE6+u);gl2.pixelStorei(gl2.UNPACK_ALIGNMENT,4);gl2.pixelStorei(gl2.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl2.NONE);gl2.pixelStorei(gl2.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+    gl2.texImage2D(gl2.TEXTURE_2D,0,gl2.RGBA,gl2.RGBA,gl2.UNSIGNED_BYTE,im);gl2.generateMipmap(gl2.TEXTURE_2D);
+    GFX.chCS[u*2]=j.w;GFX.chCS[u*2+1]=j.h;gl2.uniform2fv(GFX.u.cs,GFX.chCS);
+    E.j=j;E.ai=u;E.fn=fn;E.ok=true;GFX.chU[u]=E;};im.src=ASSET+'hr/chars_'+fn+'.webp';}).catch(()=>{});
+  return null;
+}
 function charIms(ch){const fr=frameOf(ch),L=[];let lf=null;
   if(ch.legDir!=null&&ch.alive){const lp=ch.legPose!=null?ch.legPose:ch.pose;lf=(ch.aset?ch.T.sets[ch.aset]:ch.T.frames)[((ch.legDir+(ch.flip||0))&7)*ch.T.NP+lp];}
   const LG=ch.T.pidx;for(let pi=0;pi<ch.T.np;pi++){if(!ch.att[pi])continue;const im=(lf&&(pi===LG.legL||pi===LG.legR))?lf[pi]:fr[pi];if(im)L.push([im,pi]);}
@@ -2429,7 +2443,7 @@ function drawChar(ch){
   const camo=ch.eq&&ch.eq.outer&&ch.eq.outer.id==='hunter_cloak';
   for(const [im,pi,bz,nm] of charIms(ch)){
     const pk=-(refs.length+2),bias=bz||0,tf=camo&&nm&&nm.startsWith('rain')?tintHunter('torso'):ch.skin?tintSkin(ch,ch.T.defs[pi].name):ch.camp?tintFor(ch,pi,im):ch.hunter?tintHunter(ch.T.defs[pi].name):null;refs.push({ch,pi});
-    let cm=team;if(GFX.chOn&&im.hrk){const r=im.hr!==undefined?im.hr:(im.hr=GFX.chJ.k[im.hrk]||0);if(r&&GFX.dn<2040){const n=GFX.dn++,a=n*4,b=(2048+n)*4;GFX.dyn[a]=r[0];GFX.dyn[a+1]=r[1];GFX.dyn[a+2]=r[2];GFX.dyn[a+3]=r[3];GFX.dyn[b]=ax+im.ox;GFX.dyn[b+1]=ay+im.oy;GFX.dyn[b+2]=GFX.chJ.S;GFX.dyn[b+3]=0;GFX.dynId[-pk]=2049+n;cm=team+8;ch._hr=true;}}
+    let cm=team;if(GFX.chOn&&im.hrk){const A=hrAtlas(im.hrf),r=A&&A.j.k[im.hrk];if(r&&GFX.dn<2040){const n=GFX.dn++,a=n*4,b=(2048+n)*4;GFX.dyn[a]=r[0];GFX.dyn[a+1]=r[1];GFX.dyn[a+2]=r[2];GFX.dyn[a+3]=r[3];GFX.dyn[b]=ax+im.ox;GFX.dyn[b+1]=ay+im.oy;GFX.dyn[b+2]=A.j.S;GFX.dyn[b+3]=A.ai;GFX.dynId[-pk]=2049+n;cm=team+8;ch._hr=true;}}
     const sx0=ax+im.ox,sy0=ay+im.oy;if(sx0<b0)b0=sx0;if(sy0<b1)b1=sy0;if(sx0+im.w>b2)b2=sx0+im.w;if(sy0+im.h>b3)b3=sy0+im.h;
     for(let v=0;v<im.h;v++){const sy=sy0+v;if(sy<1||sy>=BH-1)continue;let k=v*im.w,p=sy*BW+sx0;
       for(let u=0;u<im.w;u++,k++,p++){let c=im.col[k];if(!c)continue;const sx=sx0+u;if(sx<1||sx>=BW-1)continue;if(cf)c=darkP(c,cf);if(tf)c=tf(c,k);
@@ -2475,7 +2489,7 @@ function outlinePass(){
   mbx0=mby0=1e9;mbx1=mby1=-1;
 }
 function drawWorld(){
-  refs.length=0;GFX.dn=0;GFX.chOn=!!(GFX.chJ&&GFX.lvl>=1&&CUR==='ulica'&&GFX.ok&&!GFX.fail&&BW===2728&&BH===1728);if(GFX.dynId)GFX.dynId.fill(0);
+  refs.length=0;GFX.dn=0;GFX.chOn=!!(GFX.chA&&GFX.lvl>=1&&CUR==='ulica'&&GFX.ok&&!GFX.fail&&BW===2728&&BH===1728);if(GFX.dynId)GFX.dynId.fill(0);
   drawFirePix();drawLightPix();
   for(const ch of chars){const P=proj(ch.x,ch.y,ch.z);ch.ax=Math.round(P[0]);ch.ay=Math.round(P[1]);ch.dd=ch.x+ch.y+ch.z;charShadow(ch);}
   drawPlants();drawMissionSprites();drawLadder();
@@ -3715,14 +3729,16 @@ function gfxInit(){
     const pr=gl.createProgram();
     gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
     gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
-precision highp float;uniform sampler2D uF,uM,uB,uH,uA,uD,uC;uniform vec4 uBox;uniform vec2 uBuf,uAS,uCS;uniform float uH2;out vec4 o;
+precision highp float;uniform sampler2D uF,uM,uB,uH,uA,uD,uC0,uC1,uC2,uC3;uniform vec4 uBox;uniform vec2 uBuf,uAS;uniform vec2 uCS[4];uniform float uH2;out vec4 o;
+vec4 cLod(int a,vec2 u,float l){if(a==0)return textureLod(uC0,u,l);if(a==1)return textureLod(uC1,u,l);if(a==2)return textureLod(uC2,u,l);return textureLod(uC3,u,l);}
+vec4 cFet(int a,ivec2 q){if(a==0)return texelFetch(uC0,q,0);if(a==1)return texelFetch(uC1,q,0);if(a==2)return texelFetch(uC2,q,0);return texelFetch(uC3,q,0);}
 void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uBox.z;vec2 uv=b/uBuf;
  if(uv.x<0.||uv.y<0.||uv.x>=1.||uv.y>=1.){o=vec4(0);return;}
  vec4 f=texture(uF,uv);vec3 c=f.rgb;
  vec2 mv=texture(uM,uv).rg;int id=int(mv.r*255.+.5)+256*int(mv.g*255.+.5);
  if(id==65535){vec4 g=texture(uB,uv);if(g.a>.5){vec3 h=texture(uH,uv).rgb;c=h*clamp(f.rgb/max(g.rgb,vec3(.03)),0.,4.);}}
  else if(id>0){vec4 r0=texelFetch(uD,ivec2(id-1,0),0),r1=texelFetch(uD,ivec2(id-1,1),0);vec2 lc=(b-r1.xy)*r1.z;vec4 hi,lo;float lh=max(0.,log2(r1.z/uBox.z)),ll=log2(r1.z);
-  if(id>2048){vec2 ua=(r0.xy+lc)/uCS;hi=textureLod(uC,ua,lh);vec3 sm=vec3(0);float sa=0.;ivec2 q0=ivec2(r0.xy+(floor(b)-r1.xy)*r1.z+.5);for(int j=0;j<3;j++)for(int i=0;i<3;i++){vec4 t=texelFetch(uC,q0+ivec2(i,j),0);sm+=t.rgb*t.a;sa+=t.a;}lo=vec4(sm/max(sa,.001),sa/9.);}
+  if(id>2048){int ai=int(r1.w+.5);vec2 ua=(r0.xy+lc)/uCS[ai];hi=cLod(ai,ua,lh);vec3 sm=vec3(0);float sa=0.;ivec2 q0=ivec2(r0.xy+(floor(b)-r1.xy)*r1.z+.5);for(int j=0;j<3;j++)for(int i=0;i<3;i++){vec4 t=cFet(ai,q0+ivec2(i,j));sm+=t.rgb*t.a;sa+=t.a;}lo=vec4(sm/max(sa,.001),sa/9.);}
   else{vec2 ua=(r0.xy+vec2(r1.w>.5?r0.z-lc.x:lc.x,lc.y))/uAS;hi=textureLod(uA,ua,lh);lo=textureLod(uA,ua,ll);}
   if(hi.a>.5&&lo.a>.9)c=hi.rgb*clamp(f.rgb/max(lo.rgb,vec3(.03)),0.,3.);}
  o=vec4(c,1);}`));
@@ -3733,8 +3749,8 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uB
     const mk=(unit,min,mag)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,min);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,mag);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;};
-    GFX.tex={F:mk(0,gl.NEAREST,gl.NEAREST),M:mk(1,gl.NEAREST,gl.NEAREST),B:mk(2,gl.NEAREST,gl.NEAREST),H:mk(3,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),A:mk(4,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),D:mk(5,gl.NEAREST,gl.NEAREST),C:mk(6,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR)};
-    ['uF','uM','uB','uH','uA','uD','uC'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n),i));
+    GFX.tex={F:mk(0,gl.NEAREST,gl.NEAREST),M:mk(1,gl.NEAREST,gl.NEAREST),B:mk(2,gl.NEAREST,gl.NEAREST),H:mk(3,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),A:mk(4,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),D:mk(5,gl.NEAREST,gl.NEAREST),C0:mk(6,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C1:mk(7,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C2:mk(8,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C3:mk(9,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR)};
+    ['uF','uM','uB','uH','uA','uD','uC0','uC1','uC2','uC3'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n),i));
     GFX.u={cs:gl.getUniformLocation(pr,'uCS'),as:gl.getUniformLocation(pr,'uAS'),box:gl.getUniformLocation(pr,'uBox'),buf:gl.getUniformLocation(pr,'uBuf'),h:gl.getUniformLocation(pr,'uH2')};
     gl.activeTexture(gl.TEXTURE5);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,4096,2,0,gl.RGBA,gl.FLOAT,null);GFX.dyn=new Float32Array(2048*2*4);GFX.dynId=new Uint16Array(4096);GFX.dn=0;
     gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
@@ -3753,9 +3769,7 @@ function gfxLoad(){
   // atlas hi-res obiektów (wraki): opcjonalny, bez niego zostaje sprite 1x
   fetch(ASSET+'hr_obj.json').then(r=>r.json()).then(j=>{const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE4);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);GFX.hrJ=j;GFX.hrObjs=null;};im.src=ASSET+'hr_obj.webp';}).catch(()=>{});
-  // atlas hi-res postaci (części ciała gracza): opcjonalny
-  fetch(ASSET+'hr_chars.json').then(r=>r.json()).then(j=>{const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE6);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.uniform2f(GFX.u.cs,j.w,j.h);GFX.chJ=j;};im.src=ASSET+'hr_chars.webp';}).catch(()=>{});
+  GFX.chA={};GFX.chU=[null,null,null,null];GFX.chCS=new Float32Array(8);GFX.chJ=true;
 }
 function gfxHrBuild(){
   const j=GFX.hrJ,gl=GFX.gl;GFX.hrObjs=objs;GFX.hrN=objs.length;GFX.hrId=new Uint16Array(objs.length+1);
@@ -3775,7 +3789,7 @@ function gfxPresent(){
   const [x0,y0,x1,y1]=VIS,m=GFX.mask;
   if(GFX.hrJ&&(GFX.hrObjs!==objs||GFX.hrN!==objs.length))gfxHrBuild();
   const hid=GFX.hrJ?GFX.hrId:null,hn=hid?hid.length:0;
-  if(GFX.chJ&&GFX.dn>0){gl.activeTexture(gl.TEXTURE5);gl.texSubImage2D(gl.TEXTURE_2D,0,2048,0,2048,2,gl.RGBA,gl.FLOAT,GFX.dyn);}
+  if(GFX.dn>0){gl.activeTexture(gl.TEXTURE5);gl.texSubImage2D(gl.TEXTURE_2D,0,2048,0,2048,2,gl.RGBA,gl.FLOAT,GFX.dyn);}
   if(hid){for(let y=y0;y<y1;y++){const a=y*BW;for(let x=a+x0,e=a+x1;x<e;x++){const v=fPick[x];m[x]=v===0?65535:(v>0&&v<hn?hid[v]:(v<-1?GFX.dynId[-v]:0));}}}
   else for(let y=y0;y<y1;y++){const a=y*BW;for(let x=a+x0,e=a+x1;x<e;x++)m[x]=fPick[x]===0?65535:(fPick[x]<-1?GFX.dynId[-fPick[x]]:0);}
   gl.viewport(0,0,W,H);
