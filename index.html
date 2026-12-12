@@ -1006,11 +1006,11 @@ function scorchGround(x,y,r){const g=objs[0],P=proj(x,y,0),rx=r*2.6+2,ry=r*1.4+2
 
 
 // ================= audio (sounds and music generated in Magnific) =================
-const SFX_FILES=['krysztal_buczenie','kroki_skala_1','kroki_skala_2','kroki_plytki_1','kroki_plytki_2','kroki_krata_1','kroki_krata_2','kroki_woda_1','kroki_woda_2','szelest_peleryna','szelest_kurtka','szelest_plaszcz','plecak_zapiecie','plecak_szelest','bron_wyciagniecie','przeladowanie_karabin','laser_wlacz','jaskinia_tlo','zdroid_jek','zdroid_jek2','cpies_warcz','cpies_warcz2','drzwi_bunkier','reaktor_buczenie','strazn_alarm','terminal_pik','my_hej','my_historia','my_dzieki','tankowanie','warsztat','radio_szukaj','pochodnia_rzut','tik_cios','tik_cios2','tik_kroki','tik_pisk','tik_pisk2','tik_skok','tik_smierc','kwas_opary','maska_oddech','kaszel','kaszel2','maska_zaloz','portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','pistolet','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
+const SFX_FILES=['v3_spot1','v3_spot2','v3_sus1','v3_sus2','v3_sus3','v3_inv1','v3_inv2','v3_lost1','v3_lost2','v3_cover','v3_hurt','v3_noammo','v3_heal','v3_mandown','v3_fire','krysztal_buczenie','kroki_skala_1','kroki_skala_2','kroki_plytki_1','kroki_plytki_2','kroki_krata_1','kroki_krata_2','kroki_woda_1','kroki_woda_2','szelest_peleryna','szelest_kurtka','szelest_plaszcz','plecak_zapiecie','plecak_szelest','bron_wyciagniecie','przeladowanie_karabin','laser_wlacz','jaskinia_tlo','zdroid_jek','zdroid_jek2','cpies_warcz','cpies_warcz2','drzwi_bunkier','reaktor_buczenie','strazn_alarm','terminal_pik','my_hej','my_historia','my_dzieki','tankowanie','warsztat','radio_szukaj','pochodnia_rzut','tik_cios','tik_cios2','tik_kroki','tik_pisk','tik_pisk2','tik_skok','tik_smierc','kwas_opary','maska_oddech','kaszel','kaszel2','maska_zaloz','portal_otwarcie','portal_szum','teleport','baza_tlo','skaner','ogniwo','misja_ok','radio','kw_brief','kw_sejf','kw_portal','kw_baza','pajak_syk','pajak_chrobot','pajak_plucie','pajak_ugryz','pajak_smierc','korbka','zbieranie','odtrutka','karabin','pistolet','strzelba','granat','ladunek','szklo','drewno','mur','zawalenie','drzewo','metal','ziemia','pies_szczek','pies_gryz','krzyk','upadek','granat_odbicie','piasek','wiatr','ogien','molotow','kroki_bieg','szafka','podniesienie','jedzenie','picie','drzwi','kroki','noz_zamach','noz_trafienie','lom_zamach','lom_trafienie','wrecz_zamach','wrecz_trafienie','bron_pusta','cialo_upadek','strzal_tlumik','latarka','zapalka','montaz','magazynek','sejf_pokretlo','sejf_otwarcie','klucz','noc','pochodnia','deszcz','sniezyca','kroki_snieg','ubranie','zawleczka','oddech','pies_smierc_1','pies_smierc_2','pies_jek_1','pies_jek_2','pies_jek_3','pies_jek_4','pies_trafiony_1','pies_trafiony_2','pies_trafiony_3','pies_trafiony_4','v1_spot1','v1_spot2','v1_sus1','v1_sus2','v1_sus3','v1_inv1','v1_inv2','v1_lost1','v1_lost2','v1_cover','v1_hurt','v1_noammo','v1_heal','v1_mandown','v1_fire','v2_spot1','v2_spot2','v2_sus1','v2_sus2','v2_sus3','v2_inv1','v2_inv2','v2_lost1','v2_lost2','v2_cover','v2_hurt','v2_noammo','v2_heal','v2_mandown','v2_fire','mg_spinup','mg_loop','mg_spindown','bazooka','zebaty','portal_gasnie','rakieta_wybuch','kr_hej','kr_historia','kr_zamkniete','kr_ostrzezenie','rozm_z1','rozm_k1','rozm_z2','rozm_k2'];
 let fireGain=null,AC=null,SFX={},musicEl=null,sfxGain=null,musicGain=null,voiceGain=null,masterGain=null,muted=false,audioStarting=false;
 // volume settings (pause menu), kept between sessions
 const VOL={master:1,music:.6,sfx:.85,voice:1};try{Object.assign(VOL,JSON.parse(localStorage.getItem('op_vol')||'{}'));}catch(e){}
-const isVoice=n=>/^(v[12]_|kw_|kr_|rozm_|my_)/.test(n);let voiceUntil=0;
+const isVoice=n=>/^(v[123]_|kw_|kr_|rozm_|my_)/.test(n);let voiceUntil=0;
 async function initAudio(){
   if(AC||audioStarting)return;audioStarting=true;
   try{
@@ -1498,7 +1498,7 @@ function kill(ch,dir){
     if(ch.stance==='prone')ch.deathSeq='P';
     else{const a=ch.dir*Math.PI/4,fx=-Math.sin(a),fy=Math.cos(a);ch.deathSeq=dir&&(dir[0]*fx+dir[1]*fy)<-.2?'B':'A';}
     if(ch.dir===3||ch.dir===7)ch.dir=(ch.dir+(rnd()<.5?1:7))%8;
-    sfx(ch.zd||ch.skel?'zdroid_jek2':'krzyk',ch.x,ch.y,ch.z,.6);if(ch!==player&&!ch.zd&&!ch.skel)sayMandown(ch);
+    sfx(ch.zd||ch.skel?'zdroid_jek2':ch.ruda?'v3_hurt':'krzyk',ch.x,ch.y,ch.z,.6);if(ch!==player&&!ch.zd&&!ch.skel)sayMandown(ch);
   }else if(ch.kind==='spider'){sfx('pajak_smierc',ch.x,ch.y,ch.z,1);if(ch.cling==='wall'&&ch.wn)dropFromWall(ch);ch.cling=null;ch.leap=null;ch.webT=0;}
   if(ch.skel)skelDied(ch);
   if(ch.ruda&&ch.rnpc)rudaDied(ch);
@@ -1523,7 +1523,7 @@ function sever(ch,pi,dir,pow){
     detached.push(dp);emitters.push({k:'limb',p:dp,life:150,max:150,acc:0,t:0});
   }
   if(def.sever){charPoint(ch,def.name,B3);if(ch.kind==='tick')tickSparks(B3[0],B3[1],B3[2],dir,40);else burstBlood(B3[0],B3[1],B3[2],dir,55,1.3);ch.wounds.push(def.name);if(ch.kind!=='tick')emitters.push({k:'stump',ch,j:def.name,life:230,max:230,acc:0,t:rnd()*6});}
-  log(ch===player?`Tracisz ${def.acc}!`:`${ch.name} traci ${def.acc}!`,'hit');shake+=1.5;if(ch.kind==='human')sfx('krzyk',ch.x,ch.y,ch.z,.9);
+  log(ch===player?`Tracisz ${def.acc}!`:`${ch.name} traci ${def.acc}!`,'hit');shake+=1.5;if(ch.kind==='human')sfx(ch.ruda?'v3_hurt':'krzyk',ch.x,ch.y,ch.z,.9);
   if(def.kind==='head')kill(ch,dir);
   else if(def.kind==='leg'){ch.legsLost++;if(ch.kind==='dog'?ch.legsLost>=3:ch.legsLost>=2)kill(ch,dir);else if(ch.kind==='human'){setStance(ch,'prone');if(ch!==player)alert(ch);}}
   if((def.name==='armR'||def.name==='armL')&&ch.kind==='human'){ch.canShoot=false;ch.cover=null;if(ch===player){log('Jedną ręką nie utrzymasz karabinu ani strzelby. Druga ręka: pistolet, nóż, granat, mołotow, ładunek.');if(WEAP[cur].gun&&!WEAP[cur].one)setW(5);}}
@@ -2916,7 +2916,7 @@ let voBusy=0;
 function say(ch,cat,force){
   if(!ch.alive&&cat!=='hurt'||ch.kind!=='human'||ch===player)return false;
   const now=performance.now();if(!force&&(now<voBusy||(ch.sayT||0)>now))return false;
-  const n=VO[cat],name=`v${ch.voice||1}_${cat}${n>1?1+((rnd()*n)|0):''}`;
+  const n=VO[cat],name=`v${ch.ruda?3:ch.voice||1}_${cat}${n>1?1+((rnd()*n)|0):''}`;
   let dur=1600;if(SFX[name]){sfx(name,ch.x,ch.y,ch.z,1);dur=SFX[name].duration*1000;}voBusy=now+dur*.8;ch.sayT=now+dur+2500;ch.bubble=Math.max(40,dur/16.7);return true;
 }
 function sayMandown(dead){let best=null,bd=160;for(const c of chars){if(c===dead||c===player||!c.alive||c.kind!=='human'||c.team!==dead.team)continue;const d=Math.hypot(c.x-dead.x,c.y-dead.y);if(d<bd){bd=d;best=c;}}if(best)setTimeout(()=>{if(best.alive)say(best,'mandown',true);},500);}
@@ -4146,7 +4146,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.30.0';
+const GAME_VERSION='0.31.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
