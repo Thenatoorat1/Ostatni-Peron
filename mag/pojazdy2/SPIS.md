@@ -1,0 +1,21 @@
+# Oryginały z paczki poj (2026-12-12), bezstratny WebP, piksele identyczne z PNG
+
+- `cztery_widoki_zardzewialego_sedana.webp` (1536×1024) ← Cztery widoki zardzewiałego sedana.png
+- `izometryczny_obrot_zardzewialego_vana_2.webp` (1254×1254) ← Izometryczny obrót zardzewiałego vana-2.png
+- `obraz_chatgpt_11_gru_2026_09_36_39_1.webp` (1254×1254) ← Obraz ChatGPT 11 gru 2026, 09_36_39-1.png
+- `obraz_chatgpt_11_gru_2026_09_36_40_2.webp` (1254×1254) ← Obraz ChatGPT 11 gru 2026, 09_36_40-2.png
+- `obraz_chatgpt_11_gru_2026_09_36_41_3.webp` (1254×1254) ← Obraz ChatGPT 11 gru 2026, 09_36_41-3.png
+- `obraz_chatgpt_11_gru_2026_09_36_42_4.webp` (1254×1254) ← Obraz ChatGPT 11 gru 2026, 09_36_42-4.png
+- `obraz_chatgpt_11_gru_2026_09_36_43_5.webp` (1254×1254) ← Obraz ChatGPT 11 gru 2026, 09_36_43-5.png
+- `obraz_chatgpt_11_gru_2026_09_36_44_6.webp` (1254×1254) ← Obraz ChatGPT 11 gru 2026, 09_36_44-6.png
+- `obrot_wokol_zardzewialego_wraku_samochodu.webp` (1254×1254) ← Obrót wokół zardzewiałego wraku samochodu.png
+- `porzucony_hatchback_w_czterech_ujeciach_3.webp` (1254×1254) ← Porzucony hatchback w czterech ujęciach-3.png
+- `postapokaliptyczny_van_porosniety_bluszczem_6.webp` (1254×1254) ← Postapokaliptyczny van porośnięty bluszczem-6.png
+- `zardzewiala_hulajnoga_w_czterech_ujeciach_5.webp` (1254×1254) ← Zardzewiała hulajnoga w czterech ujęciach-5.png
+- `zardzewialy_motocykl_w_czterech_ujeciach_4.webp` (1254×1254) ← Zardzewiały motocykl w czterech ujęciach-4.png
+- `zardzewialy_sedan_w_objeciach_natury_1.webp` (1254×1254) ← Zardzewiały sedan w objęciach natury-1.png
+- `zardzewialy_wrak_wschodniego_sedana.webp` (1254×1254) ← Zardzewiały wrak wschodniego sedana.png
+- `wrak_1.webp` (627×627) ← wrak_1.png
+- `wrak_2.webp` (627×627) ← wrak_2.png
+- `wrak_3.webp` (627×627) ← wrak_3.png
+- `wrak_4.webp` (627×627) ← wrak_4.png

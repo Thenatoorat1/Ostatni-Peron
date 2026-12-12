@@ -1,0 +1,34 @@
+# Oryginały z paczki tex (2026-12-12), bezstratny WebP, piksele identyczne z PNG
+
+- `bezszwowa_faktura_spekanego_asfaltu.webp` (1254×1254) ← Bezszwowa faktura spękanego asfaltu.png
+- `bezszwowa_tekstura_suchej_trawy_i_ziemi_1.webp` (1254×1254) ← Bezszwowa tekstura suchej trawy i ziemi-1.png
+- `bezszwowa_tekstura_suchej_piaszczystej_ziemi_5.webp` (1254×1254) ← Bezszwowa tekstura suchej, piaszczystej ziemi-5.png
+- `bezszwowa_tekstura_suchej_spekanej_ziemi.webp` (1254×1254) ← Bezszwowa tekstura suchej, spękanej ziemi.png
+- `blotnista_droga_z_koleinami_i_zwirem_2.webp` (1254×1254) ← Błotnista droga z koleinami i żwirem-2.png
+- `fotorealistyczna_tekstura_bujnej_trawy_z_mchem_2.webp` (1254×1254) ← Fotorealistyczna tekstura bujnej trawy z mchem-2.png
+- `fotorealistyczna_tekstura_blotnistej_drogi_z_koleinami_4.webp` (1254×1254) ← Fotorealistyczna tekstura błotnistej drogi z koleinami-4.png
+- `fotorealistyczna_tekstura_blotnistej_ziemi_i_piasku_4.webp` (1254×1254) ← Fotorealistyczna tekstura błotnistej ziemi i piasku-4.png
+- `fotorealistyczna_tekstura_zarosnietej_laki_4.webp` (1254×1254) ← Fotorealistyczna tekstura zarośniętej łąki-4.png
+- `naturalna_tekstura_suchej_piaszczystej_ziemi_1.webp` (1254×1254) ← Naturalna tekstura suchej, piaszczystej ziemi-1.png
+- `naturalna_tekstura_suchej_zwirowej_ziemi_6.webp` (1254×1254) ← Naturalna tekstura suchej, żwirowej ziemi-6.png
+- `realistyczna_tekstura_blotnistej_ziemi_i_trawy_3.webp` (1254×1254) ← Realistyczna tekstura błotnistej ziemi i trawy-3.png
+- `spekana_tekstura_suchej_ziemi_2.webp` (1254×1254) ← Spękana tekstura suchej ziemi-2.png
+- `spekana_ziemia_i_suche_trawy_5.webp` (1254×1254) ← Spękana ziemia i suche trawy-5.png
+- `spekana_ziemia_z_gruzem_i_pylem_4.webp` (1254×1254) ← Spękana ziemia z gruzem i pyłem-4.png
+- `spekana_sucha_ziemia_z_kamieniami.webp` (1254×1254) ← Spękana, sucha ziemia z kamieniami.png
+- `spekana_zardzewiala_faktura_betonu.webp` (1254×1254) ← Spękana, zardzewiała faktura betonu.png
+- `spekany_asfalt_z_gruzem_i_zwirem_5.webp` (1254×1254) ← Spękany asfalt z gruzem i żwirem-5.png
+- `spekany_asfalt_z_kruszywem_1.webp` (1254×1254) ← Spękany asfalt z kruszywem-1.png
+- `spekany_asfalt_z_mchem_i_chwastami_3.webp` (1254×1254) ← Spękany asfalt z mchem i chwastami-3.png
+- `sucha_kamienista_ziemia_z_trawa_3.webp` (1254×1254) ← Sucha, kamienista ziemia z trawą-3.png
+- `susza_i_trawa_na_spekanej_ziemi.webp` (1254×1254) ← Susza i trawa na spękanej ziemi.png
+- `slone_jesienne_pustkowie_trawiaste.webp` (1254×1254) ← Słone, jesienne pustkowie trawiaste.png
+- `tekstura_kamienistej_trawy_i_ziemi_6.webp` (1254×1254) ← Tekstura kamienistej trawy i ziemi-6.png
+- `tekstura_suchej_piaszczystej_ziemi_z_kamykami_3.webp` (1254×1254) ← Tekstura suchej, piaszczystej ziemi z kamykami-3.png
+- `warstwowa_tekstura_ciemnej_skaly_skalnej.webp` (1254×1254) ← Warstwowa tekstura ciemnej skały skalnej.png
+- `zniszczona_wojskowa_blacha_z_nitami.webp` (1254×1254) ← Zniszczona wojskowa blacha z nitami.png
+- `zniszczona_kamienista_droga_gruntowa_6.webp` (1254×1254) ← Zniszczona, kamienista droga gruntowa-6.png
+- `zniszczone_betonowe_plyty_z_chwastami_2.webp` (1254×1254) ← Zniszczone betonowe płyty z chwastami-2.png
+- `zniszczone_zielonoszare_plytki_betonowe.webp` (1254×1254) ← Zniszczone zielonoszare płytki betonowe.png
+- `zniszczony_asfalt_z_peknieciami_i_zwirem_1.webp` (1254×1254) ← Zniszczony asfalt z pęknięciami i żwirem-1.png
+- `zwietrzale_plyty_betonowe_z_mchem.webp` (1254×1254) ← Zwietrzałe płyty betonowe z mchem.png
