@@ -394,7 +394,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <div class="vol"><label>Muzyka <b id="vMusicT"></b></label><input type="range" id="vMusic" min="0" max="100"></div>
       <div class="vol"><label>Efekty <b id="vSfxT"></b></label><input type="range" id="vSfx" min="0" max="100"></div>
       <div class="vol"><label>Głosy postaci <b id="vVoiceT"></b></label><input type="range" id="vVoice" min="0" max="150"></div>
-      <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
+      <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
       <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
@@ -2484,7 +2484,7 @@ function drawFx(){
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
 
-window.__op={enterMap,get objs(){return objs},get shMask(){return shMask},get sCol(){return sCol},get BW(){return BW},get HQ(){return HQ},get CAVE(){return CAVE},get MOBJ(){return MOBJ},IT,kill,mkSpider,snapWall,bldAt,equipFrom,unequip,openUI:()=>{try{openUI()}catch(e){}},get PKIM(){return PKIM},get PACKS(){return PACKS},regridPlan,packApplyDims,get ZAW(){return ZAW},zawNode,rostGate,get RUDA(){return RUDA},get ROST(){return ROST},rostJoin,rostSwitch,spawnRuda,rudaSpar,rostTick,get chars(){return chars},get pl(){return player},get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},get CUR(){return CUR},get cur(){return cur},get WEAP(){return WEAP},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
+window.__op={enterMap,get GFX(){return GFX},get CUR(){return CUR},setZoom:v=>{zoomTgt=v},get objs(){return objs},get shMask(){return shMask},get sCol(){return sCol},get BW(){return BW},get HQ(){return HQ},get CAVE(){return CAVE},get MOBJ(){return MOBJ},IT,kill,mkSpider,snapWall,bldAt,equipFrom,unequip,openUI:()=>{try{openUI()}catch(e){}},get PKIM(){return PKIM},get PACKS(){return PACKS},regridPlan,packApplyDims,get ZAW(){return ZAW},zawNode,rostGate,get RUDA(){return RUDA},get ROST(){return ROST},rostJoin,rostSwitch,spawnRuda,rudaSpar,rostTick,get chars(){return chars},get pl(){return player},get TYPES(){return TYPES},get SKEL(){return SKEL},setZoom,addItem,get DCUR(){return DCUR},get CUR(){return CUR},get cur(){return cur},get WEAP(){return WEAP},dlgNode,camTo:(x,y)=>{const P=proj(x,y,0);camX=P[0];camY=P[1]-20;},skelHostile,skelCountdown,talkNPC,get ZONE(){return ZONE},get arm(){return {grip:armGrip,beam:armBeam,swap:armSwap,eq:armEq,get p(){return player},chars:()=>chars,log:()=>document.getElementById('log')&&document.getElementById('log').textContent}},enter:n=>enterMap(n),sever:(c,n,d,p)=>sever(c,c.T.pidx[n],d||[1,0,.3],p||.6),setPose:(c)=>setPose(c),get MX(){return MXON},set MX(v){MXON=v},get HQ(){return HQ},get zoom(){return zoom},get bw(){return BW},hiRender:(S,x,y,z,w,h,t,n)=>caveRenderHR(S,x,y,z,w,h,t,n),cavePerf:()=>{const t0=performance.now();caveBuild();const t1=performance.now();caveRender(objs[0].layers[0]);return [t1-t0,performance.now()-t1];},caveH:(x,y)=>caveH(x,y),get CAVEST(){return CAVEST},get CAVE(){return CAVE},tp:(x,y)=>{player.x=x;player.y=y;player.z=caveH(x,y);player.vz=0;setZoom(zoom);},probe:()=>{const L=LADDER,t=L.t,b0=ladderPt(.7),r=[];for(let z=0;z<=42;z+=3){const x=b0[0]+t[0]*2.3,y=b0[1]+t[1]*2.3,sx=Math.round((x-y)*2+OX),sy=Math.round(x+y-2*z+OY),q=sy*BW+sx;r.push([z,Math.round(fDep[q]-(x+y+z)),(fCol[q]>>>0).toString(16)]);}return JSON.stringify(r);},dmg:(c,n)=>{dmgSrc=player;damagePart(c,c.T.pidx.torso,[c.x,c.y,c.z+14],[1,0,0],n,0);dmgSrc=null;},kill:(c,d)=>kill(c,d),toWorld:(a,b,c)=>toWorld(a,b,c,[0,0,0]),get OXY(){return [OX,OY]},get TORCHES(){return TORCHES},get BASE(){return BASE},get SIG(){return SIG},get LADDER(){return LADDER},startClimb:d=>startClimb(d),nearLadder:()=>nearLadder(),get MISSION(){return MISSION},get MOBJ(){return MOBJ},get CUR(){return CUR},enterMap:n=>enterMap(n),talkNPC:c=>talkNPC(c),searchDrone:m=>searchDrone(m),get conts2(){return conts},get plants(){return plants},get webs(){return webs},spiderAI:(c,t)=>spiderAI(c,t),mkSpider:(...a)=>mkSpider(...a),craftAntidote:()=>craftAntidote(),pickPlant:p=>pickPlant(p),lightOnSpider:c=>lightOnSpider(c),spSpit:(a,b)=>spSpit(a,b),spLeap:(a,b)=>spLeap(a,b),get TIME(){return TIME},get HOLE(){return HOLE},get SECRET(){return SECRET},installMod:(...a)=>installMod(...a),toggleLight:()=>toggleLight(),trySafe:c=>trySafe(c),startReload:w=>startReload(w),get aimMode(){return aimMode},startAim:c=>startAim(c),aimShoot:p=>aimShoot(p),get pend(){return pend},get drag(){return drag},dropTarget:()=>dropTarget(),setW,addItem,get IT(){return IT},sever,gainXP,loadKg,get keys(){return keys},get blds(){return blds},setDoor,nearDoor,get ROT(){return ROT},get objs(){return objs},get wx(){return wx},setWeather,get conts(){return conts},get lights(){return lights},interact,get uiOpen(){return uiOpen},closeUI,openUI,get viewB(){return viewB},get chars(){return chars},get nb(){return nb},get gb(){return gBurn.length},get amt(){return fireAmt},moloBurst,explode,setStance,rotateView,get player(){return player}};
 
 // ================= HUD =================
 const logEl=document.getElementById('log'),tip=document.getElementById('tip'),stats=document.getElementById('stats');
@@ -3627,6 +3627,70 @@ async function hqBuild(){
   }finally{HQ.busy=false;}
 }
 function hqRelow(){caveRender0(objs[0].layers[0]);dirty(0,0,BW,BH);computeShadows();compose(0,0,BW-1,BH-1);}
+// ================= Grafika: Niska / Średnia / Wysoka =================
+// Średnia+: teren ulicy w 2x (assets/ground2x.webp) rysowany przez WebGL. Piksel terenu = hi-res × (klatka 1x / teren 1x),
+// czyli cienie, światła, krew i ślady zostają, a faktura jest dwa razy gęstsza. Reszta (sprite'y) idzie z klatki 1x bez zmian.
+const GFX={lvl:1,gl:null,cv:null,ok:false,fail:false,loading:false,mask:null,tex:{}};
+try{const v=localStorage.getItem('op_gfx');if(v!==null)GFX.lvl=Math.max(0,Math.min(2,+v|0));}catch(e){}
+function gfxInit(){
+  if(GFX.gl||GFX.fail)return !!GFX.gl;
+  try{
+    const c=document.createElement('canvas');c.id='cG';c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none';
+    const gl=c.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true});if(!gl)throw 0;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o;};
+    const pr=gl.createProgram();
+    gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
+    gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;uniform sampler2D uF,uM,uB,uH;uniform vec4 uBox;uniform vec2 uBuf;uniform float uH2;out vec4 o;
+void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uBox.z;vec2 uv=b/uBuf;
+ if(uv.x<0.||uv.y<0.||uv.x>=1.||uv.y>=1.){o=vec4(0);return;}
+ vec4 f=texture(uF,uv);vec3 c=f.rgb;
+ if(texture(uM,uv).r>.5){vec4 g=texture(uB,uv);if(g.a>.5){vec3 h=texture(uH,uv).rgb;c=h*clamp(f.rgb/max(g.rgb,vec3(.03)),0.,4.);}}
+ o=vec4(c,1);}`));
+    gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw gl.getProgramInfoLog(pr);
+    gl.useProgram(pr);
+    const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+    const mk=(unit,min,mag)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,min);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,mag);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;};
+    GFX.tex={F:mk(0,gl.NEAREST,gl.NEAREST),M:mk(1,gl.NEAREST,gl.NEAREST),B:mk(2,gl.NEAREST,gl.NEAREST),H:mk(3,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR)};
+    ['uF','uM','uB','uH'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n),i));
+    GFX.u={box:gl.getUniformLocation(pr,'uBox'),buf:gl.getUniformLocation(pr,'uBuf'),h:gl.getUniformLocation(pr,'uH2')};
+    gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,BW,BH,0,gl.RED,gl.UNSIGNED_BYTE,null);
+    GFX.mask=new Uint8Array(BW*BH);GFX.gl=gl;GFX.cv=c;cv.before(c);
+    return true;
+  }catch(e){GFX.fail=true;console.warn('WebGL niedostępny, grafika: Niska',e);return false;}
+}
+function gfxLoad(){
+  if(GFX.ok||GFX.loading||!gfxInit())return;GFX.loading=true;const gl=GFX.gl;let n=0;
+  const ld=(url,unit,mip)=>{const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0+unit);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);if(mip)gl.generateMipmap(gl.TEXTURE_2D);
+      GFX.hiW=unit===3?im.width:GFX.hiW;if(++n===2){GFX.ok=true;GFX.loading=false;}};
+    im.onerror=()=>{GFX.fail=true;GFX.loading=false;};im.src=url;};
+  ld(ASSET+'ground.png',2,false);ld(ASSET+'ground2x.webp',3,true);
+}
+function gfxActive(){return GFX.lvl>=1&&CUR==='ulica'&&!GFX.fail&&BW===2728&&BH===1728&&(GFX.ok||(gfxLoad(),false));}
+function gfxPresent(){
+  const on=gfxActive();
+  if(!on){if(GFX.cv&&GFX.cv.style.display!=='none'){GFX.cv.style.display='none';cv.style.opacity='';}return;}
+  const gl=GFX.gl,c=GFX.cv,dpr=window.devicePixelRatio||1,W=Math.round(stage.clientWidth*dpr),H=Math.round(stage.clientHeight*dpr);
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+  if(c.style.display==='none'){c.style.display='block';cv.style.opacity='0';c.style.filter=getComputedStyle(cv).filter;}
+  c.style.transform=cv.style.transform;
+  const [x0,y0,x1,y1]=VIS,m=GFX.mask;
+  for(let y=y0;y<y1;y++){const a=y*BW;for(let x=a+x0,e=a+x1;x<e;x++)m[x]=fPick[x]===0?255:0;}
+  gl.viewport(0,0,W,H);
+  gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_ROW_LENGTH,BW);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,x0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y0);
+  gl.texSubImage2D(gl.TEXTURE_2D,0,x0,y0,x1-x0,y1-y0,gl.RED,gl.UNSIGNED_BYTE,m);
+  gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0);
+  gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
+  const s=parseFloat(cv.style.width)/BW;
+  gl.uniform4f(GFX.u.box,parseFloat(cv.style.left)*dpr,parseFloat(cv.style.top)*dpr,s*dpr,0);gl.uniform2f(GFX.u.buf,BW,BH);gl.uniform1f(GFX.u.h,H);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
 function hqPresent(){
   if(!hqActive())return;
   const S=HQ.S,x0=VIS[0],y0=VIS[1],w=VIS[2]-x0,h=VIS[3]-y0;if(w<=0||h<=0)return;
@@ -4027,7 +4091,7 @@ function frame(now){
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
    else for(let y=y0;y<y1;y++){const a=y*BW+x0,b=y*BW+x1;fCol.set(sCol.subarray(a,b),a);fDep.set(sDep.subarray(a,b),a);fZ.set(sZ.subarray(a,b),a);fPick.set(sObj.subarray(a,b),a);shMark.fill(0,a,b);}}
   drawWorld();
-  fireFx();ctx.putImageData(img,0,0,VIS[0],VIS[1],VIS[2]-VIS[0],VIS[3]-VIS[1]);drawFx();drawBoom();{const a=hqActive();if(a!==HQ.shown){HQ.shown=a;hqSync();}if(a&&!HQ.hideBox){HQ.hideBox=true;hqRelow();}}hqPresent();
+  fireFx();ctx.putImageData(img,0,0,VIS[0],VIS[1],VIS[2]-VIS[0],VIS[3]-VIS[1]);drawFx();drawBoom();gfxPresent();{const a=hqActive();if(a!==HQ.shown){HQ.shown=a;hqSync();}if(a&&!HQ.hideBox){HQ.hideBox=true;hqRelow();}}hqPresent();
   if(fireGain){const v=muted?0:Math.min(.9,fireAmt/30);fireGain.gain.value+=(v-fireGain.gain.value)*.08;}
   {const sb=document.querySelectorAll('#stance button');sb.forEach(b=>b.classList.toggle('on',b.dataset.s===player.stance));}
   if(zoomTgt!==null){zoom+=(zoomTgt-zoom)*.09;if(Math.abs(zoomTgt-zoom)<.01){zoom=zoomTgt;zoomTgt=null;}}
@@ -4043,7 +4107,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.29.2';
+const GAME_VERSION='0.30.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4179,6 +4243,9 @@ for(const [id,k] of VOL_UI){const el=document.getElementById(id);
 document.getElementById('pResume').addEventListener('click',()=>{if(setFromTitle)closeSettings();else setPause(false);});
 document.getElementById('pMute').addEventListener('click',()=>{muted=!muted;applyMute();syncVolUI();});
 const mxBtn=document.getElementById('pMx');const mxUI=()=>{mxBtn.textContent='Nowy model gracza: '+(MXON?'wł.':'wył.');};mxUI();mxBtn.addEventListener('click',()=>{MXON=!MXON;try{localStorage.setItem('op_mx',MXON?'1':'0');}catch(e){}mxUI();});
+const gfxBtn=document.getElementById('pGFX');const GFXN=['niska','średnia','wysoka'];
+const gfxUI=()=>{gfxBtn.textContent='Grafika: '+GFXN[GFX.lvl]+(GFX.fail?' (brak WebGL)':'');};gfxUI();
+gfxBtn.addEventListener('click',()=>{GFX.lvl=(GFX.lvl+1)%3;try{localStorage.setItem('op_gfx',GFX.lvl);}catch(e){}if(GFX.lvl>=1)gfxLoad();gfxUI();const w=GFX.lvl===2;if(HQ.on!==w)hqBtn.click();log('Grafika: '+GFXN[GFX.lvl]+(GFX.lvl===0?' (teren 1×)':GFX.lvl===1?' (teren 2×)':' (teren 2× + jaskinia HQ)'));});
 const hqBtn=document.getElementById('pHQ');const hqUI=()=>{hqBtn.textContent='Jakość jaskini: '+(HQ.on?'wysoka':'zwykła');};hqUI();hqBtn.addEventListener('click',()=>{HQ.on=!HQ.on;try{localStorage.setItem('op_hq',HQ.on?'1':'0');}catch(e){}hqUI();if(HQ.on){if(CAVE.rh&&CUR==='jaskinia'){log('Jakość jaskini: wysoka — przygotowuję, to potrwa kilka sekund…');hqMark();}}else{HQ.ver++;HQ.ok=false;if(HQ.hideBox&&CUR==='jaskinia'){HQ.hideBox=false;hqRelow();}HQ.hideBox=false;HQ.hi=null;HQ.ref=null;HQ.img=null;HQ.u32=null;}});
 document.getElementById('pReset').addEventListener('click',()=>{setPause(false);reset();});
 // music gets quieter while somebody speaks, so the voices are clear
