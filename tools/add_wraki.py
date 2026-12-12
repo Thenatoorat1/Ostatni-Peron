@@ -16,9 +16,9 @@ bc = [(base['fp'][0] + base['fp'][2]) / 2, (base['fp'][1] + base['fp'][3]) / 2]
 SPOTS = [('obraz_chatgpt_11_gru_2026_09_36_39_1', 130, 318, 104, 1),   # hatchback, na ulicy, wzdłuż
          ('obraz_chatgpt_11_gru_2026_09_36_40_2', 545, 352, 124, 3),   # van, na ulicy, w drugą stronę
          ('obraz_chatgpt_11_gru_2026_09_36_41_3', 300, 346, 112, 1),   # kombi, na ulicy
-         ('obraz_chatgpt_11_gru_2026_09_36_43_5', 415, 322, 112, 3),   # na ulicy
+         ('obraz_chatgpt_11_gru_2026_09_36_43_5', 415, 322, 56, 3, 'Motocykl'),   # motocykl (ok. 2 m), na ulicy
          ('obraz_chatgpt_11_gru_2026_09_36_42_4', 430, 520, 128, 2),   # minibus, w poprzek, na trawie
-         ('obraz_chatgpt_11_gru_2026_09_36_44_6', 255, 610, 112, 0),   # w poprzek, poza ulicą
+         ('obraz_chatgpt_11_gru_2026_09_36_44_6', 255, 610, 34, 0, 'Hulajnoga'),   # hulajnoga elektryczna (ok. 1,2 m)
          ('obrot_wokol_zardzewialego_wraku_samochodu', 500, 470, 112, 1)]  # sedan wzdłuż
 def hits(cx, cy):
     r = [cx - 14, cy - 14, cx + 14, cy + 14]
@@ -28,11 +28,16 @@ def hits(cx, cy):
         if f[0] < r[2] and f[2] > r[0] and f[1] < r[3] and f[3] > r[1]: return o['name']
     return None
 n = 0
-for name, cx, cy, wd, rot in SPOTS:
+for name, cx, cy, wd, rot, *kind in SPOTS:
     h = hits(cx, cy)
     if h: print('pomijam', name, 'koliduje z', h); continue
-    c = copy.deepcopy(base)
-    w.translate(c, cx - bc[0], cy - bc[1]); c['nowy_wrak'] = True
+    if kind:   # mały pojazd: kolizja jak beczka, nie jak auto
+        sb = [o for o in w.objects if o['name'] == 'Beczka' and o.get('pv') is None and not o.get('nowy_wrak')][0]
+        sc = [(sb['fp'][0] + sb['fp'][2]) / 2, (sb['fp'][1] + sb['fp'][3]) / 2]
+        c = copy.deepcopy(sb); w.translate(c, cx - sc[0], cy - sc[1]); c['name'] = kind[0]
+    else:
+        c = copy.deepcopy(base); w.translate(c, cx - bc[0], cy - bc[1])
+    c['nowy_wrak'] = True
     w.objects.append(c)
     add_car_views(w, 'mag/pojazdy2/' + name + '.webp', wd, car=c, rot=rot)
     # widoki dziedziczą znacznik, żeby ponowne uruchomienie było no-op
