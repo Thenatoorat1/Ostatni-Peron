@@ -274,10 +274,11 @@ for idx, ph in enumerate(PH):
             for k in ([] if os.environ.get('CAPSONLY') else PN + ['rifle']):
                 vis([k]); scn.cycles.samples = 24; vl.material_override = None
                 render_set(f'{OUT}/part_{idx}_{d}_{k}.png')
-                vl.material_override = DM; scn.cycles.samples = 1; scn.cycles.filter_width = 0.01; scn.view_settings.view_transform = 'Raw'
-                render_set(f'{OUT}/partz_{idx}_{d}_{k}.png')
-                vl.material_override = None; scn.view_settings.view_transform = 'Standard'; scn.cycles.filter_width = 1.2
-            for k, co in capobj.items():
+                if not os.environ.get('HRONLY'):
+                    vl.material_override = DM; scn.cycles.samples = 1; scn.cycles.filter_width = 0.01; scn.view_settings.view_transform = 'Raw'
+                    render_set(f'{OUT}/partz_{idx}_{d}_{k}.png')
+                    vl.material_override = None; scn.view_settings.view_transform = 'Standard'; scn.cycles.filter_width = 1.2
+            for k, co in ({} if os.environ.get('HRONLY') else capobj).items():
                 body.hide_render = True
                 for o in partobj.values(): o.hide_render = True
                 for o in rifle.children: o.hide_render = True
