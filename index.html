@@ -394,7 +394,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <div class="vol"><label>Muzyka <b id="vMusicT"></b></label><input type="range" id="vMusic" min="0" max="100"></div>
       <div class="vol"><label>Efekty <b id="vSfxT"></b></label><input type="range" id="vSfx" min="0" max="100"></div>
       <div class="vol"><label>Głosy postaci <b id="vVoiceT"></b></label><input type="range" id="vVoice" min="0" max="150"></div>
-      <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pKeys">Sterowanie…</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
+      <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pFog">Mgła wojny: wł.</button><button id="pKeys">Sterowanie…</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
       <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
@@ -3666,6 +3666,28 @@ async function hqBuild(){
   }finally{HQ.busy=false;}
 }
 function hqRelow(){caveRender0(objs[0].layers[0]);dirty(0,0,BW,BH);computeShadows();compose(0,0,BW-1,BH-1);}
+// ================= mgła wojny (ulica) =================
+// expl: zapamiętane (odkryte) miejsca w 1/4 rozdzielczości bufora; fogF: nakładka na klatkę (nieodkryte prawie czarne, odkryte przyciemnione, wokół postaci jasno)
+const FOG={on:true,q:4,expl:null,fogF:null,map:null};
+try{FOG.on=localStorage.getItem('op_fog')!=='0';}catch(e){}
+function fogInit(){
+  const w=Math.ceil(BW/FOG.q),h=Math.ceil(BH/FOG.q);
+  FOG.expl=document.createElement('canvas');FOG.expl.width=w;FOG.expl.height=h;FOG.fogF=document.createElement('canvas');FOG.fogF.width=w;FOG.fogF.height=h;FOG.map=CUR;FOG.pw=BW;
+}
+function fogStamp(c,x,y,r,a){const g=c.createRadialGradient(x,y,r*.55,x,y,r);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');c.save();c.translate(x,y);c.scale(1,.55);c.translate(-x,-y);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.restore();}
+function drawFog(){
+  if(!FOG.on||CUR!=='ulica'||!player||titleOpen)return;
+  if(!FOG.expl||FOG.map!==CUR||FOG.pw!==BW)fogInit();
+  const q=FOG.q,P=proj(player.x,player.y,0),px=P[0]/q,py=P[1]/q,R=(player.stance==='prone'?150:player.stance==='crouch'?175:200)*2.1/q;
+  const ec=FOG.expl.getContext('2d');fogStamp(ec,px,py,R*1.05,1);
+  const f=FOG.fogF.getContext('2d'),w=FOG.fogF.width,h=FOG.fogF.height;
+  f.globalCompositeOperation='source-over';f.globalAlpha=1;f.clearRect(0,0,w,h);f.fillStyle='rgba(6,5,4,.97)';f.fillRect(0,0,w,h);
+  f.globalCompositeOperation='destination-out';f.globalAlpha=.62;f.drawImage(FOG.expl,0,0);
+  f.globalAlpha=1;fogStamp(f,px,py,R,1);f.globalAlpha=1;
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const x0=VIS[0],y0=VIS[1],x1=VIS[2],y1=VIS[3];
+  ctx.drawImage(FOG.fogF,x0/q,y0/q,(x1-x0)/q,(y1-y0)/q,x0,y0,x1-x0,y1-y0);ctx.restore();
+}
 // ================= Grafika: Niska / Średnia / Wysoka =================
 // Średnia+: teren ulicy w 2x (assets/ground2x.webp) rysowany przez WebGL. Piksel terenu = hi-res × (klatka 1x / teren 1x),
 // czyli cienie, światła, krew i ślady zostają, a faktura jest dwa razy gęstsza. Reszta (sprite'y) idzie z klatki 1x bez zmian.
@@ -4130,7 +4152,7 @@ function frame(now){
   {const [x0,y0,x1,y1]=VIS;if(x1-x0>=BW*.9&&y1-y0>=BH*.9){fCol.set(sCol);fDep.set(sDep);fZ.set(sZ);fPick.set(sObj);shMark.fill(0);}
    else for(let y=y0;y<y1;y++){const a=y*BW+x0,b=y*BW+x1;fCol.set(sCol.subarray(a,b),a);fDep.set(sDep.subarray(a,b),a);fZ.set(sZ.subarray(a,b),a);fPick.set(sObj.subarray(a,b),a);shMark.fill(0,a,b);}}
   drawWorld();
-  fireFx();ctx.putImageData(img,0,0,VIS[0],VIS[1],VIS[2]-VIS[0],VIS[3]-VIS[1]);drawFx();drawBoom();gfxPresent();{const a=hqActive();if(a!==HQ.shown){HQ.shown=a;hqSync();}if(a&&!HQ.hideBox){HQ.hideBox=true;hqRelow();}}hqPresent();
+  fireFx();ctx.putImageData(img,0,0,VIS[0],VIS[1],VIS[2]-VIS[0],VIS[3]-VIS[1]);drawFx();drawBoom();drawFog();gfxPresent();{const a=hqActive();if(a!==HQ.shown){HQ.shown=a;hqSync();}if(a&&!HQ.hideBox){HQ.hideBox=true;hqRelow();}}hqPresent();
   if(fireGain){const v=muted?0:Math.min(.9,fireAmt/30);fireGain.gain.value+=(v-fireGain.gain.value)*.08;}
   {const sb=document.querySelectorAll('#stance button');sb.forEach(b=>b.classList.toggle('on',b.dataset.s===player.stance));}
   if(zoomTgt!==null){zoom+=(zoomTgt-zoom)*.09;if(Math.abs(zoomTgt-zoom)<.01){zoom=zoomTgt;zoomTgt=null;}}
@@ -4283,6 +4305,7 @@ document.getElementById('pResume').addEventListener('click',()=>{if(setFromTitle
 document.getElementById('pMute').addEventListener('click',()=>{muted=!muted;applyMute();syncVolUI();});
 const mxBtn=document.getElementById('pMx');const mxUI=()=>{mxBtn.textContent='Nowy model gracza: '+(MXON?'wł.':'wył.');};mxUI();mxBtn.addEventListener('click',()=>{MXON=!MXON;try{localStorage.setItem('op_mx',MXON?'1':'0');}catch(e){}mxUI();});
 document.getElementById('pKeys').addEventListener('click',kbOpen);
+const fogBtn=document.getElementById('pFog');const fogUI=()=>{fogBtn.textContent='Mgła wojny: '+(FOG.on?'wł.':'wył.');};fogUI();fogBtn.addEventListener('click',()=>{FOG.on=!FOG.on;try{localStorage.setItem('op_fog',FOG.on?'1':'0');}catch(e){}fogUI();});
 const gfxBtn=document.getElementById('pGFX');const GFXN=['niska','średnia','wysoka'];
 const gfxUI=()=>{gfxBtn.textContent='Grafika: '+GFXN[GFX.lvl]+(GFX.fail?' (brak WebGL)':'');};gfxUI();
 gfxBtn.addEventListener('click',()=>{GFX.lvl=(GFX.lvl+1)%3;try{localStorage.setItem('op_gfx',GFX.lvl);}catch(e){}if(GFX.lvl>=1)gfxLoad();gfxUI();const w=GFX.lvl===2;if(HQ.on!==w)hqBtn.click();log('Grafika: '+GFXN[GFX.lvl]+(GFX.lvl===0?' (teren 1×)':GFX.lvl===1?' (teren 2×)':' (teren 2× + jaskinia HQ)'));});
