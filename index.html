@@ -1262,8 +1262,14 @@ const IT={
   water_bottle:{n:'Butelka wody',c:'Jedzenie',d:'Czysta woda.',use:{healAll:3},stack:2,snd:'picie'},
   canteen:{n:'Manierka',c:'Jedzenie',d:'Wojskowa manierka z wodą.',use:{healAll:4},snd:'picie'},
   canned_food:{n:'Konserwa',c:'Jedzenie',d:'Pożywna. Organizm dłużej się grzeje.',use:{healAll:5,food:2400},stack:3,snd:'jedzenie'},
-  energy_drink:{n:'BYK 0,5 l',c:'Jedzenie',d:'Napój energetyczny bez cukru. Cztery smaki: Classic, Lime, Cherry, Tropical. Odnawia siły i na kilka minut przyspiesza. Potem zjazd.',use:{sta:75,buzz:3600,buzzK:1.22},stack:4,snd:'picie'},
-  energy_pack:{n:'Zgrzewka BYK ×4',c:'Jedzenie',d:'Cztery puszki BYK sprzężone folią. Rozłóż, żeby wyjąć puszki.',stack:2,snd:'plecak_szelest'},
+  byk_classic:{n:'BYK Classic 0,5 l',c:'Jedzenie',d:'Napój energetyczny bez cukru, smak classic. Odnawia siły i na kilka minut przyspiesza. Potem zjazd.',use:{sta:75,buzz:3600,buzzK:1.22},stack:4,snd:'picie'},
+  byk_lime:{n:'BYK Lime 0,5 l',c:'Jedzenie',d:'Napój energetyczny bez cukru, smak lime. Odnawia siły i na kilka minut przyspiesza. Potem zjazd.',use:{sta:75,buzz:3600,buzzK:1.22},stack:4,snd:'picie'},
+  byk_cherry:{n:'BYK Cherry 0,5 l',c:'Jedzenie',d:'Napój energetyczny bez cukru, smak cherry. Odnawia siły i na kilka minut przyspiesza. Potem zjazd.',use:{sta:75,buzz:3600,buzzK:1.22},stack:4,snd:'picie'},
+  byk_tropical:{n:'BYK Tropical 0,5 l',c:'Jedzenie',d:'Napój energetyczny bez cukru, smak tropical. Odnawia siły i na kilka minut przyspiesza. Potem zjazd.',use:{sta:75,buzz:3600,buzzK:1.22},stack:4,snd:'picie'},
+  zgrzewka_classic:{n:'Zgrzewka BYK Classic ×4',c:'Jedzenie',d:'Cztery puszki BYK Classic sprzężone folią. Rozłóż, żeby wyjąć puszki.',stack:2,snd:'plecak_szelest'},
+  zgrzewka_lime:{n:'Zgrzewka BYK Lime ×4',c:'Jedzenie',d:'Cztery puszki BYK Lime sprzężone folią. Rozłóż, żeby wyjąć puszki.',stack:2,snd:'plecak_szelest'},
+  zgrzewka_cherry:{n:'Zgrzewka BYK Cherry ×4',c:'Jedzenie',d:'Cztery puszki BYK Cherry sprzężone folią. Rozłóż, żeby wyjąć puszki.',stack:2,snd:'plecak_szelest'},
+  zgrzewka_tropical:{n:'Zgrzewka BYK Tropical ×4',c:'Jedzenie',d:'Cztery puszki BYK Tropical sprzężone folią. Rozłóż, żeby wyjąć puszki.',stack:2,snd:'plecak_szelest'},
   coffee:{n:'Kawa',c:'Jedzenie',d:'Gorąca, czarna, z fusami. Trochę odnawia siły, rozgrzewa i lekko przyspiesza.',use:{sta:35,buzz:5400,buzzK:1.1,warm:.4},stack:4,snd:'picie'},
   energy_bar:{n:'Baton energetyczny',c:'Jedzenie',d:'Szybka energia.',use:{healAll:3,food:1200},stack:5,snd:'jedzenie'},
   chocolate:{n:'Czekolada',c:'Jedzenie',d:'Kalorie na zimno.',use:{healAll:2,food:1500},stack:5,snd:'jedzenie'},
@@ -1320,10 +1326,10 @@ const IT={
 const SLOTS=[['head','Głowa'],['body','Tułów'],['outer','Wierzch'],['hands','Ręce'],['melee','Broń biała']];
 const SLOT_L=['gun:rifle','gun:shotgun','gun:pistol','melee','light'],SLOT_R=['head','body','outer','hands'];
 let ICONS={cell:48,rects:{}},iconImg=null;
-const NEWIC={pistol:ASSET+'bronie/pistol.png',ammo_9mm:ASSET+'bronie/ammo_9mm.png',gearrifle:ASSET+'bronie/gearrifle.png',minigun:ASSET+'bronie/minigun.png',bazooka:ASSET+'bronie/bazooka.png',energy_drink:ASSET+'przedmioty/energy_drink.png',energy_pack:ASSET+'przedmioty/energy_pack.png'};
+const NEWIC={pistol:ASSET+'bronie/pistol.png',ammo_9mm:ASSET+'bronie/ammo_9mm.png',gearrifle:ASSET+'bronie/gearrifle.png',minigun:ASSET+'bronie/minigun.png',bazooka:ASSET+'bronie/bazooka.png',byk_classic:ASSET+'przedmioty/byk_classic.png',zgrzewka_classic:ASSET+'przedmioty/zgrzewka_classic.png',byk_lime:ASSET+'przedmioty/byk_lime.png',zgrzewka_lime:ASSET+'przedmioty/zgrzewka_lime.png',byk_cherry:ASSET+'przedmioty/byk_cherry.png',zgrzewka_cherry:ASSET+'przedmioty/zgrzewka_cherry.png',byk_tropical:ASSET+'przedmioty/byk_tropical.png',zgrzewka_tropical:ASSET+'przedmioty/zgrzewka_tropical.png'};
 // icons that live in their own files: id -> size in grid cells
 const VARN={},rv=id=>VARN[id]?Math.floor(Math.random()*(VARN[id]+1)):0; // warianty ikon: assets/warianty/<id>_<n>.png (n≥1), 0 = ikona z atlasu
-const NEWIC_SZ={pistol:[2,1],ammo_9mm:[1,1],gasmask:[2,2],gas_filter:[1,1],drone_core:[1,2],servos:[3,2],armor_plate:[3,2],target_mod:[2,2],energy_drink:[1,2],energy_pack:[2,2]};
+const NEWIC_SZ={pistol:[2,1],ammo_9mm:[1,1],gasmask:[2,2],gas_filter:[1,1],drone_core:[1,2],servos:[3,2],armor_plate:[3,2],target_mod:[2,2],byk_classic:[1,2],zgrzewka_classic:[2,2],byk_lime:[1,2],zgrzewka_lime:[2,2],byk_cherry:[1,2],zgrzewka_cherry:[2,2],byk_tropical:[1,2],zgrzewka_tropical:[2,2]};
 for(const k in NEWIC_SZ)NEWIC[k]=ASSET+'przedmioty/'+k+'.png';
 async function loadItems(){try{Object.assign(VARN,await fetch(ASSET+'warianty/_liczba.json').then(r=>r.json()));}catch(e){}const j=await fetch(ASSET+'items.json').then(r=>r.json());ICONS=j;for(const k in NEWIC){const z=NEWIC_SZ[k]||[3,2];j.rects[k]=[0,0,z[0]*j.cell,z[1]*j.cell,z[0],z[1]];}if(j.rects.map)j.rects.hunter_map=j.rects.map;j.rects.rocket=j.rects.ammo_762;j.rects.coffee=j.rects.tea_bags||j.rects.soda_can;j.rects.energy_cell=j.rects.batteries||j.rects.ammo_762;for(const id in IT){const r=j.rects[id];if(r){IT[id].w=r[4];IT[id].h=r[5];}else{IT[id].w=IT[id].h=1;}}}
 const mkGrid=(w,h,name)=>({w,h,items:[],name});
@@ -1348,10 +1354,10 @@ const LOOT={
   tools:[['duct_tape',2],['rope',1.5],['nuts_bolts',2],['batteries',1.5],['glue',1],['copper_wire',1.5],['scrap_metal',2],['crowbar',.7],['pipe_wrench',.6],['steel_pipe',.7],['hatchet',.5]],
   military:[['plecak_p3',.45],['plecak_p3b',.18],['plecak_p3c',.07],['plecak_p4',.1],['android_arm',.22],['ammo_762',3],['ammo_shell',2.5],['grenade',1],['molotov',1.2],['charge',.4],['mre',1.5],['dog_tags',1],['walkie_talkie',.6],['bandage',1.5]],
   clothes:[['jacket',1.2],['hat',1.5],['gloves',1.5],['raincoat',1],['rags',2],['plecak_p1',.7],['plecak_p2',.4]],
-  shop:[['chocolate',2],['energy_drink',1.6],['energy_pack',.35],['coffee',1.4],['energy_bar',2],['soda_can',2],['canned_soup',1.5],['crackers',1.5],['batteries',1],['water_bottle',1.5],['vodka',1],['painkillers',.6]],
+  shop:[['chocolate',2],['byk_classic',.5],['byk_lime',.4],['byk_cherry',.4],['byk_tropical',.4],['zgrzewka_classic',.1],['zgrzewka_lime',.08],['zgrzewka_cherry',.08],['zgrzewka_tropical',.08],['coffee',1.4],['energy_bar',2],['soda_can',2],['canned_soup',1.5],['crackers',1.5],['batteries',1],['water_bottle',1.5],['vodka',1],['painkillers',.6]],
   car:[['plecak_p2',.25],['fuel_can',2.5],['rope',1],['duct_tape',1],['map',.8],['rags',1],['first_aid_kit',.5],['ammo_shell',1],['gloves',.6]],
   barrel:[['fuel_can',.8],['scrap_metal',2],['rags',1.5],['nuts_bolts',1.5],['copper_wire',1],['ammo_762',.6],['molotov',.4]],
-  trash:[['rags',3],['soda_can',2],['energy_drink',.5],['crackers',1],['scrap_metal',2],['batteries',1],['glue',.8],['copper_wire',1.2],['duct_tape',.8],['canned_food',.5],['water_bottle',.4],['family_photo',.3]],
+  trash:[['rags',3],['soda_can',2],['byk_classic',.15],['byk_lime',.12],['byk_cherry',.12],['byk_tropical',.12],['crackers',1],['scrap_metal',2],['batteries',1],['glue',.8],['copper_wire',1.2],['duct_tape',.8],['canned_food',.5],['water_bottle',.4],['family_photo',.3]],
   personal:[['plecak_p1',.35],['plecak_p2',.15],['family_photo',1],['locket',.8],['painkillers',1],['vodka',1],['hat',.8],['gloves',.6],['chocolate',1],['map',.5],['jacket',.5]],
 };
 function rollLoot(g,tables,n){
@@ -2868,7 +2874,7 @@ function reset(keep){
 }
 
 // ================= weight, stamina and the four stats that grow with use =================
-const WT={bandage:.1,first_aid_kit:.8,painkillers:.1,antibiotics:.1,disinfectant:.3,water_bottle:.6,canteen:1,canned_food:.4,energy_bar:.1,chocolate:.1,canned_meat:.4,sardines:.2,crackers:.2,mre:.6,vodka:.8,soda_can:.35,energy_drink:.55,energy_pack:2.2,coffee:.3,canned_soup:.4,tea_bags:.05,
+const WT={bandage:.1,first_aid_kit:.8,painkillers:.1,antibiotics:.1,disinfectant:.3,water_bottle:.6,canteen:1,canned_food:.4,energy_bar:.1,chocolate:.1,canned_meat:.4,sardines:.2,crackers:.2,mre:.6,vodka:.8,soda_can:.35,byk_classic:.55,byk_lime:.55,byk_cherry:.55,byk_tropical:.55,zgrzewka_classic:2.2,zgrzewka_lime:2.2,zgrzewka_cherry:2.2,zgrzewka_tropical:2.2,coffee:.3,canned_soup:.4,tea_bags:.05,
   scrap_metal:1.5,duct_tape:.2,rope:1,rags:.2,batteries:.1,nuts_bolts:.3,glue:.1,copper_wire:.5,fuel_can:4,kitchen_knife:.3,hunting_knife:.4,crowbar:2.5,hatchet:1.2,machete:.9,baseball_bat:1,steel_pipe:2,pipe_wrench:1.8,police_baton:.6,
   family_photo:.02,walkie_talkie:.5,dog_tags:.05,map:.1,locket:.05,ammo_762:.025,ammo_9mm:.012,pistol:1.1,ammo_shell:.045,rifle:4.2,shotgun:3.4,molotov:.9,grenade:.6,charge:1.5,jacket:1.8,hat:.3,gloves:.2,raincoat:.7};
 const wtOf=id=>WT[id]!==undefined?WT[id]:.5;
@@ -4169,7 +4175,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.32.1';
+const GAME_VERSION='0.32.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4693,14 +4699,14 @@ const CAT_BASE={'Medyczne':14,'Jedzenie':6,'Materiały':5,'Broń biała':18,'Pam
 const CAT_CLS={'Broń palna':2,'Broń ciężka':3,'Broń energetyczna':4,'Rzucane':2,'Dodatki do broni':2,'Narzędzia':2,'Notatki':0};
 const CLS_OV={rags:0,soda_can:0,scrap_metal:0,tea_bags:0,family_photo:0,nuts_bolts:0,first_aid_kit:2,antidote:2,antibiotics:2,mre:2,vodka:2,hunting_knife:2,machete:2,police_baton:2,android_arm:3,walkie_talkie:2,locket:2,grenade:2,molotov:1,charge:3,gasmask:2,hunter_cloak:3,cyber_mma_gloves:4,plecak_p3:2,plecak_p3b:3,plecak_p3c:3,plecak_p4:3,strap_led:2,headlamp:2,wlight:2,scope:3,suppressor:3,laser:3,cyber_chip:4,cyber_arm:4,cyber_eye:4,guard_core:4,drone_core:3,servos:3,armor_plate:3,target_mod:3,beetle_plate:2,acid_sac:2,water_filter:2,gas_filter:2,skaner:3,energy_cell:2,rocket:3,minigun:3,bazooka:3,gearrifle:4,mag_ext:2,bury_tags:4,keycard_deep:4,ogniwo:4,rejestrator:4,gruczol:4,safe_key:4,code_note:4,hunter_map:4};
 const NOSELL=new Set(['bury_tags','keycard_deep','ogniwo','rejestrator','gruczol','safe_key','code_note','hunter_map']);
-const VAL_OV={rifle:240,shotgun:190,pistol:140,minigun:950,bazooka:820,gearrifle:1600,fuel_can:45,water_bottle:10,canteen:22,first_aid_kit:48,cyber_chip:700,cyber_arm:900,cyber_eye:800,guard_core:850,drone_core:260,servos:120,armor_plate:150,target_mod:170,skaner:220,rocket:60,energy_cell:35,energy_drink:18,energy_pack:62,coffee:12,grenade:55,charge:110,plecak_p1:25,plecak_p2:55,plecak_p3:120,plecak_p3b:190,plecak_p3c:260,plecak_p4:210,hunter_cloak:230,cyber_mma_gloves:620,gasmask:95,android_arm:310,scope:150,suppressor:170,laser:140,ammo_762:3,ammo_9mm:3,ammo_shell:4,scrap_metal:2,rags:1,soda_can:1,nuts_bolts:2};
+const VAL_OV={rifle:240,shotgun:190,pistol:140,minigun:950,bazooka:820,gearrifle:1600,fuel_can:45,water_bottle:10,canteen:22,first_aid_kit:48,cyber_chip:700,cyber_arm:900,cyber_eye:800,guard_core:850,drone_core:260,servos:120,armor_plate:150,target_mod:170,skaner:220,rocket:60,energy_cell:35,byk_classic:18,byk_lime:18,byk_cherry:18,byk_tropical:18,zgrzewka_classic:62,zgrzewka_lime:62,zgrzewka_cherry:62,zgrzewka_tropical:62,coffee:12,grenade:55,charge:110,plecak_p1:25,plecak_p2:55,plecak_p3:120,plecak_p3b:190,plecak_p3c:260,plecak_p4:210,hunter_cloak:230,cyber_mma_gloves:620,gasmask:95,android_arm:310,scope:150,suppressor:170,laser:140,ammo_762:3,ammo_9mm:3,ammo_shell:4,scrap_metal:2,rags:1,soda_can:1,nuts_bolts:2};
 const clsOf=id=>CLS_OV[id]!==undefined?CLS_OV[id]:(CAT_CLS[IT[id].c]!==undefined?CAT_CLS[IT[id].c]:1);
 const valOf=id=>NOSELL.has(id)?0:(VAL_OV[id]!==undefined?VAL_OV[id]:Math.max(1,Math.round((CAT_BASE[IT[id].c]||4)*CLS_MUL[clsOf(id)])));
 const CAT_ORDER=['Broń palna','Broń ciężka','Broń energetyczna','Broń biała','Rzucane','Amunicja','Dodatki do broni','Ubranie','Światło','Narzędzia','Medyczne','Jedzenie','Zioła','Materiały','Pamiątki','Notatki','Klucze','Misja'];
 // ---- rozkładanie wszystkich przedmiotów (uzupełnia DISM o wpisy, których jeszcze nie było)
 const DISM_X={
   bandage:[['rags',1]],first_aid_kit:[['bandage',1],['rags',1],['disinfectant',1]],canteen:[['scrap_metal',1],['rags',1]],
-  canned_food:[['scrap_metal',1]],energy_pack:[['energy_drink',4]],canned_meat:[['scrap_metal',1]],sardines:[['scrap_metal',1]],canned_soup:[['scrap_metal',1]],mre:[['rags',1],['scrap_metal',1]],
+  canned_food:[['scrap_metal',1]],zgrzewka_classic:[['byk_classic',4]],zgrzewka_lime:[['byk_lime',4]],zgrzewka_cherry:[['byk_cherry',4]],zgrzewka_tropical:[['byk_tropical',4]],canned_meat:[['scrap_metal',1]],sardines:[['scrap_metal',1]],canned_soup:[['scrap_metal',1]],mre:[['rags',1],['scrap_metal',1]],
   fuel_can:[['scrap_metal',2]],cyber_chip:[['copper_wire',2],['batteries',1]],cyber_arm:[['servos',1],['copper_wire',2],['scrap_metal',2]],cyber_eye:[['copper_wire',1],['glue',1],['batteries',1]],
   guard_core:[['batteries',2],['copper_wire',3],['scrap_metal',2]],drone_core:[['batteries',2],['copper_wire',2]],water_filter:[['rags',2],['scrap_metal',1]],
   hunting_knife:[['scrap_metal',1]],hatchet:[['scrap_metal',1],['rope',1]],machete:[['scrap_metal',2]],police_baton:[['scrap_metal',1],['rags',1]],android_arm:[['servos',1],['copper_wire',2],['scrap_metal',3]],
