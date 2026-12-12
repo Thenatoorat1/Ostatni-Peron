@@ -6,8 +6,8 @@ from PIL import Image
 from scipy import ndimage
 from patch_sklep_lib import key_magenta, crop_scale, sharpen, hsv
 
-def add_car_views(w, path, width0=112):
-    car = [o for o in w.objects if o['name'] == 'Wrak samochodu'][0]
+def add_car_views(w, path, width0=112, car=None):
+    car = car or [o for o in w.objects if o['name'] == 'Wrak samochodu'][0]
     fp0 = list(car['fp']); RC = w.W / 2.0
     rp = lambda x, y: (RC - (y - RC), RC + (x - RC))
     img = Image.open(path).convert('RGB'); cw, ch = img.width // 2, img.height // 2
