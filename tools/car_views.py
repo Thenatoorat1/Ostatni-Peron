@@ -6,20 +6,25 @@ from PIL import Image
 from scipy import ndimage
 from patch_sklep_lib import key_magenta, crop_scale, sharpen, hsv
 
-def add_car_views(w, path, width0=112, car=None):
+HR = []   # (r, m) sprite'y w S-krotnej rozdzielczości; indeks = o['hr'] (atlas buduje tools/add_wraki.py)
+HRS = 3
+
+def add_car_views(w, path, width0=112, car=None, rot=0):
     car = car or [o for o in w.objects if o['name'] == 'Wrak samochodu'][0]
     fp0 = list(car['fp']); RC = w.W / 2.0
     rp = lambda x, y: (RC - (y - RC), RC + (x - RC))
     img = Image.open(path).convert('RGB'); cw, ch = img.width // 2, img.height // 2
-    sprites = []; scale = None
+    sprites = []; hsprites = []; scale = None
     for k in range(4):
         cell = img.crop(((k % 2) * cw, (k // 2) * ch, (k % 2) * cw + cw, (k // 2) * ch + ch)); cell.save('/tmp/_cell.png')
         rgb, al = key_magenta('/tmp/_cell.png')
         if scale is None:
             ys, xs = np.nonzero(al > .5); scale = width0 / (xs.max() - xs.min())
-        r, m, _ = crop_scale(rgb, al, scale); r = sharpen(r)
-        g = r.mean(2, keepdims=True); r = np.clip((g + (r - g) * 1.05) * np.array([.9, .86, .8]), 0, 255)
-        sprites.append((r, m))
+        grade = lambda r: np.clip((r.mean(2, keepdims=True) + (r - r.mean(2, keepdims=True)) * 1.05) * np.array([.9, .86, .8]), 0, 255)
+        r, m, _ = crop_scale(rgb, al, scale); r = grade(sharpen(r))
+        rh, mh, _ = crop_scale(rgb, al, scale * HRS); rh = grade(sharpen(rh))
+        sprites.append((r, m)); hsprites.append((rh, mh))
+    sprites = [sprites[(k + rot) % 4] for k in range(4)]; hsprites = [hsprites[(k + rot) % 4] for k in range(4)]
     OX, OY = w.OX, w.OY
     c0 = ((fp0[0] + fp0[2]) / 2, (fp0[1] + fp0[3]) / 2); fp = fp0[:]; cc = c0
     out = []
@@ -39,8 +44,11 @@ def add_car_views(w, path, width0=112, car=None):
         H_, S_, V_ = hsv(r); darkgl = (V_ < .27) & (S_ < .38); bluegl = (r[..., 2] > r[..., 0] + 6) & (S_ < .4) & (V_ > .3)
         mt = np.full(m.shape, 8, np.uint8); mt[(bluegl | (darkgl & (V_ > .1))) & (t > np.percentile(t[m], 45))] = 7
         col = np.dstack([np.clip(r, 0, 255), m * 255]).astype(np.uint8); col[~m] = 0
+        rh, mh = hsprites[k]; from PIL import Image as _I
+        rr = np.dstack([np.clip(rh, 0, 255), mh * 255]).astype(np.uint8)
+        rr = np.array(_I.fromarray(rr, 'RGBA').resize((wd * HRS, h * HRS), _I.LANCZOS)); HR.append(rr)
         o = {k_: v for k_, v in car.items() if k_ not in ('layers', 'x0', 'y0', 'w', 'h')}
-        o.update(x0=px0 - int(round(2 * (Dx - Dy))), y0=py0 - int(round(Dx + Dy)), w=wd, h=h, blocks=False, pv=k, rotShow=[k], fp=fp0[:],
+        o.update(x0=px0 - int(round(2 * (Dx - Dy))), y0=py0 - int(round(Dx + Dy)), w=wd, h=h, blocks=False, pv=k, rotShow=[k], fp=fp0[:], hr=len(HR) - 1,
                  layers=[dict(col=col, dep=dep, zh=t, mt=np.where(m, mt, 0).astype(np.uint8))])
         out.append(o)
     car['rotShow'] = []           # niewidoczny kolizyjny oryginał
