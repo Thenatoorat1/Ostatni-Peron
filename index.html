@@ -394,7 +394,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <div class="vol"><label>Muzyka <b id="vMusicT"></b></label><input type="range" id="vMusic" min="0" max="100"></div>
       <div class="vol"><label>Efekty <b id="vSfxT"></b></label><input type="range" id="vSfx" min="0" max="100"></div>
       <div class="vol"><label>Głosy postaci <b id="vVoiceT"></b></label><input type="range" id="vVoice" min="0" max="150"></div>
-      <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
+      <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pKeys">Sterowanie…</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
       <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
@@ -1810,6 +1810,39 @@ function rotFire(){
 }
 
 let shake=0,slow=false;const keys={};
+// ================= zmiana klawiszy sterowania =================
+// Warstwa tłumacząca: klawisz wybrany przez gracza jest zamieniany na domyślny, który zna reszta kodu.
+const KB_ACT=[['up','Ruch w górę','w'],['down','Ruch w dół','s'],['left','Ruch w lewo','a'],['right','Ruch w prawo','d'],['run','Bieg (trzymaj)','shift'],['crouch','Kucanie','c'],['prone','Czołganie','x'],['inv','Ekwipunek','i'],['use','Użyj / interakcja','f'],['light','Latarka','l'],['reload','Przeładuj','t'],['slow','Zwolnienie (test)','b'],['rotL','Obrót kamery w lewo','q'],['rotR','Obrót kamery w prawo','e'],['center','Wróć kamerą do postaci','v'],['mute','Wycisz','m']];
+const KB={};try{Object.assign(KB,JSON.parse(localStorage.getItem('op_keys')||'{}'));}catch(e){}
+const kbDef=a=>KB_ACT.find(x=>x[0]===a)[2],kbOf=a=>KB[a]||kbDef(a);
+let kbCapture=null;
+function kbNorm(e){return e.key===' '?'space':e.key.toLowerCase();}
+function kbRemap(e){
+  if(e._rb||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=kbNorm(e);
+  if(kbCapture){if(e.type==='keydown'){e.stopImmediatePropagation();e.preventDefault();kbCapture(k,e);}return;}
+  if(k==='escape'&&e.type==='keydown'&&document.getElementById('kbM')){e.stopImmediatePropagation();e.preventDefault();document.getElementById('kbM').remove();return;}
+  if(!Object.keys(KB).length)return;
+  const hit=KB_ACT.find(a=>kbOf(a[0])===k);
+  if(hit){if(hit[2]===k)return;// ta sama funkcja pod swoim klawiszem
+    e.stopImmediatePropagation();e.preventDefault();
+    const key=hit[2]==='shift'?'Shift':hit[2];
+    (e.target||document).dispatchEvent(Object.assign(new KeyboardEvent(e.type,{key,bubbles:true,cancelable:true}),{_rb:1}));return;}
+  // domyślny klawisz funkcji, która dostała inny klawisz, przestaje działać
+  const moved=KB_ACT.find(a=>a[2]===k&&kbOf(a[0])!==k);if(moved&&!['space','escape','enter','tab'].includes(k)){e.stopImmediatePropagation();e.preventDefault();}
+}
+addEventListener('keydown',kbRemap,true);addEventListener('keyup',kbRemap,true);
+function kbOpen(){
+  let m=document.getElementById('kbM');
+  if(!m){m=document.createElement('div');m.id='kbM';m.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.78);display:grid;place-items:center';document.body.appendChild(m);}
+  const draw=(wait)=>{m.innerHTML=`<div style="background:#1b1812;border:1px solid #5a4a2a;border-radius:8px;padding:16px 20px;max-width:440px;width:92%;color:#d8cfb8;font:14px sans-serif;max-height:90vh;overflow:auto"><h3 style="margin:0 0 10px;color:#e0b050">Sterowanie</h3>${KB_ACT.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0"><span>${a[1]}</span><button data-a="${a[0]}" style="min-width:84px;padding:4px 10px;background:${wait===a[0]?'#6a4a10':'#2a2418'};color:#fff;border:1px solid #5a4a2a;border-radius:4px;cursor:pointer">${wait===a[0]?'naciśnij…':kbOf(a[0]).toUpperCase()}</button></div>`).join('')}<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button id="kbR" style="padding:5px 12px">Domyślne</button><button id="kbX" style="padding:5px 12px">Zamknij</button></div></div>`;
+    m.querySelectorAll('[data-a]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const a=b.dataset.a;draw(a);
+      kbCapture=(k)=>{kbCapture=null;if(k==='escape'){draw();return;}const dup=KB_ACT.find(x=>x[0]!==a&&kbOf(x[0])===k);if(dup)KB[dup[0]]=kbOf(a);KB[a]=k;if(KB[a]===kbDef(a))delete KB[a];if(dup&&KB[dup[0]]===kbDef(dup[0]))delete KB[dup[0]];try{localStorage.setItem('op_keys',JSON.stringify(KB));}catch(e){}draw();};});
+    m.querySelector('#kbR').onclick=()=>{for(const k in KB)delete KB[k];try{localStorage.removeItem('op_keys');}catch(e){}draw();};
+    m.querySelector('#kbX').onclick=()=>{kbCapture=null;m.remove();};};
+  draw();
+}
+
 function supported(ch){
   if(CUR==='jaskinia'){const h=caveWalk(ch.x,ch.y,ch.z);return h!==null&&Math.abs(h-ch.z)<.9;}
   if(ch.z<=.05)return true;
@@ -4249,6 +4282,7 @@ for(const [id,k] of VOL_UI){const el=document.getElementById(id);
 document.getElementById('pResume').addEventListener('click',()=>{if(setFromTitle)closeSettings();else setPause(false);});
 document.getElementById('pMute').addEventListener('click',()=>{muted=!muted;applyMute();syncVolUI();});
 const mxBtn=document.getElementById('pMx');const mxUI=()=>{mxBtn.textContent='Nowy model gracza: '+(MXON?'wł.':'wył.');};mxUI();mxBtn.addEventListener('click',()=>{MXON=!MXON;try{localStorage.setItem('op_mx',MXON?'1':'0');}catch(e){}mxUI();});
+document.getElementById('pKeys').addEventListener('click',kbOpen);
 const gfxBtn=document.getElementById('pGFX');const GFXN=['niska','średnia','wysoka'];
 const gfxUI=()=>{gfxBtn.textContent='Grafika: '+GFXN[GFX.lvl]+(GFX.fail?' (brak WebGL)':'');};gfxUI();
 gfxBtn.addEventListener('click',()=>{GFX.lvl=(GFX.lvl+1)%3;try{localStorage.setItem('op_gfx',GFX.lvl);}catch(e){}if(GFX.lvl>=1)gfxLoad();gfxUI();const w=GFX.lvl===2;if(HQ.on!==w)hqBtn.click();log('Grafika: '+GFXN[GFX.lvl]+(GFX.lvl===0?' (teren 1×)':GFX.lvl===1?' (teren 2×)':' (teren 2× + jaskinia HQ)'));});
