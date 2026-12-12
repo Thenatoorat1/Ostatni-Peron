@@ -1256,14 +1256,14 @@ function rotBuilding(b,oc,nc){
 
 // ================= items, grids, containers (icons and item set taken from "Do Zmroku") =================
 const IT={
-  bandage:{n:'Bandaż',c:'Medyczne',d:'Opatruje najbardziej poranioną część ciała.',use:{heal:30},stack:6},
-  first_aid_kit:{n:'Apteczka',c:'Medyczne',d:'Pełny zestaw opatrunkowy. Leczy całe ciało.',use:{healAll:45}},
-  painkillers:{n:'Środki przeciwbólowe',c:'Medyczne',d:'Trochę zdrowia i mniej drżenia rąk przez chwilę.',use:{healAll:10,steady:1800},stack:4},
-  antibiotics:{n:'Antybiotyki',c:'Medyczne',d:'Leczą powoli, ale skutecznie.',use:{healAll:16},stack:4},
-  disinfectant:{n:'Środek odkażający',c:'Medyczne',d:'Przemywa rany.',use:{heal:14},stack:2},
-  water_bottle:{n:'Butelka wody',c:'Jedzenie',d:'Czysta woda.',use:{healAll:3},stack:2,snd:'picie'},
-  canteen:{n:'Manierka',c:'Jedzenie',d:'Wojskowa manierka z wodą.',use:{healAll:4},snd:'picie'},
-  canned_food:{n:'Konserwa',c:'Jedzenie',d:'Pożywna. Organizm dłużej się grzeje.',use:{healAll:5,food:2400},stack:3,snd:'jedzenie'},
+  bandage:{n:'Bandaż',c:'Medyczne',d:'Czysty opatrunek z ciasnym uciskiem. Zatrzymuje krwawienie i goi najbardziej poranioną część ciała.',use:{heal:30},stack:6},
+  first_aid_kit:{n:'Apteczka',c:'Medyczne',d:'Pełny zestaw: opatrunki, szwy, środek odkażający. Zatrzymuje krwawienie i leczy całe ciało.',use:{healAll:45}},
+  painkillers:{n:'Środki przeciwbólowe',c:'Medyczne',d:'Tabletki na ból. Trochę leczą całe ciało i na kilka minut uspokajają drżenie rąk — celniejsze strzały.',use:{healAll:10,steady:1800},stack:4},
+  antibiotics:{n:'Antybiotyki',c:'Medyczne',d:'Pełna kuracja antybiotykowa. Leczy całe ciało, ale nie zatrzymuje krwawienia.',use:{healAll:16},stack:4},
+  disinfectant:{n:'Środek odkażający',c:'Medyczne',d:'Przemywa i odkaża rany. Zatrzymuje krwawienie, leczy poranioną część ciała.',use:{heal:14},stack:2},
+  water_bottle:{n:'Butelka wody',c:'Jedzenie',d:'Czysta woda. Odrobinę regeneruje organizm.',use:{healAll:3},stack:2,snd:'picie'},
+  canteen:{n:'Manierka',c:'Jedzenie',d:'Wojskowa manierka z wodą. Odrobinę regeneruje organizm.',use:{healAll:4},snd:'picie'},
+  canned_food:{n:'Konserwa',c:'Jedzenie',d:'Pożywna. Przez kilka minut organizm sam produkuje więcej ciepła.',use:{healAll:5,food:2400},stack:3,snd:'jedzenie'},
   byk_classic:{n:'BYK Classic 0,5 l',c:'Jedzenie',d:'Napój energetyczny bez cukru, smak classic. Odnawia siły i na kilka minut przyspiesza. Potem zjazd.',use:{sta:75,buzz:3600,buzzK:1.22},stack:4,snd:'picie'},
   byk_lime:{n:'BYK Lime 0,5 l',c:'Jedzenie',d:'Napój energetyczny bez cukru, smak lime. Odnawia siły i na kilka minut przyspiesza. Potem zjazd.',use:{sta:75,buzz:3600,buzzK:1.22},stack:4,snd:'picie'},
   byk_cherry:{n:'BYK Cherry 0,5 l',c:'Jedzenie',d:'Napój energetyczny bez cukru, smak cherry. Odnawia siły i na kilka minut przyspiesza. Potem zjazd.',use:{sta:75,buzz:3600,buzzK:1.22},stack:4,snd:'picie'},
@@ -2254,6 +2254,8 @@ let coldHurtT=0;
 function updBody(ts){
   const ch=player;if(!ch.alive||ch.tb===undefined)return;const dt=ts/60,c=wx.cur,ins=insideB(ch);
   let heat=0;{const cx=Math.floor(ch.x/2),cy=Math.floor(ch.y/2);let n=0;for(let y=cy-3;y<=cy+3;y++)for(let x=cx-3;x<=cx+3;x++){if(x<0||y<0||x>=GN||y>=GN)continue;const k=y*GN+x;if((heatT[k]>=fireTick-2&&heatT[k]>0&&Math.abs(heatZ[k]-ch.z)<16)||gFire[k])n++;}heat=Math.min(28,n*2.5);}
+  {let fh=0;for(const L of lights){if(L.kind!=='fire'||!L.on||L.x===undefined)continue;const d=Math.hypot(ch.x-L.x,ch.y-L.y);if(d<11)fh=Math.max(fh,10+(1-d/11)*20);}
+    if(fh>0){heat=Math.max(heat,fh);if(!ch._nearFire&&ch===player&&ch.tb<36.6)log('Stoisz przy ogniu — robi ci się cieplej.');ch._nearFire=true;}else ch._nearFire=false;}
   if(ch.burn>0)heat=40;
   const amb=(ins?Math.max(c.temp+7,9):c.temp-c.wind*6)+heat;
   const rp=rainProt(ch),prone=ch.stance==='prone'?1.6:1;
@@ -2625,7 +2627,7 @@ function refreshUI(){if(!uiOpen)return;renderGrid(gPl,player.inv);if(uiCont){ren
 const tipPtr={x:0,y:0};
 function placeTip(){const w=infoEl.offsetWidth,h=infoEl.offsetHeight;let x=tipPtr.x+18,y=tipPtr.y+18;if(x+w>innerWidth-8)x=tipPtr.x-w-14;if(y+h>innerHeight-8)y=Math.max(8,tipPtr.y-h-14);infoEl.style.left=Math.max(8,x)+'px';infoEl.style.top=y+'px';}
 addEventListener('pointermove',e=>{tipPtr.x=e.clientX;tipPtr.y=e.clientY;if(infoEl.classList.contains('on')){if(e.target.closest&&e.target.closest('.itm,.slot,.wmSlot,.ghost'))placeTip();else infoEl.classList.remove('on');}},true);
-function showInfoBase(id,q){const d=IT[id];let u='';if(d.use){const p=[];if(d.use.heal)p.push(`leczy ${d.use.heal}`);if(d.use.healAll)p.push(`leczy całe ciało ${d.use.healAll}`);if(d.use.food)p.push('grzeje od środka');if(d.use.sta)p.push(`odnawia ${d.use.sta}% kondycji`);if(d.use.buzz)p.push(`szybszy ruch ${Math.round(d.use.buzz/60)} s`);if(d.use.warm)p.push('rozgrzewa');if(d.use.drunk)p.push('upaja');u=p.join(', ');}
+function showInfoBase(id,q){const d=IT[id];let u='';if(d.use){const p=[];if(d.use.heal)p.push(`leczy ${d.use.heal}`);if(['bandage','first_aid_kit','disinfectant'].includes(id))p.push('zatrzymuje krwawienie');if(d.use.steady)p.push(`pewniejsze ręce ${Math.round(d.use.steady/60)} s`);if(d.use.cure)p.push('neutralizuje jad');if(d.use.poisonCut)p.push('osłabia jad');if(d.use.healAll)p.push(`leczy całe ciało ${d.use.healAll}`);if(d.use.food)p.push('grzeje od środka');if(d.use.sta)p.push(`odnawia ${d.use.sta}% kondycji`);if(d.use.buzz)p.push(`szybszy ruch ${Math.round(d.use.buzz/60)} s`);if(d.use.warm)p.push('rozgrzewa');if(d.use.drunk)p.push('upaja');u=p.join(', ');}
   if(d.cloth&&d.cloth.pack)u=`pojemność ${d.cloth.pack.w}×${d.cloth.pack.h} pól, udźwig +${d.cloth.pack.kg} kg`;else if(d.cloth)u=`izolacja ${Math.round(d.cloth.ins*100)}%${d.cloth.rain?', chroni przed deszczem':''}${d.cloth.steady?', stabilne ręce':''}${d.cloth.camo?`, maskowanie -${Math.round((1-d.cloth.camo)*100)}% (w bezruchu -${Math.round((1-d.cloth.camo*d.cloth.still)*100)}%), kroki -${Math.round((1-d.cloth.quiet)*100)}%`:''}`;
   if(d.melee)u=`obrażenia ${d.melee.dmg}, zasięg ${d.melee.reach/10} m${d.melee.stealth?', cicha śmierć od tyłu':''}`;
   if(d.light)u=d.light.dyn?`ładowana korbką (przytrzymaj K) · naładowanie ${Math.round(100*((player.charge&&player.charge[id])||0)/d.light.dyn.cap)}%`:d.light.batt?'na baterie':'pali się '+Math.round(d.light.burn/3600)+' min';
@@ -2945,11 +2947,11 @@ let ovlTick=0;
 function updOverlay(){
   if(!player||player.tb===undefined||!ovl.oSta||(ovlTick++%4))return;
   updHealthBars();
-  const f=player.sta/player.staMax;ovl.oSta.style.width=f*100+'%';ovl.oSta.style.background=player.exh?'#ff6a4a':f<.35?'#e8c060':'#7fe06a';
+  const f=player.sta/player.staMax;ovl.oSta.style.width=f*100+'%';ovl.oSta.style.background=player.exh?'#4a86a8':'#5fd4ff';
   const kg=loadKg(player),cap=capKg(player),r=kg/cap;ovl.oLoad.style.width=Math.min(100,r*100)+'%';ovl.oLoad.style.background=r>1?'#ff6a4a':r>.5?'#e8c060':'#bfe0ff';
   ovl.oLoadT.textContent=`${kg.toFixed(1)}/${cap} kg`;
-  const t=player.tb,tf=Math.max(0,Math.min(1,(t-32)/5));ovl.oT.style.width=tf*100+'%';ovl.oT.style.background=t<35?'#7ab8ff':t<36.3?'#bfe0ff':'#7fe06a';
-  ovl.oW.style.width=player.wet+'%';ovl.oW.style.background='#5aa0e0';
+  const t=player.tb,tf=Math.max(0,Math.min(1,(t-32)/5));ovl.oT.style.width=tf*100+'%';ovl.oT.style.background=t<35?'#7ab8ff':t<36.3?'#e8b868':'#f0993a';
+  ovl.oW.style.width=player.wet+'%';ovl.oW.style.background='#2fa39a';
   ovl.oN.style.width=Math.min(100,noiseLvl/1.2)+'%';ovl.oN.style.background=noiseLvl<25?'#bfe0ff':noiseLvl<80?'#e8c060':'#ff6a4a';
   let mxA=0,st='idle';for(const ch of chars){if(ch===player||!ch.alive)continue;if(ch.aware>mxA)mxA=ch.aware;if(ch.ai==='combat')st='combat';else if(st!=='combat'&&ch.ai!=='idle')st='sus';}
   ovl.oD.style.width=(st==='combat'?100:mxA)+'%';ovl.oD.style.background=st==='combat'?'#ff4a3a':mxA>55?'#ffb040':'#f2e8c8';
@@ -3683,7 +3685,7 @@ function fogInit(){
   const w=Math.ceil(BW/FOG.q),h=Math.ceil(BH/FOG.q);
   FOG.expl=document.createElement('canvas');FOG.expl.width=w;FOG.expl.height=h;FOG.fogF=document.createElement('canvas');FOG.fogF.width=w;FOG.fogF.height=h;FOG.map=CUR;FOG.pw=BW;
 }
-function fogStamp(c,x,y,r,a){const g=c.createRadialGradient(x,y,r*.55,x,y,r);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');c.save();c.translate(x,y);c.scale(1,.55);c.translate(-x,-y);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.restore();}
+function fogStamp(c,x,y,r,a){const g=c.createRadialGradient(x,y,r*.12,x,y,r);for(let i=0;i<=10;i++){const t=i/10,k=1-t*t*(3-2*t);g.addColorStop(t,`rgba(255,255,255,${(a*k*k).toFixed(3)})`);}c.save();c.translate(x,y);c.scale(1,.55);c.translate(-x,-y);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.restore();}
 function drawFog(){
   if(!FOG.on||CUR!=='ulica'||!player||titleOpen)return;
   if(!FOG.expl||FOG.map!==CUR||FOG.pw!==BW)fogInit();
@@ -4177,7 +4179,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.32.3';
+const GAME_VERSION='0.33.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4605,14 +4607,35 @@ function lightCharge(){const e=player.eq&&player.eq.light;if(!e)return null;cons
   if(d.batt)return [Math.max(0,player.batt)/100,'baterie'];
   if(d.burn)return [player.lightFuel>0?player.lightFuel/d.burn:(player.lightOn?1:0),'paliwo'];return null;}
 function updHealthBars(){const P=player;{const sg=P.alive+'|'+['body','outer','hands','head'].map(k=>P.eq&&P.eq[k]?P.eq[k].id:'').join();if(sg!==hudHeroSig){hudHeroSig=sg;drawHero();}}let hp=0,hp0=0;P.T.defs.forEach((d,i)=>{hp0+=d.hp0;if(P.att[i])hp+=Math.max(0,P.hp[i]);});const f=P.alive?hp/hp0:0;
-  ovl.oHp.style.width=f*100+'%';ovl.oHp.style.background=f>.6?'#7fe06a':f>.3?'#e8c060':'#ff4a3a';
+  ovl.oHp.style.width=f*100+'%';ovl.oHp.style.background=f>.3?'#e03a3a':'#ff1f1f';
   const lost=P.T.defs.filter((d,i)=>!P.att[i]).length;ovl.oHpT.textContent=`${Math.round(f*100)}%${lost?' · brak '+lost+' cz.':''}${P.poison>0?' · jad':''}`;
   {const m=player.eq&&player.eq.head&&player.eq.head.id==='gasmask',f=Math.max(0,player.filter||0);ovl.oFlRow.style.display=m?'contents':'none';if(m){ovl.oFl.style.width=f+'%';ovl.oFl.style.background=f>40?'#b8d850':f>15?'#e8a63a':'#ff4a3a';ovl.oFlT.textContent=f>0?Math.round(f)+'%':'zużyty';}}
   const lc=lightCharge();if(!lc){ovl.oLt.style.width='0%';ovl.oLtT.textContent='brak';return;}
-  ovl.oLt.style.width=Math.min(100,lc[0]*100)+'%';ovl.oLt.style.background=lc[0]>.4?'#ffe58a':lc[0]>.15?'#e8a63a':'#ff4a3a';ovl.oLtT.textContent=`${Math.round(lc[0]*100)}%${player.lightOn?' · wł.':''}`;}
+  ovl.oLt.style.width=Math.min(100,lc[0]*100)+'%';ovl.oLt.style.background=lc[0]>.15?'#2f63e0':'#1d3fa0';ovl.oLtT.textContent=`${Math.round(lc[0]*100)}%${player.lightOn?' · wł.':''}`;}
 
 fit();
 initOverlay();
+// ===== łuki przy celowniku: zdrowie (czerwony), kondycja (jasnoniebieski), latarka (ciemnoniebieski) =====
+const ARC={c:document.createElement('canvas'),x:-99,y:-99,on:true};
+try{if(localStorage.getItem('op_arcs')==='0')ARC.on=false;}catch(e){}
+ARC.c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:3';document.body.appendChild(ARC.c);
+addEventListener('pointermove',e=>{ARC.x=e.clientX;ARC.y=e.clientY;},true);
+function arcsDraw(){
+  requestAnimationFrame(arcsDraw);
+  const c=ARC.c,dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  if(!ARC.on||!player||player.tb===undefined||titleOpen||paused||uiOpen||dlgOpen||craftOpen||ARC.x<0)return;
+  let hp=0,h0=0;player.T.defs.forEach((d,i)=>{h0+=d.hp0;if(player.att[i])hp+=Math.max(0,player.hp[i]);});
+  const lc=lightCharge();
+  const rows=[[hp/h0,'#e23b3b','#ff2020'],[player.sta/player.staMax,'#5fd4ff','#4a86a8'],[lc?lc[0]:0,'#3a6dff','#1d3fa0']];
+  const a0=Math.PI*.5,a1=Math.PI*1.5; // lewa połowa okręgu, od dołu do góry
+  rows.forEach((r,i)=>{const R=24+i*7,f=Math.max(0,Math.min(1,r[0]||0));
+    x.lineCap='round';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(ARC.x,ARC.y,R,a0,a1);x.stroke();
+    x.lineWidth=2.4;x.strokeStyle='rgba(255,255,255,.16)';x.beginPath();x.arc(ARC.x,ARC.y,R,a0,a1);x.stroke();
+    if(f>.005){x.strokeStyle=(f<.2||(i===1&&player.exh))?r[2]:r[1];x.beginPath();x.arc(ARC.x,ARC.y,R,a0,a0+(a1-a0)*f);x.stroke();}});
+}
+requestAnimationFrame(arcsDraw);
 // ================= player status: icons on top of the screen =================
 const ST_IC={
  poison:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c-4 0-7 2.9-7 6.6 0 2.3 1.1 4 2.8 5.1V16h8.4v-2.3C17.9 12.6 19 10.9 19 8.6 19 4.9 16 2 12 2zm-3 8.2a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2zm6 0a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2zM8.5 17.5h7V20a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/></svg>',
