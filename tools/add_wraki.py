@@ -57,10 +57,11 @@ def bw(cell):
     import numpy as np
     from props_lib import mag_mask
     ys, xs = np.nonzero(mag_mask(cell)); return xs.max() - xs.min(), ys.max() - ys.min()
-def put(o, cell, wd):
-    if rng.random() < .5: cell = ImageOps.mirror(cell)
+def put(o, cell, wd, mirror=None):
+    mir = (rng.random() < .5) if mirror is None else mirror; cell0 = cell
+    if mir: cell = ImageOps.mirror(cell)
     o['zastapiony'] = True
-    add_car_views(w, None, wd, car=o, cells=[cell] * 4)
+    add_car_views(w, None, wd, car=o, cells=[cell] * 4, hr_cell=cell0, hr_key=id(cell0), hr_mir=mir)
     for v in w.objects[-4:]: v['nowy_wrak'] = True
 REPL = {'Beczka': [ind[2], ind[2], ind[3]], 'Skrzynie': [ind[0], ind[1], ind[8], ind[0]], 'Opony': [ind[5]], 'Worki z piaskiem': [ind[4]]}
 nrep = 0
@@ -70,6 +71,34 @@ for o in list(w.objects):
 lamp = [o for o in w.objects if o['name'] == 'Latarnia' and o.get('pv') is None]
 if lamp: put(lamp[0], B[7], 58); nrep += 1
 print('podmieniono rekwizytów:', nrep)
+HP = 'mag/hires_pustkowie/'
+def comps2(n, **k): return components(HP + n + '.webp', minarea=6000, dil=9, **k)
+def area(c):
+    import numpy as np
+    from props_lib import mag_mask
+    return int(mag_mask(c).sum())
+sosny, brzozy, martwe = comps2('sosny_4_warianty'), comps2('brzozy_4_warianty'), comps2('martwe_drzewa_4_warianty')
+krz = comps2('krzaki_zielone_i_suche_8'); trawa = comps2('trawa_kepy_6'); glazy = comps2('glazy_4_warianty')
+plyta, gruz = comps2('plyta_betonowa_4_obroty'), comps2('gruz_4_warianty')
+bar, drut = comps2('bariera_betonowa_4_obroty'), comps2('zasieki_z_drutu_4_obroty')
+paliwo, zar = comps2('beczka_z_paliwem_4_obroty'), comps2('beczka_z_zarem_4_obroty')
+kont, kosz = comps2('kontener_na_smieci_4_obroty'), comps2('kosz_uliczny_4_obroty')
+sejf = sorted(comps2('sejf_podlogowy_4_obroty'), key=area)[-4:]; robot = comps2('wrak_robota_4_obroty')
+# nazwa -> (lista komórek, tryb): 'h' = zachowaj wysokość starego sprite'a, 'w' = zachowaj szerokość, 'wx' = j.w. + lustro zależne od osi długiej
+SPEC = {'Sosna': ([sosny[0], sosny[2], sosny[3], sosny[3], sosny[0], sosny[2], sosny[1]], 'h'), 'Brzoza': (brzozy, 'h'), 'Martwe drzewo': (martwe, 'h'),
+        'Krzak': (krz[:4], 'w'), 'Suchy krzak': (krz[4:], 'w'), 'Trawa': (trawa, 'w'), 'Głazy': (glazy, 'w'), 'Płyta betonowa': (plyta, 'w'), 'Gruz': (gruz, 'w'),
+        'Bariera betonowa': (bar, 'wx'), 'Zasieki': (drut, 'wx'), 'Beczka z paliwem': ([paliwo[0], paliwo[1]], 'w'), 'Beczka z ogniskiem': ([zar[0], zar[2]], 'w'),
+        'Kontener na śmieci': (kont, 'w'), 'Kosz na śmieci': (kosz, 'w'), 'Wrak robota': (robot, 'w')}
+n2 = 0
+for o in list(w.objects):
+    if o.get('pv') is not None or o.get('nowy_wrak') or o.get('zastapiony') or o['name'] not in SPEC or not o.get('fp'): continue
+    cells, mode = SPEC[o['name']]; cell = rng.choice(cells); bwid, bh = bw(cell)
+    if mode == 'h': wd = o['h'] * .95 * bwid / bh; mir = None
+    else: wd = max(14, o['w'] * (.95 if o['name'] not in ('Głazy', 'Trawa', 'Krzak', 'Suchy krzak') else 1.0)); mir = None
+    if mode == 'wx': mir = (o['fp'][2] - o['fp'][0]) > (o['fp'][3] - o['fp'][1])   # długa oś X -> sprite z długą osią w dół-prawo
+    put(o, cell, wd, mir); n2 += 1
+print('podmieniono (hi-res pustkowie):', n2)
+
 # znaki: (komórka, wysokość docelowa w px)
 SIGNS = [(A[0], 74), (A[1], 74), (A[2], 76), (A[3], 78), (A[4], 74), (A[6], 74), (A[7], 76), (A[9], 104), (A[8], 100),
          (B[0], 70), (B[1], 74), (B[2], 70), (B[3], 76), (B[4], 70), (B[6], 72), (B[7], 76), (B[8], 80), (B[9], 78), (B[10], 74),
@@ -94,11 +123,11 @@ w.save('assets/')
 import json, numpy as np
 from PIL import Image
 from scipy import ndimage
-PAD = 8; AW = 4096; x = y = rowh = 0; rects = []; sheets = []
-for r in HR:
-    h, wd = r.shape[:2]
+PAD = 6; AW = 4096; x = y = rowh = 0; rects = [None] * len(HR); sheets = []
+for i in sorted(range(len(HR)), key=lambda i: -HR[i].shape[0]):    # pakowanie półkami od najwyższych
+    h, wd = HR[i].shape[:2]
     if x + wd + PAD > AW: x = 0; y += rowh + PAD; rowh = 0
-    rects.append([x, y, wd, h]); x += wd + PAD; rowh = max(rowh, h)
+    rects[i] = [x, y, wd, h]; x += wd + PAD; rowh = max(rowh, h)
 AH = 1
 while AH < y + rowh + PAD: AH *= 2
 atlas = np.zeros((AH, AW, 4), np.uint8)

@@ -531,7 +531,7 @@ function makeWorld(wj,ground,wc,wg,wm){
     const layers=m.layers.map(t=>{const r=wj.rects[t],col=cut(wc,r),g=cut(wg,r),n=col.length,dep=new Float32Array(n),zh=new Float32Array(n);
       const mm=cut(wm,r),mt=new Uint8Array(n);for(let k=0;k<n;k++){const v=g[k];dep[k]=(((v&255)<<8)|((v>>8)&255))/16;zh[k]=(v>>16)&255;mt[k]=mm[k]&255;}return {col,dep,zh,mt};});
     if(m.lflags)m.lflags.forEach((f,i)=>{if(!f)return;const ly=layers[i];if(f.cut!==undefined){ly.cut=f.cut;ly.hide=true;}if(f.door){ly.door=f.door;if(f.door==='open'){ly.hide=true;ly.ghost=true;}}if(f.sign){ly.sign=f.sign;if(f.sign==='unlit'){ly.hide=true;ly.ghost=true;}}if(f.v!==undefined){ly.v=f.v;if(f.v!==0){ly.off=true;ly.hide=true;ly.ghost=true;}}if(f.fac)ly.fac=1;if(f.energy){ly.energy=1;ly.ghost=true;}if(f.safe){ly.safe=f.safe;if(f.safe==='open'){ly.hide=true;ly.ghost=true;}}});
-    list.push({hr:m.hr,rotShow:m.rotShow,pv:m.pv,name:m.name,mat:m.mat,ex:m.ex,x0:m.x0,y0:m.y0,w:m.w,h:m.h,layers,thick:m.thick,c:m.c,fp:m.fp,blocks:m.blocks&&!m.bld,topple:m.topple,bld:m.bld,parent:m.parent,light:m.light,dref:m.dref,v:m.v,off:m.v!==undefined&&m.v!==0});
+    list.push({hr:m.hr,hrs:m.hrs,hrm:m.hrm,rotShow:m.rotShow,pv:m.pv,name:m.name,mat:m.mat,ex:m.ex,x0:m.x0,y0:m.y0,w:m.w,h:m.h,layers,thick:m.thick,c:m.c,fp:m.fp,blocks:m.blocks&&!m.bld,topple:m.topple,bld:m.bld,parent:m.parent,light:m.light,dref:m.dref,v:m.v,off:m.v!==undefined&&m.v!==0});
   }
   list.W=wj.W;list.D=wj.D;list.meta=wj.meta||null;
   return list;
@@ -3719,7 +3719,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uB
  vec4 f=texture(uF,uv);vec3 c=f.rgb;
  vec2 mv=texture(uM,uv).rg;int id=int(mv.r*255.+.5)+256*int(mv.g*255.+.5);
  if(id==65535){vec4 g=texture(uB,uv);if(g.a>.5){vec3 h=texture(uH,uv).rgb;c=h*clamp(f.rgb/max(g.rgb,vec3(.03)),0.,4.);}}
- else if(id>0){vec4 r0=texelFetch(uD,ivec2(id-1,0),0),r1=texelFetch(uD,ivec2(id-1,1),0);vec2 ua=(r0.xy+(b-r1.xy)*r1.z)/uAS;
+ else if(id>0){vec4 r0=texelFetch(uD,ivec2(id-1,0),0),r1=texelFetch(uD,ivec2(id-1,1),0);vec2 lc=(b-r1.xy)*r1.z;vec2 ua=(r0.xy+vec2(r1.w>.5?r0.z-lc.x:lc.x,lc.y))/uAS;
   vec4 hi=textureLod(uA,ua,max(0.,log2(r1.z/uBox.z))),lo=textureLod(uA,ua,log2(r1.z));
   if(hi.a>.5&&lo.a>.9)c=hi.rgb*clamp(f.rgb/max(lo.rgb,vec3(.03)),0.,3.);}
  o=vec4(c,1);}`));
@@ -3753,7 +3753,7 @@ function gfxLoad(){
 function gfxHrBuild(){
   const j=GFX.hrJ,gl=GFX.gl;GFX.hrObjs=objs;GFX.hrN=objs.length;GFX.hrId=new Uint16Array(objs.length+1);
   const d=new Float32Array(2048*2*4);let n=0;
-  objs.forEach((o,i)=>{if(!o||o.hr===undefined||!j.r[o.hr]||n>=2040||i===0)return;n++;GFX.hrId[i]=n;const r=j.r[o.hr],a=(n-1)*4,b=(2048+n-1)*4;d[a]=r[0];d[a+1]=r[1];d[a+2]=r[2];d[a+3]=r[3];d[b]=o.x0;d[b+1]=o.y0;d[b+2]=j.S;});
+  objs.forEach((o,i)=>{if(!o||o.hr===undefined||!j.r[o.hr]||n>=2040||i===0)return;n++;GFX.hrId[i]=n;const r=j.r[o.hr],a=(n-1)*4,b=(2048+n-1)*4;d[a]=r[0];d[a+1]=r[1];d[a+2]=r[2];d[a+3]=r[3];d[b]=o.x0;d[b+1]=o.y0;d[b+2]=o.hrs||j.S;d[b+3]=o.hrm?1:0;});
   gl.activeTexture(gl.TEXTURE5);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,2048,2,0,gl.RGBA,gl.FLOAT,d);
   gl.uniform2f(GFX.u.as,j.w,j.h);
 }
@@ -4196,7 +4196,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.33.3';
+const GAME_VERSION='0.34.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;

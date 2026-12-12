@@ -6,10 +6,12 @@ from PIL import Image
 from scipy import ndimage
 from patch_sklep_lib import key_magenta, crop_scale, sharpen, hsv
 
+HRC = {}   # klucz wspólnego sprite'a hi-res -> indeks w HR
+HRMAX = 400
 HR = []   # (r, m) sprite'y w S-krotnej rozdzielczości; indeks = o['hr'] (atlas buduje tools/add_wraki.py)
 HRS = 3
 
-def add_car_views(w, path, width0=112, car=None, rot=0, cells=None):
+def add_car_views(w, path, width0=112, car=None, rot=0, cells=None, hr_cell=None, hr_key=None, hr_mir=False):
     car = car or [o for o in w.objects if o['name'] == 'Wrak samochodu'][0]
     fp0 = list(car['fp']); RC = w.W / 2.0
     rp = lambda x, y: (RC - (y - RC), RC + (x - RC))
@@ -22,9 +24,10 @@ def add_car_views(w, path, width0=112, car=None, rot=0, cells=None):
             ys, xs = np.nonzero(al > .5); scale = width0 / (xs.max() - xs.min())
         grade = lambda r: np.clip((r.mean(2, keepdims=True) + (r - r.mean(2, keepdims=True)) * 1.05) * np.array([.9, .86, .8]), 0, 255)
         r, m, _ = crop_scale(rgb, al, scale); r = grade(sharpen(r))
-        rh, mh, _ = crop_scale(rgb, al, scale * HRS); rh = grade(sharpen(rh))
-        sprites.append((r, m)); hsprites.append((rh, mh))
-    sprites = [sprites[(k + rot) % 4] for k in range(4)]; hsprites = [hsprites[(k + rot) % 4] for k in range(4)]
+        if hr_cell is None:
+            rh, mh, _ = crop_scale(rgb, al, scale * HRS); rh = grade(sharpen(rh)); hsprites.append((rh, mh))
+        sprites.append((r, m))
+    sprites = [sprites[(k + rot) % 4] for k in range(4)]; hsprites = [hsprites[(k + rot) % 4] for k in range(4)] if hsprites else []
     OX, OY = w.OX, w.OY
     c0 = ((fp0[0] + fp0[2]) / 2, (fp0[1] + fp0[3]) / 2); fp = fp0[:]; cc = c0
     out = []
@@ -44,11 +47,20 @@ def add_car_views(w, path, width0=112, car=None, rot=0, cells=None):
         H_, S_, V_ = hsv(r); darkgl = (V_ < .27) & (S_ < .38); bluegl = (r[..., 2] > r[..., 0] + 6) & (S_ < .4) & (V_ > .3)
         mt = np.full(m.shape, 8, np.uint8); mt[(bluegl | (darkgl & (V_ > .1))) & (t > np.percentile(t[m], 45))] = 7
         col = np.dstack([np.clip(r, 0, 255), m * 255]).astype(np.uint8); col[~m] = 0
-        rh, mh = hsprites[k]; from PIL import Image as _I
-        rr = np.dstack([np.clip(rh, 0, 255), mh * 255]).astype(np.uint8)
-        rr = np.array(_I.fromarray(rr, 'RGBA').resize((wd * HRS, h * HRS), _I.LANCZOS)); HR.append(rr)
+        from PIL import Image as _I
+        if hr_cell is None:
+            rh, mh = hsprites[k]
+            rr = np.dstack([np.clip(rh, 0, 255), mh * 255]).astype(np.uint8)
+            rr = np.array(_I.fromarray(rr, 'RGBA').resize((wd * HRS, h * HRS), _I.LANCZOS)); HR.append(rr); hidx = len(HR) - 1; hs = float(HRS)
+        else:
+            if hr_key not in HRC:
+                hr_cell.save('/tmp/_cell.png'); rgb0, al0 = key_magenta('/tmp/_cell.png'); ys0, xs0 = np.nonzero(al0 > .5)
+                sc = min(1.0, HRMAX / max(xs0.max() - xs0.min(), ys0.max() - ys0.min()))
+                rc, mc, _ = crop_scale(rgb0, al0, sc); rc = np.clip((rc.mean(2, keepdims=True) + (rc - rc.mean(2, keepdims=True)) * 1.05) * np.array([.9, .86, .8]), 0, 255)
+                HR.append(np.dstack([np.clip(rc, 0, 255), mc * 255]).astype(np.uint8)); HRC[hr_key] = len(HR) - 1
+            hidx = HRC[hr_key]; hh, hw_ = HR[hidx].shape[:2]; hs = float(np.sqrt((hw_ / wd) * (hh / h)))
         o = {k_: v for k_, v in car.items() if k_ not in ('layers', 'x0', 'y0', 'w', 'h')}
-        o.update(x0=px0 - int(round(2 * (Dx - Dy))), y0=py0 - int(round(Dx + Dy)), w=wd, h=h, blocks=False, pv=k, rotShow=[k], fp=fp0[:], hr=len(HR) - 1,
+        o.update(x0=px0 - int(round(2 * (Dx - Dy))), y0=py0 - int(round(Dx + Dy)), w=wd, h=h, blocks=False, pv=k, rotShow=[k], fp=fp0[:], hr=hidx, hrs=hs, hrm=int(hr_mir) if hr_cell is not None else 0,
                  layers=[dict(col=col, dep=dep, zh=t, mt=np.where(m, mt, 0).astype(np.uint8))])
         out.append(o)
     car['rotShow'] = []           # niewidoczny kolizyjny oryginał
