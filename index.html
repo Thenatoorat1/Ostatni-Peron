@@ -2,7 +2,7 @@
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:dark}body{margin:0}img{max-width:100%}</style></head><body>
 <div id="title" role="dialog" aria-label="Ekran startowy">
-  <div class="bg"></div><canvas class="dust" id="tDust"></canvas>
+  <div class="bg"></div><canvas class="dust" id="tDust"></canvas><button id="tMute" aria-label="Wycisz dźwięk" title="Dźwięk włącz/wyłącz"></button>
   <div class="tbox">
     <div class="lg"><canvas id="tPl" width="1500" height="1000"></canvas><img class="logo" src="assets/tytul/logo.webp" alt="Ostatni Peron"><span class="lm a"><img src="assets/tytul/lampa_zgasla.webp" alt=""><img class="on" src="assets/tytul/lampa_swieci.webp" alt=""></span><span class="lm b"><img src="assets/tytul/lampa_zgasla.webp" alt=""><img class="on" src="assets/tytul/lampa_swieci.webp" alt=""></span><i class="lamp l1"></i><i class="lamp l2"></i></div>
     <img class="demo" src="assets/tytul/tablica_alfa.webp" alt="ALFA">
@@ -84,6 +84,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #dead{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #dead div{font-family:var(--f-term);font-size:48px;color:var(--red);text-shadow:0 0 12px #000,0 0 4px #000;letter-spacing:.06em}
 #title{position:fixed;inset:0;z-index:100;overflow:hidden;background:#0b0907;display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
+#title #tMute{position:fixed!important;top:14px!important;right:16px!important;left:auto!important;bottom:auto!important;margin:0!important;z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid #6a5a34;background:rgba(14,12,8,.62);color:#f1e4c2;cursor:pointer;display:grid;place-items:center;padding:0}#tMute:hover{background:rgba(60,46,16,.8);border-color:#d6a640}#tMute svg{width:26px;height:26px}
 #title.gone{opacity:0;visibility:hidden;pointer-events:none}
 #title .bg{position:absolute;inset:-3%;background:url(assets/tytul/tlo.jpg) center/cover no-repeat;animation:tBg 40s ease-in-out infinite alternate;filter:saturate(.95) brightness(.82)}
 @keyframes tBg{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1.2%,.8%)}}
@@ -394,7 +395,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <div class="vol"><label>Muzyka <b id="vMusicT"></b></label><input type="range" id="vMusic" min="0" max="100"></div>
       <div class="vol"><label>Efekty <b id="vSfxT"></b></label><input type="range" id="vSfx" min="0" max="100"></div>
       <div class="vol"><label>Głosy postaci <b id="vVoiceT"></b></label><input type="range" id="vVoice" min="0" max="150"></div>
-      <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pFog">Mgła wojny: wł.</button><button id="pKeys">Sterowanie…</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
+      <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pHome">Powrót do ekranu głównego</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pFog">Mgła wojny: wł.</button><button id="pKeys">Sterowanie…</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
       <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
@@ -1041,7 +1042,8 @@ function sfx(n,x,y,z,vol){
   if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan*(vo?.35:.7);s.connect(g).connect(p).connect(bus);}else s.connect(g).connect(bus);
   s.start();return s;
 }
-function applyMute(){if(masterGain)masterGain.gain.value=muted?0:VOL.master;if(sfxGain)sfxGain.gain.value=VOL.sfx;if(voiceGain)voiceGain.gain.value=VOL.voice*1.4;if(musicGain)musicGain.gain.value=VOL.music*.5;if(musicEl&&musicEl.volume!==1&&!musicGain)musicEl.volume=muted?0:VOL.music*.5;const b=document.getElementById('bMute');if(b){b.classList.toggle('on',muted);b.lastChild.textContent=muted?'Dźwięk wył.':'Dźwięk';}}
+function syncTMute(){const b=document.getElementById('tMute');if(!b)return;b.innerHTML=muted?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 5 6M21 9l-5 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';b.setAttribute('aria-label',muted?'Włącz dźwięk':'Wycisz dźwięk');}
+function applyMute(){syncTMute();if(masterGain)masterGain.gain.value=muted?0:VOL.master;if(sfxGain)sfxGain.gain.value=VOL.sfx;if(voiceGain)voiceGain.gain.value=VOL.voice*1.4;if(musicGain)musicGain.gain.value=VOL.music*.5;if(musicEl&&musicEl.volume!==1&&!musicGain)musicEl.volume=muted?0:VOL.music*.5;const b=document.getElementById('bMute');if(b){b.classList.toggle('on',muted);b.lastChild.textContent=muted?'Dźwięk wył.':'Dźwięk';}}
 const MATSND={2:'mur',3:'mur',4:'mur',5:'mur',9:'mur',6:'drewno',7:'szklo',8:'metal',10:'drewno',11:'ziemia',1:'ziemia'};
 
 // ================= glass: bullets and grenades break panes and fly through =================
@@ -4175,7 +4177,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.32.2';
+const GAME_VERSION='0.32.3';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4184,9 +4186,9 @@ function startGame(){if(!ready||!titleOpen)return;titleOpen=false;initAudio();ti
   try{sfx('portal_otwarcie',player.x,player.y,player.z,.6);}catch(e){}setTimeout(()=>{dustOn=false;},1000);}
 let pauseHome=null;
 function openSettings(){setFromTitle=true;pauseHome=pauseEl.parentNode;document.body.appendChild(pauseEl);syncVolUI();pauseEl.classList.add('fromTitle');pauseEl.querySelector('h2').textContent='USTAWIENIA';
-  document.getElementById('pResume').lastChild.textContent='Wróć';document.getElementById('pReset').hidden=true;pauseEl.querySelector('p').textContent='Ustawienia zapamiętuje przeglądarka. W grze otworzysz je klawiszem Esc.';pauseEl.hidden=false;document.getElementById('pResume').focus();}
+  document.getElementById('pResume').lastChild.textContent='Wróć';document.getElementById('pReset').hidden=true;document.getElementById('pHome').hidden=true;pauseEl.querySelector('p').textContent='Ustawienia zapamiętuje przeglądarka. W grze otworzysz je klawiszem Esc.';pauseEl.hidden=false;document.getElementById('pResume').focus();}
 function closeSettings(){setFromTitle=false;pauseEl.hidden=true;if(pauseHome)pauseHome.appendChild(pauseEl);pauseEl.classList.remove('fromTitle');pauseEl.querySelector('h2').textContent='PAUZA';
-  document.getElementById('pResume').lastChild.textContent='Wróć do gry';document.getElementById('pReset').hidden=false;pauseEl.querySelector('p').textContent='Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.';tStart.focus();}
+  document.getElementById('pResume').lastChild.textContent='Wróć do gry';document.getElementById('pReset').hidden=false;document.getElementById('pHome').hidden=false;pauseEl.querySelector('p').textContent='Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.';tStart.focus();}
 
 /* GLOSARIUSZ START (tymczasowy — usunąć razem z blokiem HTML #glos i przyciskiem #tGlos) */
 const GL=[
@@ -4318,6 +4320,8 @@ const gfxUI=()=>{gfxBtn.textContent='Grafika: '+GFXN[GFX.lvl]+(GFX.fail?' (brak 
 gfxBtn.addEventListener('click',()=>{GFX.lvl=(GFX.lvl+1)%3;try{localStorage.setItem('op_gfx',GFX.lvl);}catch(e){}if(GFX.lvl>=1)gfxLoad();gfxUI();const w=GFX.lvl===2;if(HQ.on!==w)hqBtn.click();log('Grafika: '+GFXN[GFX.lvl]+(GFX.lvl===0?' (teren 1×)':GFX.lvl===1?' (teren 2×)':' (teren 2× + jaskinia HQ)'));});
 const hqBtn=document.getElementById('pHQ');const hqUI=()=>{hqBtn.textContent='Jakość jaskini: '+(HQ.on?'wysoka':'zwykła');};hqUI();hqBtn.addEventListener('click',()=>{HQ.on=!HQ.on;try{localStorage.setItem('op_hq',HQ.on?'1':'0');}catch(e){}hqUI();if(HQ.on){if(CAVE.rh&&CUR==='jaskinia'){log('Jakość jaskini: wysoka — przygotowuję, to potrwa kilka sekund…');hqMark();}}else{HQ.ver++;HQ.ok=false;if(HQ.hideBox&&CUR==='jaskinia'){HQ.hideBox=false;hqRelow();}HQ.hideBox=false;HQ.hi=null;HQ.ref=null;HQ.img=null;HQ.u32=null;}});
 document.getElementById('pReset').addEventListener('click',()=>{setPause(false);reset();});
+syncTMute();document.getElementById('tMute').addEventListener('click',e=>{e.stopPropagation();muted=!muted;applyMute();initAudio();});
+{const hb=document.getElementById('pHome');let hT=0;hb.addEventListener('click',()=>{if(!hT){hb.textContent='Na pewno? Postęp tej sesji przepadnie';hT=setTimeout(()=>{hT=0;hb.textContent='Powrót do ekranu głównego';},3500);return;}clearTimeout(hT);location.reload();});}
 // music gets quieter while somebody speaks, so the voices are clear
 function updDuck(){if(!musicGain||!AC)return;const t=muted?0:VOL.music*.5*(performance.now()<voiceUntil?.3:1);musicGain.gain.value+=(t-musicGain.gain.value)*.1;}
 // looping sounds (minigun fire, burning barrel)
