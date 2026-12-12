@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from worldkit import *
 from car_views import add_car_views, HR, HRS
 w = World.load('assets/')
+for o in w.objects:
+    if o.get('zastapiony'): o.pop('zastapiony'); o.pop('rotShow', None)
 w.objects = [o for o in w.objects if not o.get('nowy_wrak')]   # przebudowa od zera (nowa orientacja + atlas hi-res)
 base = [o for o in w.objects if o['name'] == 'Wrak samochodu' and o.get('pv') is None][0]
 bc = [(base['fp'][0] + base['fp'][2]) / 2, (base['fp'][1] + base['fp'][3]) / 2]
@@ -36,6 +38,52 @@ for name, cx, cy, wd, rot in SPOTS:
     # widoki dziedziczą znacznik, żeby ponowne uruchomienie było no-op
     for o in w.objects[-4:]: o['nowy_wrak'] = True
     n += 1
+# ---- rekwizyty z mag/elementy_map: hi-res w miejscu starych beczek/skrzyń/opon/worków + znaki wzdłuż ulicy ----
+import random
+from PIL import ImageOps
+from props_lib import components
+rng = random.Random(7)
+EM = 'mag/elementy_map/'
+ind = components(EM + 'izometryczne_rekwizyty_przemyslowe_33.webp')   # 0 skrzynia 1 dwie skrzynie 2 beczka rdzawa 3 beczka niebieska 4 worki 5 opony 6 skrzynka 7 deski 8 kartony
+A = components(EM + 'zniszczone_znaki_i_slupy_infrastruktury_2.webp')
+B = components(EM + 'zardzewiale_znaki_i_infrastruktura_drogowa_1.webp')
+Dd = components(EM + 'tyly_zardzewialych_znakow_drogowych.webp')
+def bw(cell):
+    import numpy as np
+    from props_lib import mag_mask
+    ys, xs = np.nonzero(mag_mask(cell)); return xs.max() - xs.min(), ys.max() - ys.min()
+def put(o, cell, wd):
+    if rng.random() < .5: cell = ImageOps.mirror(cell)
+    o['zastapiony'] = True
+    add_car_views(w, None, wd, car=o, cells=[cell] * 4)
+    for v in w.objects[-4:]: v['nowy_wrak'] = True
+REPL = {'Beczka': [ind[2], ind[2], ind[3]], 'Skrzynie': [ind[0], ind[1], ind[8], ind[0]], 'Opony': [ind[5]], 'Worki z piaskiem': [ind[4]]}
+nrep = 0
+for o in list(w.objects):
+    if o.get('pv') is not None or o.get('nowy_wrak') or o['name'] not in REPL or not o.get('fp'): continue
+    cell = rng.choice(REPL[o['name']]); put(o, cell, max(14, o['w'] * (1.0 if o['name'] != 'Beczka' else 1.05))); nrep += 1
+lamp = [o for o in w.objects if o['name'] == 'Latarnia' and o.get('pv') is None]
+if lamp: put(lamp[0], B[7], 58); nrep += 1
+print('podmieniono rekwizytów:', nrep)
+# znaki: (komórka, wysokość docelowa w px)
+SIGNS = [(A[0], 74), (A[1], 74), (A[2], 76), (A[3], 78), (A[4], 74), (A[6], 74), (A[7], 76), (A[9], 104), (A[8], 100),
+         (B[0], 70), (B[1], 74), (B[2], 70), (B[3], 76), (B[4], 70), (B[6], 72), (B[7], 76), (B[8], 80), (B[9], 78), (B[10], 74),
+         (Dd[0], 70), (Dd[1], 74), (Dd[3], 76), (Dd[6], 72), (A[11], 92)]
+lbase = [o for o in w.objects if o['name'] == 'Latarnia' and o.get('pv') is None][0]
+lc = [(lbase['fp'][0] + lbase['fp'][2]) / 2, (lbase['fp'][1] + lbase['fp'][3]) / 2]
+spots = []
+for i in range(11):                                     # pobocze ulicy, obie strony
+    spots.append((40 + i * 55 + rng.uniform(-12, 12), 293 + rng.uniform(-4, 4)))
+    spots.append((55 + i * 55 + rng.uniform(-12, 12), 381 + rng.uniform(-4, 4)))
+spots += [(rng.uniform(60, 620), rng.uniform(420, 600)) for _ in range(5)]
+ns = 0
+for cx, cy in spots:
+    if hits(cx, cy): continue
+    cell, th = rng.choice(SIGNS); bwid, bh = bw(cell)
+    c = copy.deepcopy(lbase); w.translate(c, cx - lc[0], cy - lc[1]); c['name'] = 'Znak drogowy'
+    w.objects.append(c); c['nowy_wrak'] = True
+    put(c, cell, max(14, th * bwid / bh)); ns += 1
+print('znaków:', ns)
 w.save('assets/')
 # atlas hi-res: sprite'y w S-krotnej rozdzielczości, kolor pod przezroczystością dopełniony (bez ciemnych obwódek w mipmapach)
 import json, numpy as np

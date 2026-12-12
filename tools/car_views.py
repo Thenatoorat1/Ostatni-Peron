@@ -9,14 +9,14 @@ from patch_sklep_lib import key_magenta, crop_scale, sharpen, hsv
 HR = []   # (r, m) sprite'y w S-krotnej rozdzielczości; indeks = o['hr'] (atlas buduje tools/add_wraki.py)
 HRS = 3
 
-def add_car_views(w, path, width0=112, car=None, rot=0):
+def add_car_views(w, path, width0=112, car=None, rot=0, cells=None):
     car = car or [o for o in w.objects if o['name'] == 'Wrak samochodu'][0]
     fp0 = list(car['fp']); RC = w.W / 2.0
     rp = lambda x, y: (RC - (y - RC), RC + (x - RC))
-    img = Image.open(path).convert('RGB'); cw, ch = img.width // 2, img.height // 2
+    img = Image.open(path).convert('RGB') if cells is None else None; cw, ch = (img.width // 2, img.height // 2) if img else (0, 0)
     sprites = []; hsprites = []; scale = None
     for k in range(4):
-        cell = img.crop(((k % 2) * cw, (k // 2) * ch, (k % 2) * cw + cw, (k // 2) * ch + ch)); cell.save('/tmp/_cell.png')
+        cell = img.crop(((k % 2) * cw, (k // 2) * ch, (k % 2) * cw + cw, (k // 2) * ch + ch)) if cells is None else cells[k]; cell.save('/tmp/_cell.png')
         rgb, al = key_magenta('/tmp/_cell.png')
         if scale is None:
             ys, xs = np.nonzero(al > .5); scale = width0 / (xs.max() - xs.min())

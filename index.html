@@ -3717,8 +3717,8 @@ precision highp float;uniform sampler2D uF,uM,uB,uH,uA,uD;uniform vec4 uBox;unif
 void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uBox.z;vec2 uv=b/uBuf;
  if(uv.x<0.||uv.y<0.||uv.x>=1.||uv.y>=1.){o=vec4(0);return;}
  vec4 f=texture(uF,uv);vec3 c=f.rgb;
- int id=int(texture(uM,uv).r*255.+.5);
- if(id==255){vec4 g=texture(uB,uv);if(g.a>.5){vec3 h=texture(uH,uv).rgb;c=h*clamp(f.rgb/max(g.rgb,vec3(.03)),0.,4.);}}
+ vec2 mv=texture(uM,uv).rg;int id=int(mv.r*255.+.5)+256*int(mv.g*255.+.5);
+ if(id==65535){vec4 g=texture(uB,uv);if(g.a>.5){vec3 h=texture(uH,uv).rgb;c=h*clamp(f.rgb/max(g.rgb,vec3(.03)),0.,4.);}}
  else if(id>0){vec4 r0=texelFetch(uD,ivec2(id-1,0),0),r1=texelFetch(uD,ivec2(id-1,1),0);vec2 ua=(r0.xy+(b-r1.xy)*r1.z)/uAS;
   vec4 hi=textureLod(uA,ua,max(0.,log2(r1.z/uBox.z))),lo=textureLod(uA,ua,log2(r1.z));
   if(hi.a>.5&&lo.a>.9)c=hi.rgb*clamp(f.rgb/max(lo.rgb,vec3(.03)),0.,3.);}
@@ -3734,8 +3734,8 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uB
     ['uF','uM','uB','uH','uA','uD'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n),i));
     GFX.u={as:gl.getUniformLocation(pr,'uAS'),box:gl.getUniformLocation(pr,'uBox'),buf:gl.getUniformLocation(pr,'uBuf'),h:gl.getUniformLocation(pr,'uH2')};
     gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,BW,BH,0,gl.RED,gl.UNSIGNED_BYTE,null);
-    GFX.mask=new Uint8Array(BW*BH);GFX.gl=gl;GFX.cv=c;cv.before(c);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,BW,BH,0,gl.RG,gl.UNSIGNED_BYTE,null);
+    GFX.mask=new Uint16Array(BW*BH);GFX.mask8=new Uint8Array(GFX.mask.buffer);GFX.gl=gl;GFX.cv=c;cv.before(c);
     return true;
   }catch(e){GFX.fail=true;console.warn('WebGL niedostępny, grafika: Niska',e);return false;}
 }
@@ -3751,10 +3751,10 @@ function gfxLoad(){
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);GFX.hrJ=j;GFX.hrObjs=null;};im.src=ASSET+'hr_obj.webp';}).catch(()=>{});
 }
 function gfxHrBuild(){
-  const j=GFX.hrJ,gl=GFX.gl;GFX.hrObjs=objs;GFX.hrN=objs.length;GFX.hrId=new Uint8Array(objs.length+1);
-  const d=new Float32Array(256*2*4);let n=0;
-  objs.forEach((o,i)=>{if(!o||o.hr===undefined||!j.r[o.hr]||n>=250||i===0)return;n++;GFX.hrId[i]=n;const r=j.r[o.hr],a=(n-1)*4,b=(256+n-1)*4;d[a]=r[0];d[a+1]=r[1];d[a+2]=r[2];d[a+3]=r[3];d[b]=o.x0;d[b+1]=o.y0;d[b+2]=j.S;});
-  gl.activeTexture(gl.TEXTURE5);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,256,2,0,gl.RGBA,gl.FLOAT,d);
+  const j=GFX.hrJ,gl=GFX.gl;GFX.hrObjs=objs;GFX.hrN=objs.length;GFX.hrId=new Uint16Array(objs.length+1);
+  const d=new Float32Array(2048*2*4);let n=0;
+  objs.forEach((o,i)=>{if(!o||o.hr===undefined||!j.r[o.hr]||n>=2040||i===0)return;n++;GFX.hrId[i]=n;const r=j.r[o.hr],a=(n-1)*4,b=(2048+n-1)*4;d[a]=r[0];d[a+1]=r[1];d[a+2]=r[2];d[a+3]=r[3];d[b]=o.x0;d[b+1]=o.y0;d[b+2]=j.S;});
+  gl.activeTexture(gl.TEXTURE5);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,2048,2,0,gl.RGBA,gl.FLOAT,d);
   gl.uniform2f(GFX.u.as,j.w,j.h);
 }
 function gfxActive(){return GFX.lvl>=1&&CUR==='ulica'&&!GFX.fail&&BW===2728&&BH===1728&&(GFX.ok||(gfxLoad(),false));}
@@ -3768,11 +3768,11 @@ function gfxPresent(){
   const [x0,y0,x1,y1]=VIS,m=GFX.mask;
   if(GFX.hrJ&&(GFX.hrObjs!==objs||GFX.hrN!==objs.length))gfxHrBuild();
   const hid=GFX.hrJ?GFX.hrId:null,hn=hid?hid.length:0;
-  if(hid){for(let y=y0;y<y1;y++){const a=y*BW;for(let x=a+x0,e=a+x1;x<e;x++){const v=fPick[x];m[x]=v===0?255:(v>0&&v<hn?hid[v]:0);}}}
-  else for(let y=y0;y<y1;y++){const a=y*BW;for(let x=a+x0,e=a+x1;x<e;x++)m[x]=fPick[x]===0?255:0;}
+  if(hid){for(let y=y0;y<y1;y++){const a=y*BW;for(let x=a+x0,e=a+x1;x<e;x++){const v=fPick[x];m[x]=v===0?65535:(v>0&&v<hn?hid[v]:0);}}}
+  else for(let y=y0;y<y1;y++){const a=y*BW;for(let x=a+x0,e=a+x1;x<e;x++)m[x]=fPick[x]===0?65535:0;}
   gl.viewport(0,0,W,H);
   gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_ROW_LENGTH,BW);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,x0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y0);
-  gl.texSubImage2D(gl.TEXTURE_2D,0,x0,y0,x1-x0,y1-y0,gl.RED,gl.UNSIGNED_BYTE,m);
+  gl.texSubImage2D(gl.TEXTURE_2D,0,x0,y0,x1-x0,y1-y0,gl.RG,gl.UNSIGNED_BYTE,GFX.mask8);
   gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0);
   gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);
@@ -4196,7 +4196,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.33.1';
+const GAME_VERSION='0.33.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
