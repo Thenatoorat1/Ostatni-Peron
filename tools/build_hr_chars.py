@@ -4,7 +4,7 @@ import sys, os, json, numpy as np
 from PIL import Image
 from scipy import ndimage
 R = sys.argv[1]; SS = 3; PAD = 4; AW = 4096
-MAP = {'walk': 'rifle_walk', 'idle': 'rifle_aim_idle', 'run': 'rifle_run', 'sneak': 'rifle_crouch_walk', 'fire': 'rifle_fire', 'reload': 'reload', 'death': 'rifle_death'}
+MAP = {'walk': 'rifle_walk', 'idle': 'rifle_idle', 'run': 'rifle_run', 'sneak': 'rifle_crouch_walk', 'fire': 'rifle_fire', 'reload': 'reload', 'death': 'rifle_death'}
 j = json.load(open('assets/chars_mx.json')); C1 = np.asarray(Image.open('assets/chars_mx_color.png')).astype(np.float64)
 parts = j['parts']; tiles = []; keys = {}; err = {}
 def load(p):
@@ -26,7 +26,7 @@ for name, s in j['sets'].items():
                 a = c[..., 3].reshape(h, SS, w, SS).mean((1, 3)); pre = (c[..., :3] * c[..., 3:4]).reshape(h, SS, w, SS, 3).sum((1, 3)); rgb = pre / np.maximum(c[..., 3].reshape(h, SS, w, SS).sum((1, 3)), 1e-6)[..., None]
                 ref = C1[y:y + h, x:x + w] / 255.0; m = (ref[..., 3] > .5) & (a > .5)
                 if m.any(): E.append(np.abs(rgb[m] - ref[..., :3][m]).mean())
-                tiles.append((c, (name, x, y))); 
+                tiles.append(((np.clip(c,0,1)*255+.5).astype(np.uint8), (name, x, y)))
     err[name] = (float(np.mean(E)), float(np.max(E)), len(E)) if E else None
 print('blad zmniejszenia vs 1x (srednia,max,n):', err)
 # pakowanie: półkami, wg wysokości; kolor pod przezroczystością rozlany (żeby mipmapy nie dawały obwódek)
@@ -38,8 +38,8 @@ for i in order:
 H = y + rowh; H = (H + 15) // 16 * 16; print('atlas', AW, H, len(tiles))
 A = np.zeros((H, AW, 4), np.uint8)
 for i, (c, key) in enumerate(tiles):
-    px, py = pos[i]; h, w = c.shape[:2]; al = c[..., 3] > .5
-    rgb = np.clip(c[..., :3], 0, 1)
+    px, py = pos[i]; h, w = c.shape[:2]; c = c.astype(np.float64) / 255.0; al = c[..., 3] > .5
+    rgb = c[..., :3]
     if (~al).any() and al.any():
         idx = ndimage.distance_transform_edt(~al, return_distances=False, return_indices=True)
         rgb = rgb[idx[0], idx[1]]

@@ -2425,11 +2425,11 @@ function charShadow(ch){
 }
 function drawChar(ch){
   const P=proj(ch.x,ch.y,ch.z),ax=Math.round(P[0]),ay=Math.round(P[1]),cd=ch.x+ch.y+ch.z,team=ch.alive?ch.team:3,cf=ch.charr>.02?1-.72*ch.charr:0;
-  ch.ax=ax;ch.ay=ay;ch.dd=cd;let b0=1e9,b1=1e9,b2=-1e9,b3=-1e9;
+  ch.ax=ax;ch.ay=ay;ch.dd=cd;ch._hr=false;let b0=1e9,b1=1e9,b2=-1e9,b3=-1e9;
   const camo=ch.eq&&ch.eq.outer&&ch.eq.outer.id==='hunter_cloak';
   for(const [im,pi,bz,nm] of charIms(ch)){
     const pk=-(refs.length+2),bias=bz||0,tf=camo&&nm&&nm.startsWith('rain')?tintHunter('torso'):ch.skin?tintSkin(ch,ch.T.defs[pi].name):ch.camp?tintFor(ch,pi,im):ch.hunter?tintHunter(ch.T.defs[pi].name):null;refs.push({ch,pi});
-    let cm=team;if(GFX.chOn&&im.hrk){const r=im.hr!==undefined?im.hr:(im.hr=GFX.chJ.k[im.hrk]||0);if(r&&GFX.dn<2040){const n=GFX.dn++,a=n*4,b=(2048+n)*4;GFX.dyn[a]=r[0];GFX.dyn[a+1]=r[1];GFX.dyn[a+2]=r[2];GFX.dyn[a+3]=r[3];GFX.dyn[b]=ax+im.ox;GFX.dyn[b+1]=ay+im.oy;GFX.dyn[b+2]=GFX.chJ.S;GFX.dyn[b+3]=0;GFX.dynId[-pk]=2049+n;cm=team+8;}}
+    let cm=team;if(GFX.chOn&&im.hrk){const r=im.hr!==undefined?im.hr:(im.hr=GFX.chJ.k[im.hrk]||0);if(r&&GFX.dn<2040){const n=GFX.dn++,a=n*4,b=(2048+n)*4;GFX.dyn[a]=r[0];GFX.dyn[a+1]=r[1];GFX.dyn[a+2]=r[2];GFX.dyn[a+3]=r[3];GFX.dyn[b]=ax+im.ox;GFX.dyn[b+1]=ay+im.oy;GFX.dyn[b+2]=GFX.chJ.S;GFX.dyn[b+3]=0;GFX.dynId[-pk]=2049+n;cm=team+8;ch._hr=true;}}
     const sx0=ax+im.ox,sy0=ay+im.oy;if(sx0<b0)b0=sx0;if(sy0<b1)b1=sy0;if(sx0+im.w>b2)b2=sx0+im.w;if(sy0+im.h>b3)b3=sy0+im.h;
     for(let v=0;v<im.h;v++){const sy=sy0+v;if(sy<1||sy>=BH-1)continue;let k=v*im.w,p=sy*BW+sx0;
       for(let u=0;u<im.w;u++,k++,p++){let c=im.col[k];if(!c)continue;const sx=sx0+u;if(sx<1||sx>=BW-1)continue;if(cf)c=darkP(c,cf);if(tf)c=tf(c,k);
@@ -2437,6 +2437,7 @@ function drawChar(ch){
         if(d>fDep[p]){fDep[p]=d;fCol[p]=c;fPick[p]=pk;fZ[p]=ch.z+im.zh[k];cMask[p]=cm;}
         else if(team<3&&!xMask[p])xMask[p]=team;}}
   }
+  if(ch._hr&&refs.length)refs.push(refs[refs.length-1]); // plecak dostaje inny indeks niż ostatnia część (maska hi-res)
   drawPack(ch,cd,team,cf);
   ch.bb=[b0,b1,b2,b3];
   for(const j of ch.wounds){charPoint(ch,j,A3);const Q=proj(...A3),sx=Math.round(Q[0]),sy=Math.round(Q[1]),d=A3[0]+A3[1]+A3[2]+1.5;
@@ -3721,7 +3722,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uB
  vec2 mv=texture(uM,uv).rg;int id=int(mv.r*255.+.5)+256*int(mv.g*255.+.5);
  if(id==65535){vec4 g=texture(uB,uv);if(g.a>.5){vec3 h=texture(uH,uv).rgb;c=h*clamp(f.rgb/max(g.rgb,vec3(.03)),0.,4.);}}
  else if(id>0){vec4 r0=texelFetch(uD,ivec2(id-1,0),0),r1=texelFetch(uD,ivec2(id-1,1),0);vec2 lc=(b-r1.xy)*r1.z;vec4 hi,lo;float lh=max(0.,log2(r1.z/uBox.z)),ll=log2(r1.z);
-  if(id>2048){vec2 ua=(r0.xy+lc)/uCS;hi=textureLod(uC,ua,lh);lo=textureLod(uC,ua,ll);}
+  if(id>2048){vec2 ua=(r0.xy+lc)/uCS;hi=textureLod(uC,ua,lh);vec3 sm=vec3(0);float sa=0.;ivec2 q0=ivec2(r0.xy+(floor(b)-r1.xy)*r1.z+.5);for(int j=0;j<3;j++)for(int i=0;i<3;i++){vec4 t=texelFetch(uC,q0+ivec2(i,j),0);sm+=t.rgb*t.a;sa+=t.a;}lo=vec4(sm/max(sa,.001),sa/9.);}
   else{vec2 ua=(r0.xy+vec2(r1.w>.5?r0.z-lc.x:lc.x,lc.y))/uAS;hi=textureLod(uA,ua,lh);lo=textureLod(uA,ua,ll);}
   if(hi.a>.5&&lo.a>.9)c=hi.rgb*clamp(f.rgb/max(lo.rgb,vec3(.03)),0.,3.);}
  o=vec4(c,1);}`));
@@ -4203,7 +4204,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.34.0';
+const GAME_VERSION='0.34.1';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -5266,7 +5267,7 @@ function drawPack(ch,cd,team,cf){
   const S=proj(X,Y,Z),bob=ch.moving&&!lying?Math.abs(Math.sin(ch.anim*.9))*.8:0,sx0=Math.round(S[0]-im.cx),sy0=Math.round(S[1]-im.cy-bob),dd=X+Y+Z+.6;
   for(let v=0;v<im.h;v++){const sy=sy0+v;if(sy<1||sy>=BH-1)continue;let k=v*im.w,p=sy*BW+sx0;
     for(let u=0;u<im.w;u++,k++,p++){let c=im.col[k];if(!c)continue;const sx=sx0+u;if(sx<1||sx>=BW-1)continue;if(cf)c=darkP(c,cf);
-      mbb(sx,sy);if(dd>fDep[p]){fDep[p]=dd;fCol[p]=c;fPick[p]=-(refs.length+1);fZ[p]=Z;cMask[p]=team;}else if(team<3&&!xMask[p])xMask[p]=team;}}
+      mbb(sx,sy);if(dd>fDep[p]){fDep[p]=dd;fCol[p]=c;fPick[p]=-(refs.length+1);fZ[p]=Z;cMask[p]=team+(ch._hr?8:0);}else if(team<3&&!xMask[p])xMask[p]=team;}}
 }
 // ---- Zawias handluje plecakami za złom (wymiana, bez pieniędzy) ----
 const ZAW={sold:{}};
