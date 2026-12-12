@@ -90,7 +90,7 @@ for y0 in range(0, BH, STRIP):
         pass
     n1 = vn(gx, gy, NW, 26, 11); n2 = vn(gx, gy, NW, 7, 12); n3 = vn(gx, gy, NW, 60, 13)
     dirt = (samp0(dirtT, dsz, gx, gy) + .45 * samp0(dirtHP, 48, gx, gy)) * (0.82 + 0.3 * n1)[..., None]
-    grs = sample_old(2 + (gx % 26), 262 + (gy % 30))
+    grs = (samp0(*TS['gr'][:1], TS['gr'][1], gx, gy) + .42 * samp0(HP['gr'][0], HP['gr'][1], gx, gy)) * (0.86 + 0.24 * n1)[..., None]
     gw = np.clip((n3 - .45) * 3, 0, 1) * np.clip((n2 - .3) * 2, 0, 1)
     col = dirt * (1 - gw[..., None]) + grs * gw[..., None]
     ox_ = gx - DX; oy_ = gy - DY
