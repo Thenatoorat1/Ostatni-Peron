@@ -3757,8 +3757,8 @@ precision highp float;uniform sampler2D uF,uM,uB,uH,uA,uD,uC0,uC1,uC2,uC3,uC4,uC
 float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec3 post(vec3 c,vec2 uv){if(uFX<.5)return c;
  float L0=dot(c,vec3(.3,.59,.11));vec3 bl=vec3(0);vec2 px=vec2(1.)/uBuf;
- for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt((float(i)+.5)/12.)*9.;vec3 t=texture(uF,uv+vec2(cos(a),sin(a))*r*px).rgb;float l=dot(t,vec3(.3,.59,.11));bl+=t*smoothstep(.5,.95,l);}
- c+=bl/12.*.6;
+ for(int i=0;i<5;i++){float a=float(i)*2.39996+uT,r=sqrt((float(i)+.5)/5.)*10.;vec3 t=texture(uF,uv+vec2(cos(a),sin(a))*r*px).rgb;float l=dot(t,vec3(.3,.59,.11));bl+=t*smoothstep(.5,.95,l);}
+ c+=bl/5.*.6;
  vec2 sc=gl_FragCoord.xy/uWin;float far=1.-sc.y;
  c=mix(c,uHz,smoothstep(.45,1.,far)*.38*uFX);
  float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.08);
@@ -4269,7 +4269,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.34.9';
+const GAME_VERSION='0.34.10';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4718,12 +4718,12 @@ function arcsDraw(){
   requestAnimationFrame(arcsDraw);
 // ===== cząsteczki w powietrzu: pył, iskry z ognisk =====
 const PRT={c:document.createElement('canvas'),m:[],e:[],t:0};
-PRT.c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2;mix-blend-mode:screen';document.body.appendChild(PRT.c);
+PRT.c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2';document.body.appendChild(PRT.c);
 function prtDraw(){
   requestAnimationFrame(prtDraw);
-  const c=PRT.c,dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  const c=PRT.c,dpr=1,W=innerWidth,H=innerHeight;
   if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
-  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
   if(!FXO.on||typeof titleOpen!=='undefined'&&titleOpen||typeof paused!=='undefined'&&paused||!player||typeof UNDER!=='undefined'&&UNDER&&false)return;
   const now=performance.now(),dt=Math.min(.05,(now-(PRT.t||now))/1000);PRT.t=now;
   const sr=stage.getBoundingClientRect(),rect=cv.getBoundingClientRect(),k=rect.width/BW,dk=darkness(),calm=1-Math.min(.8,(wx.cur.rain||0)*.9+(wx.cur.dark||0)*.3);
