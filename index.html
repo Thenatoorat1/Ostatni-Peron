@@ -395,6 +395,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <div class="vol"><label>Muzyka <b id="vMusicT"></b></label><input type="range" id="vMusic" min="0" max="100"></div>
       <div class="vol"><label>Efekty <b id="vSfxT"></b></label><input type="range" id="vSfx" min="0" max="100"></div>
       <div class="vol"><label>Głosy postaci <b id="vVoiceT"></b></label><input type="range" id="vVoice" min="0" max="150"></div>
+      <div class="pbtn"><button id="pCtrl" title="Przełącza sposób poruszania się"></button></div>
       <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pHome">Powrót do ekranu głównego</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pFog">Mgła wojny: wł.</button><button id="pKeys">Sterowanie…</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
       <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
@@ -1820,6 +1821,20 @@ function rotFire(){
 }
 
 let shake=0,slow=false;const keys={};
+// sterowanie: 'wasd' (domyślne: WASD + mysz celuje, klik strzela) lub 'pc' (point & click: klik na ziemi = idź, klik na wroga = strzał, PPM = strzał w punkt, dwuklik = bieg)
+const CTRL={pc:false};try{CTRL.pc=localStorage.getItem('op_ctrl')==='pc';}catch(e){}
+function pcStep(ch,ts){const D=ch.dest;if(!D)return null;
+  if(Math.hypot(D.x-ch.x,D.y-ch.y)<1.4){ch.dest=null;ch.pcRun=false;return null;}
+  let tx=D.x,ty=D.y;
+  if(D.path&&D.path.length){if(Math.hypot(D.path[0][0]-ch.x,D.path[0][1]-ch.y)<1.8)D.path.shift();if(D.path.length){tx=D.path[0][0];ty=D.path[0][1];}}
+  D.t=(D.t||0)+ts;
+  if(D.t>10){const mv=Math.hypot(ch.x-D.px,ch.y-D.py);D.t=0;
+    if(mv<SPEED[ch.gait||'walk']*10*.3){D.st=(D.st||0)+1;if(D.st>=3){ch.dest=null;ch.pcRun=false;return null;}D.path=findPath(ch.x,ch.y,D.x,D.y)||null;}else D.st=0;
+    D.px=ch.x;D.py=ch.y;}
+  return [tx-ch.x,ty-ch.y];}
+function pcSetDest(bx,by,run){const T=pickWorld(bx,by);if(!T||!player.alive||player.climb)return false;
+  const d=Math.hypot(T[0]-player.x,T[1]-player.y);if(d<1.2)return false;
+  player.dest={x:T[0],y:T[1],px:player.x,py:player.y,t:0,st:0,path:d>6?findPath(player.x,player.y,T[0],T[1]):null};player.pcRun=!!run;return true;}
 // ================= zmiana klawiszy sterowania =================
 // Warstwa tłumacząca: klawisz wybrany przez gracza jest zamieniany na domyślny, który zna reszta kodu.
 const KB_ACT=[['up','Ruch w górę','w'],['down','Ruch w dół','s'],['left','Ruch w lewo','a'],['right','Ruch w prawo','d'],['run','Bieg (trzymaj)','shift'],['crouch','Kucanie','c'],['prone','Czołganie','x'],['inv','Ekwipunek','i'],['use','Użyj / interakcja','f'],['light','Latarka','l'],['reload','Przeładuj','t'],['slow','Zwolnienie (test)','b'],['rotL','Obrót kamery w lewo','q'],['rotR','Obrót kamery w prawo','e'],['center','Wróć kamerą do postaci','v'],['mute','Wycisz','m']];
@@ -2351,14 +2366,15 @@ function updChars(ts){
     if(ch===player&&ch.climb){climbTick(ch,ts);setPose(ch);continue;}
     if(ch===player){
       let vx=0,vy=0;if(keys.w){vx-=1;vy-=1;}if(keys.s){vx+=1;vy+=1;}if(keys.a){vx-=1;vy+=1;}if(keys.d){vx+=1;vy-=1;}
+      if(CTRL.pc){if(vx||vy||uiOpen)ch.dest=null;else{const st=pcStep(ch,ts);if(st){vx=st[0];vy=st[1];}}}
       const l=Math.hypot(vx,vy);
       if(!canStand(ch)&&ch.stance!=='prone')setStance(ch,'prone');
       let g=ch.stance==='prone'?'crawl':ch.stance==='crouch'?'sneak':'walk';
-      if(keys.shift&&l&&canStand(ch)&&canRun(ch)){if(ch.stance!=='stand')setStance(ch,'stand');g='run';}
+      if((keys.shift||(CTRL.pc&&ch.dest&&ch.pcRun))&&l&&canStand(ch)&&canRun(ch)){if(ch.stance!=='stand')setStance(ch,'stand');g='run';}
       ch.gait=g;const sp=SPEED[g]*(ch.legsLost&&g==='crawl'?.8:1)*coldSlow()*encSpeed(encumb())*(g==='run'?1+(ch.st.agi-4)*.03:1)*(ch.exh&&g!=='crawl'?.85:1)*(ch.webT>0?.3:1)*(ch.poison>0?.8:1)*(ch.buzz>0?ch.buzzK:1);moveChar(ch,l?vx/l*sp:0,l?vy/l*sp:0,ts);
       if(ch.moving){const ph=Math.floor(ch.anim/(STRIDE[g]*2));if(ph!==ch.stepPh){ch.stepPh=ph;noise(ch.x,ch.y,ch.z,NOISE[g]*(ch===player&&cloakCloth()?cloakCloth().quiet:1)*(wx.cur.snow>.5?.85:1)*(g==='run'||g==='crawl'?1:1-(ch.st.agi-4)*.05),ch);if(g==='walk'||g==='sneak')sfx(stepSnd(ch,wx.cur.snow>.3&&!insideB(ch)?'kroki_snieg':'kroki'),ch.x,ch.y,ch.z,g==='sneak'?.12:.28);clothRustle(ch);}}
       if(ch.moving&&g==='run'){stepT-=ts;if(stepT<=0){stepT=24;sfx(stepSnd(ch,'kroki_bieg'),ch.x,ch.y,ch.z,.55);clothRustle(ch);if(wx.cur.snow>.3&&!insideB(ch))sfx('kroki_snieg',ch.x,ch.y,ch.z,.4);}}
-      let aimD=null;if(mx>=0){const T=pickWorld(mx,my);if(T&&Math.hypot(T[0]-ch.x,T[1]-ch.y)>2)aimD=dirTo(T[0]-ch.x,T[1]-ch.y);}
+      let aimD=null;if(mx>=0&&!(CTRL.pc&&ch.dest)){const T=pickWorld(mx,my);if(T&&Math.hypot(T[0]-ch.x,T[1]-ch.y)>2)aimD=dirTo(T[0]-ch.x,T[1]-ch.y);}
       ch.legDir=null;ch.back=false;
       if(l&&ch.moving){const md=dirTo(vx,vy);
         if(aimD===null||ch.stance==='prone')ch.dir=md;
@@ -2856,7 +2872,7 @@ addEventListener('blur',()=>{for(const k in PANK)PANK[k]=0;panDrag=null;});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||(e.button!==2&&e.button!==1))return;e.preventDefault();panDrag={x:e.clientX,y:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId);}catch(_){}});
 addEventListener('pointermove',e=>{if(!panDrag)return;const dx=e.clientX-panDrag.x,dy=e.clientY-panDrag.y;if(!panDrag.moved&&Math.hypot(dx,dy)<4)return;panDrag.moved=true;const s=bufScale();panBy(-dx/s,-dy/s);panDrag.x=e.clientX;panDrag.y=e.clientY;});
-addEventListener('pointerup',e=>{if(panDrag&&(e.button===2||e.button===1))panDrag=null;});
+addEventListener('pointerup',e=>{if(panDrag&&(e.button===2||e.button===1)){if(CTRL.pc&&e.button===2&&!panDrag.moved&&ready&&!paused&&!dlgOpen&&!craftOpen&&player.alive){const [bx,by]=toBuf(e);if(bx>=0&&by>=0&&bx<BW&&by<BH){mx=bx;my=by;player.dest=null;playerFire(bx,by);}}panDrag=null;}});
 document.querySelectorAll('#stance button').forEach(b=>b.addEventListener('click',()=>{if(ready&&player.alive)setStance(player,b.dataset.s);}));
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 function toBuf(e){const r=cv.getBoundingClientRect();return [Math.floor((e.clientX-r.left)/r.width*BW),Math.floor((e.clientY-r.top)/r.height*BH)];}
@@ -2865,6 +2881,10 @@ cv.addEventListener('pointerleave',()=>{mx=my=-1;tip.hidden=true;});
 cv.addEventListener('pointerdown',e=>{if(!ready||paused||dlgOpen||craftOpen)return;if(e.pointerType==='mouse'&&e.button!==0)return;const [bx,by]=toBuf(e);mx=bx;my=by;
   if(aimMode){const h=charHit(aimMode.ch,bx,by);if(h)aimShoot(h.pi);return;}
   if(!uiOpen&&player.alive&&CUR!=='baza'&&WEAP[cur].id==='rifle'&&player.wm&&player.wm.rifle.optic==='scope'&&player.canShoot&&cool<=0){for(const ch of chars){if(ch===player||!ch.alive||charHidden(ch))continue;if(charHit(ch,bx,by)){startAim(ch);return;}}}
+  if(CTRL.pc&&!uiOpen&&player.alive){
+    const foe=chars.find(c=>c!==player&&c.alive&&(c.team===2||c.hostile)&&!charHidden(c)&&charHit(c,bx,by));
+    if(!foe&&!e.ctrlKey&&!e.altKey){const now=performance.now(),dbl=now-(cv._lc||0)<380&&Math.hypot(e.clientX-(cv._lx||0),e.clientY-(cv._ly||0))<14;cv._lc=now;cv._lx=e.clientX;cv._ly=e.clientY;pcSetDest(bx,by,dbl);return;}
+    player.dest=null;}
   if(WEAP[cur].id==='minigun'&&!uiOpen&&player.alive&&CUR!=='baza'){mgHeld=true;}
   playerFire(bx,by);});
 addEventListener('pointerup',()=>{mgHeld=false;});cv.addEventListener('pointerleave',()=>{mgHeld=false;});
@@ -4228,7 +4248,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.34.6';
+const GAME_VERSION='0.34.7';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4353,6 +4373,8 @@ const REPORT_URL='https://ostatni-peron-zgloszenia.habibispam.workers.dev';   //
     }catch(err){info.textContent='Nie udało się wysłać. Spróbuj za chwilę.';}
     send.disabled=false;};})();
 const VOL_UI=[['vMaster','master'],['vMusic','music'],['vSfx','sfx'],['vVoice','voice']];
+function ctrlUI(){const b=document.getElementById('pCtrl');if(b)b.textContent=CTRL.pc?'Sterowanie: Point & click (klik = idź, klik na wroga = strzał, PPM = strzał w punkt, dwuklik = bieg)':'Sterowanie: WASD + mysz (klik = strzał)';}
+document.getElementById('pCtrl').addEventListener('click',()=>{CTRL.pc=!CTRL.pc;if(player)player.dest=null;try{localStorage.setItem('op_ctrl',CTRL.pc?'pc':'wasd');}catch(e){}ctrlUI();});ctrlUI();
 function syncVolUI(){for(const [id,k] of VOL_UI){const el=document.getElementById(id);el.value=Math.round(VOL[k]*100);document.getElementById(id+'T').textContent=Math.round(VOL[k]*100)+'%';}
   document.getElementById('pMute').lastChild.textContent=muted?'Włącz dźwięk':'Wycisz wszystko';}
 let qPaused=false;const qpEl=document.getElementById('qpause');
@@ -4678,11 +4700,12 @@ function arcsDraw(){
   let hp=0,h0=0;player.T.defs.forEach((d,i)=>{h0+=d.hp0;if(player.att[i])hp+=Math.max(0,player.hp[i]);});
   const lc=lightCharge();
   const rows=[[hp/h0,'#e23b3b','#ff2020'],[player.sta/player.staMax,'#5fd4ff','#4a86a8'],[lc?lc[0]:0,'#3a6dff','#1d3fa0']];
-  const a0=Math.PI*.5,a1=Math.PI*1.5; // lewa połowa okręgu, od dołu do góry
-  rows.forEach((r,i)=>{const R=24+i*7,f=Math.max(0,Math.min(1,r[0]||0));
-    x.lineCap='round';x.lineWidth=4;x.strokeStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(ARC.x,ARC.y,R,a0,a1);x.stroke();
-    x.lineWidth=2.4;x.strokeStyle='rgba(255,255,255,.16)';x.beginPath();x.arc(ARC.x,ARC.y,R,a0,a1);x.stroke();
-    if(f>.005){x.strokeStyle=(f<.2||(i===1&&player.exh))?r[2]:r[1];x.beginPath();x.arc(ARC.x,ARC.y,R,a0,a0+(a1-a0)*f);x.stroke();}});
+  // krótkie, grubsze, półprzezroczyste łuki POD celownikiem (rosną w prawo)
+  const a0=Math.PI*.5-.62,a1=Math.PI*.5+.62;
+  rows.forEach((r,i)=>{const R=30+i*6.5,f=Math.max(0,Math.min(1,r[0]||0));
+    x.lineCap='butt';x.lineWidth=5.2;x.strokeStyle='rgba(0,0,0,.28)';x.beginPath();x.arc(ARC.x,ARC.y,R,a0,a1);x.stroke();
+    x.lineWidth=3.6;x.strokeStyle='rgba(255,255,255,.10)';x.beginPath();x.arc(ARC.x,ARC.y,R,a0,a1);x.stroke();
+    if(f>.005){x.globalAlpha=.55;x.strokeStyle=(f<.2||(i===1&&player.exh))?r[2]:r[1];x.beginPath();x.arc(ARC.x,ARC.y,R,a1,a1-(a1-a0)*f,true);x.stroke();x.globalAlpha=1;}});
 }
 requestAnimationFrame(arcsDraw);
 // ================= player status: icons on top of the screen =================
