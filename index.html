@@ -4269,7 +4269,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.34.10';
+const GAME_VERSION='0.34.11';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4718,30 +4718,33 @@ function arcsDraw(){
   requestAnimationFrame(arcsDraw);
 // ===== cząsteczki w powietrzu: pył, iskry z ognisk =====
 const PRT={c:document.createElement('canvas'),m:[],e:[],t:0};
-PRT.c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2';document.body.appendChild(PRT.c);
+PRT.c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2;image-rendering:pixelated';document.body.appendChild(PRT.c);
+let prtF=0;
 function prtDraw(){
   requestAnimationFrame(prtDraw);
-  const c=PRT.c,dpr=1,W=innerWidth,H=innerHeight;
-  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
-  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
-  if(!FXO.on||typeof titleOpen!=='undefined'&&titleOpen||typeof paused!=='undefined'&&paused||!player||typeof UNDER!=='undefined'&&UNDER&&false)return;
-  const now=performance.now(),dt=Math.min(.05,(now-(PRT.t||now))/1000);PRT.t=now;
-  const sr=stage.getBoundingClientRect(),rect=cv.getBoundingClientRect(),k=rect.width/BW,dk=darkness(),calm=1-Math.min(.8,(wx.cur.rain||0)*.9+(wx.cur.dark||0)*.3);
-  const want=Math.round((30+dk*30)*calm*Math.min(1,sr.width*sr.height/(900*500)));x.save();x.beginPath();x.rect(sr.left,sr.top,sr.width,sr.height);x.clip();
-  while(PRT.m.length<want)PRT.m.push({x:sr.left+Math.random()*sr.width,y:sr.top+Math.random()*sr.height,z:.4+Math.random()*.9,p:Math.random()*6.28,l:0});
+  const c=PRT.c;
+  const vis=FXO.on&&!titleOpen&&!paused&&!!player;if(!vis){if(c.style.display!=='none')c.style.display='none';return;}if(c.style.display==='none')c.style.display='';
+  if((prtF++)%2)return;
+  const sr=stage.getBoundingClientRect(),W=Math.round(sr.width/2),H=Math.round(sr.height/2),SX=2;
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
+  c.style.left=sr.left+'px';c.style.top=sr.top+'px';c.style.width=sr.width+'px';c.style.height=sr.height+'px';
+  const x=c.getContext('2d');x.clearRect(0,0,W,H);
+  const now=performance.now(),dt=Math.min(.1,(now-(PRT.t||now))/1000);PRT.t=now;
+  const rect=cv.getBoundingClientRect(),k=rect.width/BW/SX,ox=(rect.left-sr.left)/SX,oy=(rect.top-sr.top)/SX,dk=darkness(),calm=1-Math.min(.8,(wx.cur.rain||0)*.9+(wx.cur.dark||0)*.3);
+  const want=Math.round((24+dk*22)*calm*Math.min(1,sr.width*sr.height/(900*500)));
+  while(PRT.m.length<want)PRT.m.push({x:Math.random()*W,y:Math.random()*H,z:.4+Math.random()*.9,p:Math.random()*6.28});
   while(PRT.m.length>want)PRT.m.pop();
-  const LS=[];for(const L of lights){if(!L.on||L.broken)continue;const P=proj(L.x,L.y,L.z);LS.push([rect.left+P[0]*k,rect.top+P[1]*k,L.rad*k*.9,L.col,L.kind]);}
-  const PP=proj(player.x,player.y,0),px0=rect.left+PP[0]*k,py0=rect.top+PP[1]*k,vr=190*k*Math.max(1,sr.width/1000)+120;
-  for(const m of PRT.m){m.p+=dt*(.6+m.z);m.x+=(Math.sin(m.p*.7)*5+9)*m.z*dt;m.y+=(Math.cos(m.p*.5)*4-2)*m.z*dt;
-    if(m.x>sr.right+10)m.x=sr.left-10;if(m.x<sr.left-10)m.x=sr.right+10;if(m.y>sr.bottom+10)m.y=sr.top-10;if(m.y<sr.top-10)m.y=sr.bottom+10;
+  const LS=[];for(const L of lights){if(!L.on||L.broken)continue;const P=proj(L.x,L.y,L.z);LS.push([ox+P[0]*k,oy+P[1]*k,L.rad*k*.9,L.col,L.kind]);}
+  const PP=proj(player.x,player.y,0),px0=ox+PP[0]*k,py0=oy+PP[1]*k,vr=(190*Math.max(1,sr.width/1000)+120)/SX;
+  for(const m of PRT.m){m.p+=dt*(.6+m.z);m.x+=(Math.sin(m.p*.7)*3+5)*m.z*dt;m.y+=(Math.cos(m.p*.5)*2-1)*m.z*dt;
+    if(m.x>W+5)m.x=-5;if(m.x<-5)m.x=W+5;if(m.y>H+5)m.y=-5;if(m.y<-5)m.y=H+5;
     let a=(.07+.05*Math.sin(m.p*2.3))*(.55+dk*.4),col=[200,205,215];
     for(const l of LS){const d=Math.hypot(m.x-l[0],m.y-l[1]);if(d<l[2]){const f=1-d/l[2];a+=f*f*.5;col=[l[3][0],l[3][1]*.9,l[3][2]*.7];}}
-    a=Math.min(.7,a)*Math.max(0,Math.min(1,(vr-Math.hypot((m.x-px0),(m.y-py0)*1.6))/(vr*.5)));if(a<.004)continue;x.fillStyle=`rgba(${col[0]|0},${col[1]|0},${col[2]|0},${a})`;x.beginPath();x.arc(m.x,m.y,.7+m.z*.8,0,6.283);x.fill();}
-  // iskry
-  for(const l of LS)if(l[4]==='fire'&&Math.random()<dt*9&&PRT.e.length<80)PRT.e.push({x:l[0]+(Math.random()-.5)*14,y:l[1]-4,vx:(Math.random()-.4)*14,vy:-(22+Math.random()*34),l:0,L:1.2+Math.random()*1.4});
-  for(let i=PRT.e.length-1;i>=0;i--){const e=PRT.e[i];e.l+=dt;if(e.l>e.L){PRT.e.splice(i,1);continue;}e.x+=(e.vx+Math.sin(e.l*6+i)*8)*dt;e.y+=e.vy*dt;e.vy*=.985;
-    const f=1-e.l/e.L;x.fillStyle=`rgba(255,${120+f*100|0},${40+f*30|0},${f*.9})`;x.beginPath();x.arc(e.x,e.y,.6+f*1.1,0,6.283);x.fill();}
-  x.restore();
+    a=Math.min(.7,a)*Math.max(0,Math.min(1,(vr-Math.hypot(m.x-px0,(m.y-py0)*1.6))/(vr*.5)));if(a<.01)continue;
+    x.fillStyle=`rgba(${col[0]|0},${col[1]|0},${col[2]|0},${a})`;const z=m.z>.9?2:1;x.fillRect(m.x|0,m.y|0,z,z);}
+  for(const l of LS)if(l[4]==='fire'&&Math.random()<dt*9&&PRT.e.length<50)PRT.e.push({x:l[0]+(Math.random()-.5)*7,y:l[1]-2,vx:(Math.random()-.4)*7,vy:-(11+Math.random()*17),l:0,L:1.2+Math.random()*1.4});
+  for(let i=PRT.e.length-1;i>=0;i--){const e=PRT.e[i];e.l+=dt;if(e.l>e.L){PRT.e.splice(i,1);continue;}e.x+=(e.vx+Math.sin(e.l*6+i)*4)*dt;e.y+=e.vy*dt;e.vy*=.985;
+    const f=1-e.l/e.L;x.fillStyle=`rgba(255,${120+f*100|0},${40+f*30|0},${f*.9})`;x.fillRect(e.x|0,e.y|0,f>.5?2:1,f>.5?2:1);}
 }
 requestAnimationFrame(prtDraw);
   const c=ARC.c,dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
