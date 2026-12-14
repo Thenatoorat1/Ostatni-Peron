@@ -19,3 +19,7 @@ Decyzja użytkownika (2026-12-12): zakres „Gracz + Ruda”, potem reszta.
 
 ## Kolejność
 A) render ciała gracza 3× (rifle) i ubrań domyślnych → B) atlas + lazy loader → C) dynamiczne id w shaderze → D) Ruda → E) pozostałe pozy/zestawy → F) złomiarze, Kreska, Zawias, strażnik → G) potwory.
+
+## Stan 2026-12-14
+- Gotowe atlasy: mx, mx_k, mx_p, mx_c (błąd ≈0.001), mx_g (pistolet), mx_x (tylko climb i dback; pcrawl/pidle/pfire/caim ODRZUCONE – błąd 0.03–0.15, receptura renderu nie odtwarza kafli 1×; do zbadania: kadr/offset póz leżących).
+- Proces w tle ginie przy bezczynnej sesji – wznawiać (`setsid nohup python3 tools/hr_all.py`), jest wznawialny.
