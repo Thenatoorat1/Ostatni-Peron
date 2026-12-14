@@ -7,7 +7,7 @@ from mathutils import Vector, Matrix
 
 TEX, OUT = sys.argv[1], sys.argv[2]
 MODE = sys.argv[3] if len(sys.argv) > 3 else 'full'
-U = 10.0; KZ = 2.449489743 / 2; SS = 2; P = 2 * math.sqrt(2) * U * SS
+U = 10.0; KZ = 2.449489743 / 2; SS = int(os.environ.get('HR_SS', 2)); P = 2 * math.sqrt(2) * U * SS
 RES = 128 * SS; AX, AY = 64 * SS, 100 * SS
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -222,7 +222,7 @@ for name in plist:
             for p in PARTS:
                 for o in objs[p]: o.hide_render = False
             scn.render.filepath = f'{OUT}/prev_{name}_{d}.png'; bpy.ops.render.render(write_still=True); continue
-        for mode in ('c', 'p'):
+        for mode in (('c',) if os.environ.get('HRONLY') else ('c', 'p')):
             color_mode() if mode == 'c' else pos_mode()
             for p in PARTS:
                 for q in PARTS:
