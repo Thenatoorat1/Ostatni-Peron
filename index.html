@@ -2416,11 +2416,11 @@ function mbb(sx,sy){if(sx<mbx0)mbx0=sx;if(sx>mbx1)mbx1=sx;if(sy<mby0)mby0=sy;if(
 // atlasy hi-res postaci: po jednym na wariant (assets/hr/chars_<fn>.webp/json), ładowane leniwie, do 4 naraz (LRU)
 function hrAtlas(fn){
   const A=GFX.chA[fn];
-  if(A){if(A.ok){A.t=performance.now();return A;}return null;}
+  if(A){if(A.ok){A.t=performance.now();return A;}if(A.wait&&performance.now()-A.wait>6000)GFX.chA[fn]=undefined;return null;}
   if(!GFX.gl||!GFX.ok)return null;const gl2=GFX.gl;
   const E=GFX.chA[fn]={ok:false,t:performance.now()};
   fetch(ASSET+'hr/chars_'+fn+'.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>{const im=new Image();im.onload=()=>{
-    let u=GFX.chU.indexOf(null);if(u<0){let bt=1e18;GFX.chU.forEach((e,i)=>{if(e.t<bt){bt=e.t;u=i;}});GFX.chU[u].ok=false;GFX.chA[GFX.chU[u].fn]=undefined;}
+    let u=GFX.chU.indexOf(null);if(u<0){let bt=1e18;GFX.chU.forEach((e,i)=>{if(e.t<bt){bt=e.t;u=i;}});if(performance.now()-bt<4000){GFX.chA[fn]={ok:false,wait:performance.now()};return;}GFX.chU[u].ok=false;GFX.chA[GFX.chU[u].fn]=undefined;}
     gl2.activeTexture(gl2.TEXTURE6+u);gl2.pixelStorei(gl2.UNPACK_ALIGNMENT,4);gl2.pixelStorei(gl2.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl2.NONE);gl2.pixelStorei(gl2.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
     gl2.texImage2D(gl2.TEXTURE_2D,0,gl2.RGBA,gl2.RGBA,gl2.UNSIGNED_BYTE,im);gl2.generateMipmap(gl2.TEXTURE_2D);
     GFX.chCS[u*2]=j.w;GFX.chCS[u*2+1]=j.h;gl2.uniform2fv(GFX.u.cs,GFX.chCS);
@@ -3729,9 +3729,9 @@ function gfxInit(){
     const pr=gl.createProgram();
     gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
     gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
-precision highp float;uniform sampler2D uF,uM,uB,uH,uA,uD,uC0,uC1,uC2,uC3;uniform vec4 uBox;uniform vec2 uBuf,uAS;uniform vec2 uCS[4];uniform float uH2,uHasCh;out vec4 o;
-vec4 cLod(int a,vec2 u,float l){if(a==0)return textureLod(uC0,u,l);if(a==1)return textureLod(uC1,u,l);if(a==2)return textureLod(uC2,u,l);return textureLod(uC3,u,l);}
-vec4 cFet(int a,ivec2 q){if(a==0)return texelFetch(uC0,q,0);if(a==1)return texelFetch(uC1,q,0);if(a==2)return texelFetch(uC2,q,0);return texelFetch(uC3,q,0);}
+precision highp float;uniform sampler2D uF,uM,uB,uH,uA,uD,uC0,uC1,uC2,uC3,uC4,uC5,uC6,uC7;uniform vec4 uBox;uniform vec2 uBuf,uAS;uniform vec2 uCS[8];uniform float uH2,uHasCh;out vec4 o;
+vec4 cLod(int a,vec2 u,float l){if(a==0)return textureLod(uC0,u,l);if(a==1)return textureLod(uC1,u,l);if(a==2)return textureLod(uC2,u,l);if(a==3)return textureLod(uC3,u,l);if(a==4)return textureLod(uC4,u,l);if(a==5)return textureLod(uC5,u,l);if(a==6)return textureLod(uC6,u,l);return textureLod(uC7,u,l);}
+vec4 cFet(int a,ivec2 q){if(a==0)return texelFetch(uC0,q,0);if(a==1)return texelFetch(uC1,q,0);if(a==2)return texelFetch(uC2,q,0);if(a==3)return texelFetch(uC3,q,0);if(a==4)return texelFetch(uC4,q,0);if(a==5)return texelFetch(uC5,q,0);if(a==6)return texelFetch(uC6,q,0);return texelFetch(uC7,q,0);}
 vec3 chr(int id,vec2 b,vec2 pb,vec3 fn,vec3 base){
  vec4 r0=texelFetch(uD,ivec2(id-1,0),0),r1=texelFetch(uD,ivec2(id-1,1),0);int ai=int(r1.w+.5);
  vec4 hi=cLod(ai,(r0.xy+(b-r1.xy)*r1.z)/uCS[ai],max(0.,log2(r1.z/uBox.z)));
@@ -3758,8 +3758,8 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uB
     const mk=(unit,min,mag)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,min);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,mag);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;};
-    GFX.tex={F:mk(0,gl.NEAREST,gl.NEAREST),M:mk(1,gl.NEAREST,gl.NEAREST),B:mk(2,gl.NEAREST,gl.NEAREST),H:mk(3,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),A:mk(4,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),D:mk(5,gl.NEAREST,gl.NEAREST),C0:mk(6,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C1:mk(7,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C2:mk(8,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C3:mk(9,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR)};
-    ['uF','uM','uB','uH','uA','uD','uC0','uC1','uC2','uC3'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n),i));
+    GFX.tex={F:mk(0,gl.NEAREST,gl.NEAREST),M:mk(1,gl.NEAREST,gl.NEAREST),B:mk(2,gl.NEAREST,gl.NEAREST),H:mk(3,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),A:mk(4,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),D:mk(5,gl.NEAREST,gl.NEAREST),C0:mk(6,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C1:mk(7,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C2:mk(8,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C3:mk(9,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C4:mk(10,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C5:mk(11,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C6:mk(12,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),C7:mk(13,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR)};
+    ['uF','uM','uB','uH','uA','uD','uC0','uC1','uC2','uC3','uC4','uC5','uC6','uC7'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(pr,n),i));
     GFX.u={cs:gl.getUniformLocation(pr,'uCS'),as:gl.getUniformLocation(pr,'uAS'),box:gl.getUniformLocation(pr,'uBox'),buf:gl.getUniformLocation(pr,'uBuf'),h:gl.getUniformLocation(pr,'uH2'),hc:gl.getUniformLocation(pr,'uHasCh')};
     gl.activeTexture(gl.TEXTURE5);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,4096,2,0,gl.RGBA,gl.FLOAT,null);GFX.dyn=new Float32Array(2048*2*4);GFX.dynId=new Uint16Array(4096);GFX.dn=0;
     gl.activeTexture(gl.TEXTURE1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
@@ -3778,7 +3778,7 @@ function gfxLoad(){
   // atlas hi-res obiektów (wraki): opcjonalny, bez niego zostaje sprite 1x
   fetch(ASSET+'hr_obj.json').then(r=>r.json()).then(j=>{const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE4);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);GFX.hrJ=j;GFX.hrObjs=null;};im.src=ASSET+'hr_obj.webp';}).catch(()=>{});
-  GFX.chA={};GFX.chU=[null,null,null,null];GFX.chCS=new Float32Array(8);GFX.chJ=true;
+  GFX.chA={};GFX.chU=[null,null,null,null,null,null,null,null];GFX.chCS=new Float32Array(16);GFX.chJ=true;
 }
 function gfxHrBuild(){
   const j=GFX.hrJ,gl=GFX.gl;GFX.hrObjs=objs;GFX.hrN=objs.length;GFX.hrId=new Uint16Array(objs.length+1);
@@ -4227,7 +4227,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.34.3';
+const GAME_VERSION='0.34.4';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
