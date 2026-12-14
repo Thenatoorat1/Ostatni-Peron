@@ -2451,7 +2451,7 @@ function drawChar(ch){
         if(d>fDep[p]){fDep[p]=d;fCol[p]=c;fPick[p]=pk;fZ[p]=ch.z+im.zh[k];cMask[p]=cm;}
         else if(team<3&&!xMask[p])xMask[p]=team;}}
   }
-  if(ch._hr&&refs.length)refs.push(refs[refs.length-1]); // plecak dostaje inny indeks niż ostatnia część (maska hi-res)
+  if(refs.length)refs.push(refs[refs.length-1]); // plecak dostaje inny indeks niż ostatnia część (maska hi-res)
   drawPack(ch,cd,team,cf);
   ch.bb=[b0,b1,b2,b3];
   for(const j of ch.wounds){charPoint(ch,j,A3);const Q=proj(...A3),sx=Math.round(Q[0]),sy=Math.round(Q[1]),d=A3[0]+A3[1]+A3[2]+1.5;
@@ -3737,7 +3737,7 @@ vec3 chr(int id,vec2 b,vec2 pb,vec3 fn,vec3 base){
  vec4 hi=cLod(ai,(r0.xy+(b-r1.xy)*r1.z)/uCS[ai],max(0.,log2(r1.z/uBox.z)));
  if(hi.a<.02)return base;
  vec3 sm=vec3(0);float sa=0.;ivec2 q0=ivec2(r0.xy+(pb-r1.xy)*r1.z+.5);
- for(int j=0;j<3;j++)for(int i=0;i<3;i++){vec4 t=cFet(ai,q0+ivec2(i,j));sm+=t.rgb*t.a;sa+=t.a;}
+ int sn=int(r1.z+.5);for(int j=0;j<sn;j++)for(int i=0;i<sn;i++){vec4 t=cFet(ai,q0+ivec2(i,j));sm+=t.rgb*t.a;sa+=t.a;}
  if(sa<1.)return base;
  return mix(base,hi.rgb*clamp(fn/max(sm/sa,vec3(.03)),0.,3.),smoothstep(.2,.8,hi.a));}
 void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uBox.z;vec2 uv=b/uBuf;
@@ -4227,7 +4227,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.34.4';
+const GAME_VERSION='0.34.5';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -5280,7 +5280,7 @@ function packApplyDims(ch){const d=packDim(ch.eq.pack&&ch.eq.pack.id);if(ch.inv.
 const PKIM={};
 async function loadPackSprites(){try{const A=await loadPix(ASSET+'plecaki.png');const V=['p1','p2','p3','p3b','p3c','p4'];
   V.forEach((v,r)=>{PKIM[v]=[];for(let k=0;k<8;k++){const col=cut(A,[k*24,r*32,24,32]);let x0=99,x1=-1,y0=99,y1=-1;for(let q=0;q<col.length;q++)if(col[q]){const x=q%24,y=(q/24)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
-    PKIM[v][k]={w:24,h:32,col,cx:(x0+x1+1)/2,cy:(y0+y1+1)/2};}});}catch(e){console.warn('plecaki',e);}}
+    PKIM[v][k]={w:24,h:32,col,cx:(x0+x1+1)/2,cy:(y0+y1+1)/2,hrf:'pk',hrk:v+':'+(k*24)+','+(r*32)};}});}catch(e){console.warn('plecaki',e);}}
 const PKP=[0,0,0];
 function drawPack(ch,cd,team,cf){
   const pk=packOf(ch);if(!pk||!ch.alive&&ch.deathSeq==='B'||!ch.att[ch.T.pidx.torso])return;const sp=PKIM[pk.v];if(!sp)return;
@@ -5288,9 +5288,10 @@ function drawPack(ch,cd,team,cf){
   charPoint(ch,'torsoC',PKP);const th=ch.dir*Math.PI/4,fx=-Math.sin(th),fy=Math.cos(th),lying=ch.stance==='prone'||!ch.alive;
   const bk=lying?0:pk.bk,up=lying?2.2:-.3,X=PKP[0]-fx*bk,Y=PKP[1]-fy*bk,Z=PKP[2]+up;
   const S=proj(X,Y,Z),bob=ch.moving&&!lying?Math.abs(Math.sin(ch.anim*.9))*.8:0,sx0=Math.round(S[0]-im.cx),sy0=Math.round(S[1]-im.cy-bob),dd=X+Y+Z+.6;
+  let hm=0;if(GFX.chOn&&im.hrk){const A=hrAtlas(im.hrf),r=A&&A.j.k[im.hrk];if(r&&GFX.dn<2040){const n=GFX.dn++,a=n*4,b=(2048+n)*4;GFX.dyn[a]=r[0];GFX.dyn[a+1]=r[1];GFX.dyn[a+2]=r[2];GFX.dyn[a+3]=r[3];GFX.dyn[b]=sx0;GFX.dyn[b+1]=sy0;GFX.dyn[b+2]=A.j.S;GFX.dyn[b+3]=A.ai;GFX.dynId[refs.length+1]=2049+n;hm=8;}}
   for(let v=0;v<im.h;v++){const sy=sy0+v;if(sy<1||sy>=BH-1)continue;let k=v*im.w,p=sy*BW+sx0;
     for(let u=0;u<im.w;u++,k++,p++){let c=im.col[k];if(!c)continue;const sx=sx0+u;if(sx<1||sx>=BW-1)continue;if(cf)c=darkP(c,cf);
-      mbb(sx,sy);if(dd>fDep[p]){fDep[p]=dd;fCol[p]=c;fPick[p]=-(refs.length+1);fZ[p]=Z;cMask[p]=team+(ch._hr?8:0);}else if(team<3&&!xMask[p])xMask[p]=team;}}
+      mbb(sx,sy);if(dd>fDep[p]){fDep[p]=dd;fCol[p]=c;fPick[p]=-(refs.length+1);fZ[p]=Z;cMask[p]=team+hm;}else if(team<3&&!xMask[p])xMask[p]=team;}}
 }
 // ---- Zawias handluje plecakami za złom (wymiana, bez pieniędzy) ----
 const ZAW={sold:{}};
