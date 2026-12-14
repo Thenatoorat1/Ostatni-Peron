@@ -25,4 +25,4 @@ job('mx_r', 'mag/cyborg/cyborg_rig.glb', RR)
 job('mx_kr', 'mag/zlomiarze/model/kreska_rig.glb', UF)
 job('mx_za', 'mag/zlomiarze/model/zawias_rig.glb', UF)
 job('mx_s', 'mag/ekwipunek/szkielet_rig2.glb', SK)
-ORDER = ['mx_k', 'mx_p', 'mx_c', 'mx_g', 'mx_gk', 'mx_gp', 'mx_gc', 'mx_x', 'mx_xk', 'mx_xp', 'mx_xc', 'mx_u', 'mx_uk', 'mx_up', 'mx_uc', 'mx_r', 'mx_kr', 'mx_za', 'mx_s']
+ORDER = ['mx_k', 'mx_p', 'mx_c', 'mx_g', 'mx_x', 'mx_gk', 'mx_gp', 'mx_gc', 'mx_xk', 'mx_xp', 'mx_xc', 'mx_u', 'mx_uk', 'mx_up', 'mx_uc', 'mx_r', 'mx_kr', 'mx_za', 'mx_s']
