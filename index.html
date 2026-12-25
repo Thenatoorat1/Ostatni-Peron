@@ -3831,10 +3831,20 @@ vec3 chr(int id,vec2 b,vec2 pb,vec3 fn,vec3 base){
  if(sa<1.)return base;
  return mix(base,hi.rgb*clamp(fn/max(sm/sa,vec3(.03)),0.,3.),smoothstep(.2,.8,hi.a));}
 int idAt(vec2 q){vec2 m=texture(uM,q/uBuf).rg;return int(m.r*255.+.5)+256*int(m.g*255.+.5);}
+vec3 gHi(vec2 uv){vec3 h=texture(uH,uv).rgb;if(uRD>.5){vec3 hb=texture(uH,uv,3.).rgb;h=mix(hb,h,.5);h=mix(vec3(dot(h,vec3(.3,.59,.11))),h,.88);}return h;}
+const vec2 DIR8[8]=vec2[8](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1),vec2(1,1),vec2(-1,-1),vec2(1,-1),vec2(-1,1));
+vec3 gUnder(vec2 b,vec3 fb){vec2 uv=b/uBuf;if(texture(uB,uv).a<.5)return fb;vec3 rs=vec3(0);float n=0.;
+ for(int r=0;r<2;r++)for(int k=0;k<8;k++){vec2 q=floor(b)+.5+DIR8[k]*(r==0?2.:4.);if(idAt(q)!=65535)continue;vec4 g=texture(uB,q/uBuf);if(g.a<.5)continue;rs+=texture(uF,q/uBuf).rgb/max(g.rgb,vec3(.03));n+=1.;}
+ return gHi(uv)*clamp(n>0.?rs/n:vec3(.7),0.,4.);}
 vec3 shade(vec2 b){vec2 uv=b/uBuf;
  vec4 f=texture(uF,uv);vec3 c=f.rgb;
  vec2 mv=texture(uM,uv).rg;int id=int(mv.r*255.+.5)+256*int(mv.g*255.+.5);
- if(id==65535){vec4 g=texture(uB,uv);if(g.a>.5){vec3 h=texture(uH,uv).rgb;if(uRD>.5){vec3 hb=texture(uH,uv,3.).rgb;h=mix(hb,h,.8);h=mix(vec3(dot(h,vec3(.3,.59,.11))),h,.88);}c=h*clamp(f.rgb/max(g.rgb,vec3(.03)),0.,4.);}
+ if(id==65535){vec4 g=texture(uB,uv);if(g.a>.5){vec3 h=texture(uH,uv).rgb;if(uRD>.5){vec3 hb=texture(uH,uv,3.).rgb;h=mix(hb,h,.5);h=mix(vec3(dot(h,vec3(.3,.59,.11))),h,.88);}c=h*clamp(f.rgb/max(g.rgb,vec3(.03)),0.,4.);}
+  if(uSB>.5){vec2 pb0=floor(b);for(int k=0;k<4;k++){vec2 q=pb0+.5+(k==0?vec2(-1,0):k==1?vec2(1,0):k==2?vec2(0,-1):vec2(0,1));int i2=idAt(q);if(i2<1||i2>2048)continue;
+    vec4 e0=texelFetch(uD,ivec2(i2-1,0),0),e1=texelFetch(uD,ivec2(i2-1,1),0);vec2 lc2=(b-e1.xy)*e1.z;if(lc2.x<0.||lc2.y<0.||lc2.x>=e0.z||lc2.y>=e0.w)continue;
+    vec2 ua2=(e0.xy+vec2(e1.w>.5?e0.z-lc2.x:lc2.x,lc2.y))/uAS;vec4 hh=textureLod(uA,ua2,max(0.,log2(e1.z/uBox.z)));if(hh.a<.4)continue;
+    vec2 lq=(q-e1.xy)*e1.z;vec2 uq=(e0.xy+vec2(e1.w>.5?e0.z-lq.x:lq.x,lq.y))/uAS;vec4 lo2=textureLod(uA,uq,log2(e1.z));if(lo2.a<.3)continue;
+    vec3 pc=hh.rgb*clamp(texture(uF,q/uBuf).rgb/max(lo2.rgb,vec3(.03)),0.,3.);c=mix(c,pc,smoothstep(.4,.7,hh.a));break;}}
   if(uHasCh>.5){vec2 pb=floor(b);for(int k=0;k<4;k++){vec2 d=k==0?vec2(-1,0):k==1?vec2(1,0):k==2?vec2(0,-1):vec2(0,1);vec2 q=pb+d;vec2 u2=(q+.5)/uBuf;vec2 m2=texture(uM,u2).rg;int i2=int(m2.r*255.+.5)+256*int(m2.g*255.+.5);if(i2>2048){c=chr(i2,b,q,texture(uF,u2).rgb,c);}}}}
  else if(id>0){vec4 r0=texelFetch(uD,ivec2(id-1,0),0),r1=texelFetch(uD,ivec2(id-1,1),0);vec2 lc=(b-r1.xy)*r1.z;vec4 hi,lo;float lh=max(0.,log2(r1.z/uBox.z)),ll=log2(r1.z);
   if(id>2048)return chr(id,b,floor(b),f.rgb,f.rgb);
@@ -3842,7 +3852,9 @@ vec3 shade(vec2 b){vec2 uv=b/uBuf;
   if(hi.a>.5&&lo.a>.3){vec3 rs=vec3(0);float nn=0.;
    for(int k=0;k<5;k++){vec2 bt=floor(b)+.5+(k==1?vec2(1,0):k==2?vec2(-1,0):k==3?vec2(0,1):k==4?vec2(0,-1):vec2(0));if(k>0&&idAt(bt)!=id)continue;
     vec2 lt=(bt-r1.xy)*r1.z;vec2 ut=(r0.xy+vec2(r1.w>.5?r0.z-lt.x:lt.x,lt.y))/uAS;vec4 l2=textureLod(uA,ut,ll);if(l2.a<.3)continue;rs+=texture(uF,bt/uBuf).rgb/max(l2.rgb,vec3(.03));nn+=1.;}
-   c=hi.rgb*clamp(nn>0.?rs/nn:f.rgb/max(lo.rgb,vec3(.03)),0.,3.);}}
+   c=hi.rgb*clamp(nn>0.?rs/nn:f.rgb/max(lo.rgb,vec3(.03)),0.,3.);
+   if(uSB>.5&&hi.a<.75)c=mix(gUnder(b,c),c,smoothstep(.4,.7,hi.a));}
+  else if(uSB>.5&&hi.a<.4)c=gUnder(b,c);}
  return c;}
 void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uBox.z;vec2 uv=b/uBuf;
  if(uv.x<0.||uv.y<0.||uv.x>=1.||uv.y>=1.){o=vec4(0);return;}
@@ -3882,7 +3894,7 @@ function gfxLoad(){
   GFX.chA={};GFX.chU=[null,null,null,null,null,null,null,null];GFX.chCS=new Float32Array(16);GFX.chJ=true;
 }
 function gfxHrBuild(){
-  const j=GFX.hrJ,gl=GFX.gl;GFX.hrObjs=objs;GFX.hrN=objs.length;GFX.hrId=new Uint16Array(objs.length+1);
+  const j=GFX.hrJ,gl=GFX.gl;GFX.hrObjs=objs;GFX.hrN=objs.length;GFX.hrRot=ROT;GFX.hrId=new Uint16Array(objs.length+1);
   const d=new Float32Array(2048*2*4);let n=0;
   objs.forEach((o,i)=>{if(!o||o.hr===undefined||!j.r[o.hr]||n>=2040||i===0)return;n++;GFX.hrId[i]=n;const r=j.r[o.hr],a=(n-1)*4,b=(2048+n-1)*4;d[a]=r[0];d[a+1]=r[1];d[a+2]=r[2];d[a+3]=r[3];d[b]=o.x0;d[b+1]=o.y0;d[b+2]=o.hrs||j.S;d[b+3]=o.hrm?1:0;});
   gl.activeTexture(gl.TEXTURE5);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,2048,2,gl.RGBA,gl.FLOAT,d);
@@ -3901,7 +3913,7 @@ function gfxPresent(){
   if(c.style.display==='none'){c.style.display='block';cv.style.opacity='0';c.style.filter=getComputedStyle(cv).filter;}
   c.style.transform=cv.style.transform;
   const [x0,y0,x1,y1]=VIS,m=GFX.mask;
-  if(GFX.hrJ&&(GFX.hrObjs!==objs||GFX.hrN!==objs.length))gfxHrBuild();
+  if(GFX.hrJ&&(GFX.hrObjs!==objs||GFX.hrN!==objs.length||GFX.hrRot!==ROT))gfxHrBuild();
   const hid=GFX.hrJ?GFX.hrId:null,hn=hid?hid.length:0;
   if(GFX.dn>0){gl.activeTexture(gl.TEXTURE5);gl.texSubImage2D(gl.TEXTURE_2D,0,2048,0,2048,2,gl.RGBA,gl.FLOAT,GFX.dyn);}
   if(hid){for(let y=y0;y<y1;y++){const a=y*BW;for(let x=a+x0,e=a+x1;x<e;x++){const v=fPick[x];m[x]=v===0?65535:(v>0&&v<hn?hid[v]:(v<-1?GFX.dynId[-v]:0));}}}
@@ -4340,7 +4352,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.36.3';
+const GAME_VERSION='0.36.4';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
