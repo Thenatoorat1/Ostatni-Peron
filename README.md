@@ -15,7 +15,7 @@ Zagraj: https://thenatoorat1.github.io/Ostatni-Peron/
 
 ## Sterowanie
 
-WASD ruch, mysz celowanie i strzał (działko: przytrzymaj), 1–9 broń, F użyj/rozmawiaj, Q/E obrót kamery (także w bazie), kółko myszy lub +/− zoom, strzałki lub przeciąganie prawym (środkowym) przyciskiem myszy — rozglądanie się po mapie bez ruszania postacią (V lub ⌖ wraca do postaci), Esc pauza i głośność (ogólna, muzyka, efekty, głosy), M dźwięk, Spacja zwolnione tempo, R od nowa.
+WASD ruch, mysz celowanie i strzał (działko: przytrzymaj), 1–9 broń, F użyj/rozmawiaj, Q/E obrót kamery (także w bazie), kółko myszy lub +/− zoom, strzałki lub przeciąganie prawym (środkowym) przyciskiem myszy — rozglądanie się po mapie bez ruszania postacią (V lub ⌖ wraca do postaci), O (przytrzymaj) podświetla wszystko, z czym można wejść w interakcję (skrzynie, drzwi, NPC, rośliny), Esc pauza i głośność (ogólna, muzyka, efekty, głosy), M dźwięk, Spacja zwolnione tempo, R od nowa.
 
 ## Licencje grafiki
 
@@ -44,6 +44,7 @@ Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/
 - **0.14.0** — jaskinia „Głębia” w skali monumentalnej (666×666 jednostek, 2,6× większa): wysokie skały i ściany bunkra (znacznie wyższe od postaci), duże szafy serwerowe i szafki dające osłonę, głazy i rumowisko, wyższe kryształy. Nowe tekstury z Magnifica w wyższej rozdzielczości (skała, żwir, beton, płytki, metal — `mag/jaskinia_tex/`, w grze `assets/jaskinia/tex_*.jpg`), jaśniejsze oświetlenie i mniej ciemnych plam.
 - **0.15.0** — nowe stwory jaskini z grafikami z Magnifica (koncepty → modele 3D Tripo → render 8 kierunków w Blenderze, `tools/render_mon.py`, `tools/pack_mon.py`): Zombie-droid, Cyber-pies, Strażnik „Głębi” (teraz tylko wręcz), Pająk-cyborg, Mutant-szczur, Żuk kwasowy. Animacje (idle/chód/bieg/atak/śmierć) proceduralne. Nowe przedmioty z ikonami: Cybernetyczne ramię, Pancerz żuka, Woreczek kwasu, Cyber-oko, Rdzeń strażnika — wypadają ze stworów.
 - **0.15.1** — pauza spacją przepuszcza teraz ekwipunek (I/Tab), zmianę broni (1–9) i kamerę (strzałki, prawy przycisk myszy, V, zoom, Q/E). Kamerę jaskini można obracać o 90° (Q/E): cały teren, pudła, światła i stwory są obracane i rysowane od nowa (ok. 1–3 s). Naprawiony kierunek patrzenia nowych stworów (zombie szedł bokiem — kolejność 8 kierunków w atlasie była odwrócona; `tools/render_mon.py` też poprawiony).
+- **0.36.0** — Czytelność przy maksymalnym zoomie: wygładzone krawędzie sylwetek obiektów (ostre dwuliniowe próbkowanie tylko na krawędziach, bez rozmycia wnętrza), miękka krawędź cieni, przytrzymanie O podświetla obiekty interaktywne z nazwami, większa i ciemniejsza czcionka panelu zadań.
 - **0.35.0** — Czytelność grafiki (przełącznik „Czytelność” w menu pauzy, domyślnie wł.): jaśniejsze i bardziej nasycone postacie ze światłem krawędziowym, ciemna obwódka postaci także w trybie Średnia/Wysoka, grubsze pierścienie pod postaciami, mgła wojny o 40% szersza i odkryte miejsca mniej przyciemnione, spokojniejsza faktura terenu, słabsza winieta.
 - **0.34.13** — Zniszczony budynek (np. bazooką): gdy dach jest rozwalony, nie da się już na niego wejść (drabina znika, stojący na dachu spada).
 - **0.34.12** — Usunięty pył i iskry (iskry z beczki świeciły przez mgłę wojny); mgła atmosferyczna i ziarno znacznie delikatniejsze.
