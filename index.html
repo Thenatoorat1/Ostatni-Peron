@@ -3818,6 +3818,7 @@ vec3 chr(int id,vec2 b,vec2 pb,vec3 fn,vec3 base){
  int sn=int(r1.z+.5);for(int j=0;j<sn;j++)for(int i=0;i<sn;i++){vec4 t=cFet(ai,q0+ivec2(i,j));sm+=t.rgb*t.a;sa+=t.a;}
  if(sa<1.)return base;
  return mix(base,hi.rgb*clamp(fn/max(sm/sa,vec3(.03)),0.,3.),smoothstep(.2,.8,hi.a));}
+int idAt(vec2 q){vec2 m=texture(uM,q/uBuf).rg;return int(m.r*255.+.5)+256*int(m.g*255.+.5);}
 vec3 shade(vec2 b){vec2 uv=b/uBuf;
  vec4 f=texture(uF,uv);vec3 c=f.rgb;
  vec2 mv=texture(uM,uv).rg;int id=int(mv.r*255.+.5)+256*int(mv.g*255.+.5);
@@ -3826,9 +3827,11 @@ vec3 shade(vec2 b){vec2 uv=b/uBuf;
  else if(id>0){vec4 r0=texelFetch(uD,ivec2(id-1,0),0),r1=texelFetch(uD,ivec2(id-1,1),0);vec2 lc=(b-r1.xy)*r1.z;vec4 hi,lo;float lh=max(0.,log2(r1.z/uBox.z)),ll=log2(r1.z);
   if(id>2048)return chr(id,b,floor(b),f.rgb,f.rgb);
   else{vec2 ua=(r0.xy+vec2(r1.w>.5?r0.z-lc.x:lc.x,lc.y))/uAS;hi=textureLod(uA,ua,lh);lo=textureLod(uA,ua,ll);}
-  if(hi.a>.5&&lo.a>.9)c=hi.rgb*clamp(f.rgb/max(lo.rgb,vec3(.03)),0.,3.);}
+  if(hi.a>.5&&lo.a>.3){vec3 rs=vec3(0);float nn=0.;
+   for(int k=0;k<5;k++){vec2 bt=floor(b)+.5+(k==1?vec2(1,0):k==2?vec2(-1,0):k==3?vec2(0,1):k==4?vec2(0,-1):vec2(0));if(k>0&&idAt(bt)!=id)continue;
+    vec2 lt=(bt-r1.xy)*r1.z;vec2 ut=(r0.xy+vec2(r1.w>.5?r0.z-lt.x:lt.x,lt.y))/uAS;vec4 l2=textureLod(uA,ut,ll);if(l2.a<.3)continue;rs+=texture(uF,bt/uBuf).rgb/max(l2.rgb,vec3(.03));nn+=1.;}
+   c=hi.rgb*clamp(nn>0.?rs/nn:f.rgb/max(lo.rgb,vec3(.03)),0.,3.);}}
  return c;}
-int idAt(vec2 q){vec2 m=texture(uM,q/uBuf).rg;return int(m.r*255.+.5)+256*int(m.g*255.+.5);}
 void main(){vec2 p=vec2(gl_FragCoord.x,uH2-gl_FragCoord.y);vec2 b=(p-uBox.xy)/uBox.z;vec2 uv=b/uBuf;
  if(uv.x<0.||uv.y<0.||uv.x>=1.||uv.y>=1.){o=vec4(0);return;}
  vec3 c=shade(b);
@@ -4325,7 +4328,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.36.1';
+const GAME_VERSION='0.36.2';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
