@@ -8,6 +8,7 @@
     <img class="demo" src="assets/tytul/tablica_alfa.webp" alt="ALFA">
     <div class="ver" id="tVer"></div>
     <div class="tbtn">
+      <button class="go" id="tCont" hidden>Kontynuuj</button>
       <button class="go" id="tStart" disabled>Wczytywanie…</button>
       <button id="tSet">Ustawienia</button>
       <button id="tGlos" disabled>Glosariusz (tymczasowy)</button><!-- GLOSARIUSZ -->
@@ -144,6 +145,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 .rbox{width:min(620px,calc(100% - 24px))}.rscr{margin:10px 0;background:#050d05;border:3px solid #5a574d;border-radius:8px;box-shadow:inset 0 0 16px #000;padding:10px 12px;font-family:var(--f-term);color:#7dff7a}
 .rtop{display:flex;justify-content:space-between;font-size:17px;color:#58c856}.rtop b{font-weight:400;color:#b6ff9a}.rbar{height:8px;background:#0e200e;border:1px solid #2c5a2a;margin:8px 0}.rbar i{display:block;height:100%;width:0;background:#6dff6a;box-shadow:0 0 8px #6dff6a}
 #rLog{margin:0;white-space:pre-wrap;font-family:var(--f-term);font-size:20px;line-height:1.2;min-height:120px;text-shadow:0 0 6px rgba(110,255,100,.45)}
+#tip{position:fixed;left:50%;top:170px;transform:translateX(-50%);z-index:7;width:max-content;max-width:340px;white-space:normal;box-sizing:border-box;padding:7px 12px;background:rgba(14,13,10,.88);border:1px solid #e8a63a;border-radius:7px;color:#f1e6c8;font:13px/1.35 'Share Tech Mono',monospace,sans-serif;text-align:center;pointer-events:none;box-shadow:0 2px 10px #000}#tip b{color:#e8a63a}#tip[hidden]{display:none}
 #tStart.ld.go::before{filter:drop-shadow(0 5px 9px rgba(0,0,0,.6))}
 #tStart.ld{transform:none!important;color:#f4ffd0!important;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000,0 0 8px #000}
 #tStart.ld::before,.pbar::before{content:'';position:absolute;inset:0;z-index:-1;box-sizing:border-box;border-style:solid;border-width:0 28px;border-image:url(assets/ui/pasek_obudowa.webp) 0 113 0 113 fill/0 28px 0 28px stretch;filter:drop-shadow(0 5px 9px rgba(0,0,0,.6))}
@@ -365,7 +367,8 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <canvas id="c" aria-label="Izometryczna scena z prerenderowanych sprite'ów: zrujnowana kamienica, pawilon, wrak auta, złomiarze i wilczur"></canvas>
     <div id="vig"></div>
     <div id="tip" hidden></div>
-    <div id="quest" aria-label="Zadanie"></div>
+    <div id="tip" hidden></div>
+<div id="quest" aria-label="Zadanie"></div>
     <div id="talk" hidden><img class="tp" src="assets/portret_kwatermistrz.jpg" alt=""><b>KWATERMISTRZ</b><p></p><button id="talkOk">Dalej</button></div>
     <div id="fade"></div>
     <div id="cvLoad" hidden><div class="pbar"><span id="cvLoadT">Wczytywanie…</span><b class="lq"><u class="lf"></u><s class="lw"></s></b></div></div>
@@ -401,7 +404,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <div class="pbtn"><button id="pCtrl" title="Przełącza sposób poruszania się"></button></div>
       <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pHome">Powrót do ekranu głównego</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pFog">Mgła wojny: wł.</button><button id="pRead" title="Jaśniejsze postacie z obwódką, grubsze pierścienie, szersza mgła wojny, spokojniejszy teren">Czytelność: wł.</button><button id="pKeys">Sterowanie…</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
       <details class="pkeys"><summary>Klawisze</summary><div><b>WASD</b> ruch · <b>Shift</b> bieg · <b>C</b> kucanie · <b>X</b> czołganie · <b>1–9, 0</b> broń · <b>R</b> od nowa<br><b>F</b> użyj/rozmawiaj · <b>O</b> (przytrzymaj) pokaż interaktywne · <b>I</b> / <b>Tab</b> plecak · <b>T</b> przeładuj · <b>L</b> latarka · <b>H</b> pochodnia<br><b>Q/E</b> obrót kamery · <b>+/−</b> zoom · <b>V</b> wróć kamerą do postaci · <b>N</b> czas +2 h · <b>B</b> zwolnione tempo · <b>G</b> pogoda · <b>M</b> dźwięk · <b>Esc</b> pauza</div></details>
-      <p>Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.</p></div></div>
+      <p>Gra stoi. Postęp zapisuje się automatycznie w bazie.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
     <div id="craft" class="ovp" hidden><div class="pbox cbox"><div class="ch"><h2 id="crTitle">WARSZTAT</h2><button id="crClose"><kbd>Esc</kbd>Zamknij</button></div><p id="crHint"></p>
@@ -4127,6 +4130,7 @@ async function enterMap(name){
     CUR=name;UNDER=name==='baza'||name==='jaskinia';PRISTINE=MAPS[name];const keep=player;reset(keep);
     if(name==='jaskinia'){const pz=paused;paused=true;try{await hqWait();}finally{paused=pz;}}
   }finally{mapBusy=false;setTimeout(()=>fadeTo(false),80);}
+  if(name==='baza')saveGame();
 }
 // ---- the base ----
 const BASE_GATE=[33,222];
@@ -4357,18 +4361,60 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.37.1';
+const GAME_VERSION='0.38.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
-function titleReady(){tStart.classList.remove('ld');tStart.style.removeProperty('--p');document.getElementById('tGlos').disabled=false;paused=true;tStart.disabled=false;tStart.textContent='Rozpocznij przygodę';tStart.focus();}
+function titleReady(){tStart.classList.remove('ld');tStart.style.removeProperty('--p');document.getElementById('tGlos').disabled=false;paused=true;tStart.disabled=false;tStart.textContent='Rozpocznij przygodę';updCont();(readSave()?tCont:tStart).focus();}
 function startGame(){if(!ready||!titleOpen)return;titleOpen=false;initAudio();titleEl.classList.add('gone');paused=false;for(const k in keys)keys[k]=false;
-  try{sfx('portal_otwarcie',player.x,player.y,player.z,.6);}catch(e){}setTimeout(()=>{dustOn=false;},1000);}
+  try{sfx('portal_otwarcie',player.x,player.y,player.z,.6);}catch(e){}setTimeout(()=>{dustOn=false;},1000);if(!noTut)setTimeout(tutStart,0);}
+// ================= zapis gry =================
+// Zapis powstaje w bazie (co 15 s, przy wejściu do bazy i przy zamknięciu karty). „Kontynuuj" wraca do bazy z ekwipunkiem,
+// statystykami, zadaniami, zapasami i stanem generatora; ranny bohater jest po wczytaniu wyleczony (odpoczął w bazie).
+const SAVE_KEY='op_save1';
+const SAVE_FIELDS=['inv','eq','st','xp','staMax','sta','food','wet','drunk','wm','mag','batt','charge','lightFuel','filter','rad','fat'];
+const jc=o=>JSON.parse(JSON.stringify(o));
+function snapChar(c){const o={};for(const k of SAVE_FIELDS)if(c[k]!==undefined)o[k]=jc(c[k]);o.curW=c===player?cur:c.curW;return o;}
+function applyChar(c,s){for(const k of SAVE_FIELDS)if(s[k]!==undefined)c[k]=jc(s[k]);if(s.curW!==undefined)c.curW=s.curW;
+  c.hp=c.T.defs.map(d=>d.hp0);c.att=c.T.defs.map(()=>true);c.wounds=[];c.legsLost=0;c.bleed=0;c.burn=0;c.alive=true;c.dying=0;c.reload=null;c.lightOn=false;}
+function saveGame(){try{if(!ready||titleOpen||!player||!player.alive||CUR!=='baza'||mapBusy)return;
+  const ty=ROST.joined&&ROST.ch.ty?ROST.ch.ty:player;
+  const d={v:GAME_VERSION,t:Date.now(),TIME:jc(TIME),MISSION:jc(MISSION),campQ:jc(campQ),CAVEST:jc(CAVEST),BASE:jc(BASE),HUNT:jc(HUNT),TIK:jc(TIK),ZAW:jc(ZAW),RUDA:jc(RUDA),SKEL:jc(SKEL),
+    SIG:{found:SIG.found,done:SIG.done},STASH:jc(STASH),BASE_G:jc(BASE_G),cur,ty:snapChar(ty)};
+  if(ROST.joined&&ROST.ch.ruda){d.ruda=snapChar(ROST.ch.ruda);d.rost={job:jc(ROST.job),warn:jc(ROST.warn)};}
+  localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}}
+function readSave(){try{const r=localStorage.getItem(SAVE_KEY);if(!r)return null;const d=JSON.parse(r);return d&&d.ty&&d.TIME?d:null;}catch(e){return null;}}
+function loadGame(){const d=readSave();if(!d)return startGame();
+  noTut=true;startGame();
+  try{Object.assign(TIME,d.TIME);Object.assign(MISSION,d.MISSION);Object.assign(campQ,d.campQ);Object.assign(CAVEST,d.CAVEST);Object.assign(BASE,d.BASE);Object.assign(HUNT,d.HUNT);Object.assign(TIK,d.TIK);
+    Object.assign(ZAW,d.ZAW);Object.assign(SKEL,d.SKEL);SIG.found=d.SIG.found;SIG.done=d.SIG.done;Object.assign(STASH,d.STASH);for(const k in BASE_G)delete BASE_G[k];Object.assign(BASE_G,d.BASE_G);
+    applyChar(player,d.ty);cur=d.cur||0;if(cur>=WEAP.length)cur=0;
+    if(d.ruda){rostJoin(null);applyChar(ROST.ch.ruda,d.ruda);ROST.job=d.rost.job;ROST.warn=d.rost.warn||{};}
+    Object.assign(RUDA,d.RUDA);
+    radioQ=[];talkEl.hidden=true;updAmmoUI();updQuest();if(uiOpen)refreshUI();}catch(e){console.error('wczytanie zapisu',e);}
+  enterMap('baza');}
+// ================= podpowiedzi na początek (tylko nowa gra, raz) =================
+const tipEl=document.getElementById('tip');let tut=null;
+function magSum(){const m=player&&player.mag;return m?Object.values(m).reduce((a,b)=>a+(+b||0),0):0;}
+function tutStart(){if(tut||localStorage.getItem('op_tut'))return;
+  const st=[{h:'<b>WASD</b> — idź. Pasek stanu (skaner) pokazuje cel zadania.',ok:()=>Math.hypot(player.x-tut.x0,player.y-tut.y0)>40,max:90},
+    {h:'<b>Mysz</b> celuje, <b>klik</b> strzela, <b>1–9</b> zmienia broń. <b>R</b> przeładowuje.',ok:()=>magSum()<tut.m0,max:100},
+    {h:'<b>F</b> — przeszukaj skrzynię, wrak lub ciało, porozmawiaj. Przytrzymaj <b>O</b>, by zobaczyć wszystko, co można otworzyć.',ok:()=>tut.ui,max:120},
+    {h:'<b>Esc</b> — pauza i lista klawiszy. <b>Q/E</b> obracają kamerę. Zadania masz po prawej, a gra zapisuje się w bazie.',ok:()=>false,max:25}];
+  tut={i:-1,t:0,x0:0,y0:0,m0:0,ui:false,st};
+  const next=()=>{tut.i++;if(tut.i>=st.length){tipEl.hidden=true;localStorage.setItem('op_tut','1');clearInterval(tut.iv);return;}tut.t=0;tut.x0=player.x;tut.y0=player.y;tut.m0=magSum();tut.ui=false;tipEl.innerHTML=st[tut.i].h;tipEl.hidden=false;};
+  tut.iv=setInterval(()=>{if(!ready||titleOpen||paused||!talkEl.hidden||!player||!player.alive)return;if(uiOpen)tut.ui=true;if(tut.i<0){next();return;}tut.t+=.5;const c=st[tut.i];if(c.ok()||tut.t>c.max)next();},500);}
+const tCont=document.getElementById('tCont');
+function updCont(){const d=readSave();tCont.hidden=!d;if(d){tCont.textContent='Kontynuuj';tCont.title='Zapis z '+new Date(d.t).toLocaleString('pl-PL')+' (wersja '+d.v+')';tStart.textContent='Nowa gra';tStart.classList.remove('go');}}
+{let nT=0;tStart.addEventListener('click',e=>{if(readSave()&&!nT){e.stopImmediatePropagation();tStart.textContent='Na pewno? Zapis zostanie nadpisany';nT=setTimeout(()=>{nT=0;tStart.textContent='Nowa gra';},3500);return;}if(nT){clearTimeout(nT);nT=0;}},true);}
+tCont.addEventListener('click',loadGame);
+setInterval(saveGame,15000);addEventListener('pagehide',saveGame);
+let noTut=false;
 let pauseHome=null;
 function openSettings(){setFromTitle=true;pauseHome=pauseEl.parentNode;document.body.appendChild(pauseEl);syncVolUI();pauseEl.classList.add('fromTitle');pauseEl.querySelector('h2').textContent='USTAWIENIA';
   document.getElementById('pResume').lastChild.textContent='Wróć';document.getElementById('pReset').hidden=true;document.getElementById('pHome').hidden=true;pauseEl.querySelector('p').textContent='Ustawienia zapamiętuje przeglądarka. W grze otworzysz je klawiszem Esc.';pauseEl.hidden=false;document.getElementById('pResume').focus();}
 function closeSettings(){setFromTitle=false;pauseEl.hidden=true;if(pauseHome)pauseHome.appendChild(pauseEl);pauseEl.classList.remove('fromTitle');pauseEl.querySelector('h2').textContent='PAUZA';
-  document.getElementById('pResume').lastChild.textContent='Wróć do gry';document.getElementById('pReset').hidden=false;document.getElementById('pHome').hidden=false;pauseEl.querySelector('p').textContent='Gra stoi. Ustawienia dźwięku zapamiętuje przeglądarka.';tStart.focus();}
+  document.getElementById('pResume').lastChild.textContent='Wróć do gry';document.getElementById('pReset').hidden=false;document.getElementById('pHome').hidden=false;pauseEl.querySelector('p').textContent='Gra stoi. Postęp zapisuje się automatycznie w bazie.';tStart.focus();}
 
 /* GLOSARIUSZ START (tymczasowy — usunąć razem z blokiem HTML #glos i przyciskiem #tGlos) */
 const GL=[
@@ -4506,7 +4552,7 @@ gfxBtn.addEventListener('click',()=>{GFX.lvl=(GFX.lvl+1)%3;try{localStorage.setI
 const hqBtn=document.getElementById('pHQ');const hqUI=()=>{hqBtn.textContent='Jakość jaskini: '+(HQ.on?'wysoka':'zwykła');};hqUI();hqBtn.addEventListener('click',()=>{HQ.on=!HQ.on;try{localStorage.setItem('op_hq',HQ.on?'1':'0');}catch(e){}hqUI();if(HQ.on){if(CAVE.rh&&CUR==='jaskinia'){log('Jakość jaskini: wysoka — przygotowuję, to potrwa kilka sekund…');hqMark();}}else{HQ.ver++;HQ.ok=false;if(HQ.hideBox&&CUR==='jaskinia'){HQ.hideBox=false;hqRelow();}HQ.hideBox=false;HQ.hi=null;HQ.ref=null;HQ.img=null;HQ.u32=null;}});
 document.getElementById('pReset').addEventListener('click',()=>{setPause(false);reset();});
 syncTMute();document.getElementById('tMute').addEventListener('click',e=>{e.stopPropagation();muted=!muted;applyMute();initAudio();});
-{const hb=document.getElementById('pHome');let hT=0;hb.addEventListener('click',()=>{if(!hT){hb.textContent='Na pewno? Postęp tej sesji przepadnie';hT=setTimeout(()=>{hT=0;hb.textContent='Powrót do ekranu głównego';},3500);return;}clearTimeout(hT);location.reload();});}
+{const hb=document.getElementById('pHome');let hT=0;hb.addEventListener('click',()=>{if(!hT){hb.textContent='Na pewno? Postęp zapisuje się w bazie';hT=setTimeout(()=>{hT=0;hb.textContent='Powrót do ekranu głównego';},3500);return;}clearTimeout(hT);location.reload();});}
 // music gets quieter while somebody speaks, so the voices are clear
 function updDuck(){if(!musicGain||!AC)return;const t=muted?0:VOL.music*.5*(performance.now()<voiceUntil?.3:1);musicGain.gain.value+=(t-musicGain.gain.value)*.1;}
 // looping sounds (minigun fire, burning barrel)
@@ -4698,7 +4744,7 @@ function closeDlg(){dlgEl.hidden=true;dlgOpen=false;dlgVoice(null);const ch=dlgC
 function talkCamp(ch){if(ch.camp==='kreska'){openDlg(ch);return;}if(ch.camp==='zawias'){openDlgZ(ch);return;}
   const L=['Gadaj z Kreską. Ja tu liczę śrubki.','Noga? Własna robota. Druga też by się przydała.','Słyszysz to buczenie? Ja słyszę. W blasze.'];sayLine(ch,null,L[(rnd()*L.length)|0]);}
 addEventListener('keydown',e=>{
-  if(titleOpen){if(setFromTitle){if(e.key==='Escape')closeSettings();else if(e.key.toLowerCase()==='m'){muted=!muted;applyMute();syncVolUI();}}else if(e.key==='Enter'&&document.activeElement!==document.getElementById('tSet'))startGame();else if(e.key==='Enter')openSettings();if(e.key!=='Tab'){e.stopImmediatePropagation();e.preventDefault();}return;}
+  if(titleOpen){if(setFromTitle){if(e.key==='Escape')closeSettings();else if(e.key.toLowerCase()==='m'){muted=!muted;applyMute();syncVolUI();}}else if(e.key==='Enter'&&document.activeElement!==document.getElementById('tSet'))(readSave()&&document.activeElement!==tStart?loadGame():startGame());else if(e.key==='Enter')openSettings();if(e.key!=='Tab'){e.stopImmediatePropagation();e.preventDefault();}return;}
   if(!kp.hidden)return;const k=e.key.toLowerCase();
   if(craftOpen){if(e.key==='Escape'){if(!document.getElementById('radioP').hidden)closeRadio();else closeCraft();}e.stopImmediatePropagation();e.preventDefault();return;}
   if(dlgOpen){if(e.key>='1'&&e.key<='9'){const o=dlgOpts[+e.key-1];if(o)dlgNode(o[1]);}else if(e.key==='Escape')closeDlg();e.stopImmediatePropagation();e.preventDefault();return;}
