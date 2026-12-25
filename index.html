@@ -2472,9 +2472,11 @@ function charIms(ch){const fr=frameOf(ch),L=[];let lf=null;
   const ov=ovlOf(ch);if(ov&&ch.T.mxN){const ti=ch.T.pidx.torso;if(ch.att[ti])for(const d of ch.T.defs){const q=ch.T.pidx[d.name];if(q!==ti&&!ch.att[q]){const im=ov['cap_'+d.name];if(im)L.push([im,ti,1.3]);}}}
   if(ov&&ch.ovlN)for(const n of ch.ovlN){const im=ov[n];if(!im)continue;const pi=ch.T.pidx[ch.T.baseOf[n]];if(pi===undefined||!ch.att[pi])continue;L.push([im,pi,n.startsWith('w_')?1.2:n.startsWith('a_')?1.4:.9,n]);}return L;}
 function charShadow(ch){
+  const sm=[];
   for(const [im] of charIms(ch)){
     for(let v=0;v<im.h;v+=1)for(let u=(v&1);u<im.w;u+=2){const k=v*im.w+u;if(!im.col[k])continue;const z=ch.z+im.zh[k];const tx=Math.round(ch.ax+im.ox+u+1.8*z),ty=Math.round(ch.ay+im.oy+v+2.3*z);
-      for(let q=0;q<2;q++){const X=tx+q;if(X<0||ty<0||X>=BW||ty>=BH)continue;const p=ty*BW+X,o=fPick[p];if((o===0||o===DEB)&&!shMark[p]){shMark[p]=1;fCol[p]=darkP(fCol[p],.58);}}}}
+      for(let q=0;q<2;q++){const X=tx+q;if(X<0||ty<0||X>=BW||ty>=BH)continue;const p=ty*BW+X,o=fPick[p];if((o===0||o===DEB)&&!shMark[p]){shMark[p]=1;fCol[p]=darkP(fCol[p],.58);sm.push(p);}}}}
+  if(READ.on)for(const p of sm){for(const q of [p-1,p+1,p-BW,p+BW]){if(q<0||q>=PIX||shMark[q])continue;const o=fPick[q];if(o===0||o===DEB){shMark[q]=2;fCol[q]=darkP(fCol[q],.84);}}}
 }
 function drawChar(ch){
   const P=proj(ch.x,ch.y,ch.z),ax=Math.round(P[0]),ay=Math.round(P[1]),cd=ch.x+ch.y+ch.z,team=ch.alive?ch.team:3,cf=ch.charr>.02?1-.72*ch.charr:0;
@@ -2507,10 +2509,20 @@ function drawDetached(dp){
   }
 }
 function ring(ch){
+  if(READ.on)return;   // w trybie czytelności pierścienie rysuje drawCharRings() wektorowo (ostre przy każdym zoomie)
   if(!ch.alive||ch.cling==='wall'||ch.climb)return;const r=ch.kind==='dog'?9:ch.kind==='spider'?8:ch.kind==='tick'?9:5.5,col=RING[ch.team],gz=ch.z;
   const RR=READ.on?[[r+.95,0xff000000,.45],[r+.4,col,.9],[r-.2,col,.85]]:[[r,col,.8]];
   for(const [rr,cc,al] of RR)for(let k=0;k<160;k++){const a=k/160*6.2832,wx=ch.x+Math.cos(a)*rr,wy=ch.y+Math.sin(a)*rr;const sx=Math.round((wx-wy)*2+OX),sy=Math.round(wx+wy-2*gz+OY);if(sx<0||sy<0||sx>=BW-2||sy>=BH)continue;const lim=wx+wy+gz+1;
     for(let dx=0;dx<2;dx++){const q=sy*BW+sx+dx;if(fDep[q]<=lim)fCol[q]=blendP(fCol[q],cc,al);}}
+}
+// pierścienie pod postaciami w rozdzielczości ekranu (zamiast schodkowych pikseli 1×); tryb Czytelność
+function drawCharRings(){
+  if(!READ.on||!ready)return;
+  for(const ch of chars){if(!ch.alive||ch.cling==='wall'||ch.climb||charHidden(ch))continue;const col=RING[ch.team];if(!col)continue;
+    const r=ch.kind==='dog'?9:ch.kind==='spider'?8:ch.kind==='tick'?9:5.5,P=proj(ch.x,ch.y,ch.z),cs=`rgb(${col&255},${(col>>8)&255},${(col>>16)&255})`;
+    tText(P,(g,X,Y,k)=>{const path=rr=>{g.beginPath();for(let i=0;i<=48;i++){const a=i/48*6.2832,cx=Math.cos(a)*rr,cy=Math.sin(a)*rr;const x=X+(cx-cy)*2*k,y=Y+(cx+cy)*k;i?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();};
+      g.save();g.lineJoin='round';path(r+.95);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=Math.max(3.5,2.6*k);g.stroke();
+      path(r+.2);g.strokeStyle=cs;g.globalAlpha=.92;g.lineWidth=Math.max(2.2,1.7*k);g.stroke();g.restore();});}
 }
 function isEx(p){return p>=0&&p<objs.length&&objs[p].ex;}
 function barrelOutline(){
@@ -2585,7 +2597,7 @@ function drawFx(){
   for(const t of tracers){if(t.c){ctx.strokeStyle=`rgba(90,190,255,${Math.min(1,t.life/10)})`;ctx.lineWidth=3;ctx.shadowColor='#6cf';ctx.shadowBlur=10;}else{ctx.strokeStyle=`rgba(255,226,150,${t.life/7})`;ctx.lineWidth=1;}ctx.beginPath();ctx.moveTo(t.a[0],t.a[1]);ctx.lineTo(t.b[0],t.b[1]);ctx.stroke();ctx.shadowBlur=0;}
   ctx.restore();
   ctx.save();ctx.globalAlpha=.022;ctx.translate((rnd()*128)|0,(rnd()*128)|0);ctx.fillStyle=grain;ctx.fillRect(-128,-128,BW+128,BH+128);ctx.restore();
-  drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawEyes();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawCorpseMarks();drawCaveExit();drawBubbles();drawInteract();drawShowI();tFlush();
+  drawRoofHole(false);drawWeather();drawZone();drawTorches();applyLightmap();drawEyes();drawFireGlow();drawHandFlame();drawLights();drawSpiderFx();drawPortalFx();drawAimOverlay();drawRings();drawCorpseMarks();drawCaveExit();drawBubbles();drawCharRings();drawInteract();drawShowI();tFlush();
   drawAim();
   if(mx>=0){const hov=fPick[my*BW+mx]<=-2;ctx.fillStyle=hov?'#ff5a43':'#ffffff';ctx.fillRect(mx-6,my,4,1);ctx.fillRect(mx+3,my,4,1);ctx.fillRect(mx,my-6,1,4);ctx.fillRect(mx,my+3,1,4);}
 }
@@ -4328,7 +4340,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.36.2';
+const GAME_VERSION='0.36.3';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
