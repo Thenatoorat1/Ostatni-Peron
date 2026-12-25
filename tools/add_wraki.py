@@ -95,8 +95,8 @@ rng2 = random.Random(11)
 def _on_magenta(path):
     im = Image.open(path).convert('RGBA'); bg = Image.new('RGBA', im.size, (255, 0, 255, 255)); bg.alpha_composite(im)
     pad = Image.new('RGB', (im.width + 80, im.height + 80), (255, 0, 255)); pad.paste(bg.convert('RGB'), (40, 40)); return pad
-TREE4 = {sp: [_on_magenta('mag/drzewa_4_widoki/%s_%d.png' % (sp, a_)) for a_ in (0, 90, 180, 270)] for sp in ('sosna', 'brzoza')}
-TREE_SHARE = {'Sosna': ('sosna', .55), 'Brzoza': ('brzoza', .55)}   # reszta drzew zostaje przy starych wariantach
+TREE4 = {sp: [_on_magenta('mag/drzewa_4_widoki/%s_%d.png' % (sp, a_)) for a_ in (0, 90, 180, 270)] for sp in ('sosna', 'brzoza', 'martwe')}
+TREE_SHARE = {'Sosna': ('sosna', .55), 'Brzoza': ('brzoza', .55), 'Martwe drzewo': ('martwe', .85)}   # reszta drzew zostaje przy starych wariantach
 def put_tree(o, sp, wd, mir):
     """4 widoki: obrót kamery k pokazuje widok drzewa o k*90 stopni; lustro odwraca kolejność widoków"""
     cells = TREE4[sp]; j = [((4 - k) % 4) if mir else k for k in range(4)]

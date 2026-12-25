@@ -10,10 +10,11 @@ from scipy import ndimage
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/mnt/user-data/uploads'
 MAP = {  # (gatunek, kąt) -> fragment nazwy pliku
     ('sosna', 0): 'Samotna_sosna', ('sosna', 90): 'po_obrocie_o_90', ('sosna', 180): 'Odwr_cona_sosna', ('sosna', 270): 'Sosna_zwyczajna_w_izometrycznym',
-    ('brzoza', 0): 'Samotna_srebrna_brzoza', ('brzoza', 90): 'Obr_cona_srebrna_brzoza', ('brzoza', 180): 'Odwr_cona_srebrna_brzoza', ('brzoza', 270): 'widok_270'}
+    ('brzoza', 0): 'Samotna_srebrna_brzoza', ('brzoza', 90): 'Obr_cona_srebrna_brzoza', ('brzoza', 180): 'Odwr_cona_srebrna_brzoza', ('brzoza', 270): 'widok_270',
+    ('martwe', 0): 'Samotne_martwe', ('martwe', 90): 'Zw_glone_drzewo', ('martwe', 180): 'Ty__martwego', ('martwe', 270): 'Obumar_e_drzewo'}
 OUT = 'mag/drzewa_4_widoki/'; os.makedirs(OUT, exist_ok=True)
 TH = 1400
-for sp in ('sosna', 'brzoza'):
+for sp in ('sosna', 'brzoza', 'martwe'):
     for ang in (0, 90, 180, 270):
         f = [x for x in glob.glob(SRC + '/*') if MAP[(sp, ang)] in x][0]
         a = np.asarray(Image.open(f).convert('RGBA')).copy()
