@@ -89,10 +89,30 @@ SPEC = {'Sosna': ([sosny[0], sosny[2], sosny[3], sosny[3], sosny[0], sosny[2], s
         'Krzak': (krz[:4], 'w'), 'Suchy krzak': (krz[4:], 'w'), 'Trawa': (trawa, 'w'), 'Głazy': (glazy, 'w'), 'Płyta betonowa': (plyta, 'w'), 'Gruz': (gruz, 'w'),
         'Bariera betonowa': (bar, 'wx'), 'Zasieki': (drut, 'wx'), 'Beczka z paliwem': ([paliwo[0], paliwo[1]], 'w'), 'Beczka z ogniskiem': ([zar[0], zar[2]], 'w'),
         'Kontener na śmieci': (kont, 'w'), 'Kosz na śmieci': (kosz, 'w'), 'Wrak robota': (robot, 'w')}
+# ---- drzewa z prawdziwymi widokami na każdy obrót kamery (mag/drzewa_4_widoki, patrz tools/prep_trees.py) ----
+import car_views
+rng2 = random.Random(11)
+def _on_magenta(path):
+    im = Image.open(path).convert('RGBA'); bg = Image.new('RGBA', im.size, (255, 0, 255, 255)); bg.alpha_composite(im)
+    pad = Image.new('RGB', (im.width + 80, im.height + 80), (255, 0, 255)); pad.paste(bg.convert('RGB'), (40, 40)); return pad
+TREE4 = {sp: [_on_magenta('mag/drzewa_4_widoki/%s_%d.png' % (sp, a_)) for a_ in (0, 90, 180, 270)] for sp in ('sosna', 'brzoza')}
+TREE_SHARE = {'Sosna': ('sosna', .55), 'Brzoza': ('brzoza', .55)}   # reszta drzew zostaje przy starych wariantach
+def put_tree(o, sp, wd, mir):
+    """4 widoki: obrót kamery k pokazuje widok drzewa o k*90 stopni; lustro odwraca kolejność widoków"""
+    cells = TREE4[sp]; j = [((4 - k) % 4) if mir else k for k in range(4)]
+    one = [ImageOps.mirror(cells[x]) if mir else cells[x] for x in j]
+    o['zastapiony'] = True
+    car_views.HRMAX = 560
+    add_car_views(w, None, wd, car=o, cells=one, hr_cells=[cells[x] for x in j], hr_keys=[(sp, x) for x in j], hr_mir=mir, base_band=4)
+    car_views.HRMAX = 400
+    for v in w.objects[-4:]: v['nowy_wrak'] = True
 n2 = 0
 for o in list(w.objects):
     if o.get('pv') is not None or o.get('nowy_wrak') or o.get('zastapiony') or o['name'] not in SPEC or not o.get('fp'): continue
     cells, mode = SPEC[o['name']]; cell = rng.choice(cells); bwid, bh = bw(cell)
+    if o['name'] in TREE_SHARE and rng2.random() < TREE_SHARE[o['name']][1]:
+        sp = TREE_SHARE[o['name']][0]; bw0, bh0 = bw(TREE4[sp][0]); mir_t = rng2.random() < .5
+        put_tree(o, sp, o['h'] * .95 * rng2.uniform(.92, 1.1) * bw0 / bh0, mir_t); n2 += 1; continue
     if mode == 'h': wd = o['h'] * .95 * bwid / bh; mir = None
     else: wd = max(14, o['w'] * (.95 if o['name'] not in ('Głazy', 'Trawa', 'Krzak', 'Suchy krzak') else 1.0)); mir = None
     if mode == 'wx': mir = (o['fp'][2] - o['fp'][0]) > (o['fp'][3] - o['fp'][1])   # długa oś X -> sprite z długą osią w dół-prawo
