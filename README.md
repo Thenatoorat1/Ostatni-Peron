@@ -41,6 +41,7 @@ Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/
 - **Terminal radiowy:** „Wyszukaj sygnał” — pierwszy namiar daje zadanie „Skrytka Szczura” na Kolejowej.
 
 ## Historia wersji
+- **0.43.0** — minimapa (J włącza/wyłącza): widok izometryczny zgodny z kamerą, budynki, cel zadania (gdy masz skaner), otwarta brama i wrogowie, którzy cię widzą; zapis w trakcie wyprawy na Kolejową (pozycja, zabici wrogowie i ich łupy, przeszukane skrzynie, etap zadania; nie zapisuje w walce ani w jaskini).
 - **0.42.0** — komfort: U szybko opatruje się najlepszym dostępnym środkiem (przy krwawieniu lub ranach), R (od nowa) wymaga drugiego naciśnięcia w ciągu 3 s, przycisk „Zapisz grę” w pauzie z potwierdzeniem, ekran śmierci z przyciskami „Od nowa” i „Wczytaj zapis”, poprawiona podpowiedź (przeładowanie to T).
 - **0.41.0** — ekran postaci (klawisz P): portret, statystyki z paskami i opisami, zdolności (zdobyte i do zdobycia), stan każdej części ciała, udźwig i kondycja, postęp odbudowy bazy. Gra stoi, gdy ekran jest otwarty; P lub Esc zamyka.
 - **0.40.0** — wybór nagrody przy awansie statystyki (klawisz 1/2 lub klik): stała zdolność (Mocny grzbiet +8 kg, Lekka stopa −20% hałasu, Szperacz −25% czasu przeszukiwania, Wytrwały +12 kondycji) albo zapasy; zdolności widać w ekwipunku pod statystykami i są w zapisie gry. Gra stoi, dopóki wybór jest otwarty.

@@ -85,6 +85,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--f-ui);overflow:hid
 #perk{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}#perk[hidden]{display:none}#perk .pb{background:#16140f;border:2px solid #e8a63a;border-radius:10px;padding:16px 20px;max-width:520px;color:#f1e6c8;font:14px/1.4 'Share Tech Mono',monospace,sans-serif;text-align:center;box-shadow:0 4px 24px #000}#perk h3{margin:0 0 4px;color:#e8a63a;font-size:20px}#perk .po{display:flex;gap:12px;margin-top:12px}#perk button{flex:1;background:#262116;border:1px solid #8a7440;color:#f1e6c8;border-radius:7px;padding:10px;font:inherit;cursor:pointer}#perk button:hover{background:#3a3220;border-color:#e8a63a}#perk button b{display:block;color:#e8a63a;margin-bottom:4px}#perk kbd{opacity:.6}
 #chr{position:fixed;inset:0;z-index:11;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center}#chr[hidden]{display:none}#chr .cb{display:flex;gap:18px;background:#16140f;border:2px solid #8a7440;border-radius:10px;padding:18px 22px;max-width:760px;width:calc(100% - 30px);max-height:calc(100% - 30px);overflow:auto;color:#f1e6c8;font:14px/1.4 'Share Tech Mono',monospace,sans-serif;box-shadow:0 4px 28px #000}#chr .cl{width:150px;flex:none;text-align:center}#chr .cl img{width:150px;border-radius:8px;border:1px solid #8a7440;display:block}#chr h2{margin:6px 0 0;font-size:18px;color:#e8a63a}#chr .cr{flex:1;min-width:0}#chr h4{margin:10px 0 4px;color:#e8a63a;font-size:13px;letter-spacing:.08em;text-transform:uppercase}#chr h4:first-child{margin-top:0}#chr .sr{display:grid;grid-template-columns:105px 28px 1fr;gap:6px;align-items:center;margin:3px 0}#chr .sr i{display:block;height:8px;background:#2a2619;border-radius:4px;overflow:hidden}#chr .sr u{display:block;height:100%;background:#e8a63a}#chr .sd{grid-column:1/4;color:#b9ad8d;font-size:12px;margin-top:-2px}#chr .hp{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px}#chr .hp span{display:flex;justify-content:space-between;gap:6px}#chr .hp s{text-decoration:none;color:#9be08a}#chr .hp s.lo{color:#ff7a5a}#chr .cx{margin-top:12px;color:#8a7e60;font-size:12px}#chr .pk{margin:2px 0}#chr .pk b{color:#9be08a}@media(max-width:600px){#chr .cb{flex-direction:column}#chr .cl{width:auto}#chr .cl img{margin:auto;width:110px}}
 #sav{position:fixed;right:14px;bottom:130px;z-index:9;background:rgba(14,13,10,.9);border:1px solid #9be08a;border-radius:6px;padding:5px 10px;color:#9be08a;font:13px 'Share Tech Mono',monospace;pointer-events:none}#sav[hidden]{display:none}#dead:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}#dead .db{display:flex;gap:12px;pointer-events:auto}#dead .db button{background:#1c1913;border:2px solid #e8a63a;color:#f1e6c8;border-radius:8px;padding:10px 18px;font:18px 'Share Tech Mono',monospace;cursor:pointer}#dead .db button:hover{background:#3a3220}#dead .db[hidden],#dead .db button[hidden]{display:none}#dead kbd{color:#ff5a43;margin-right:6px}
+#mm{position:fixed;left:12px;top:150px;z-index:5;width:200px;height:118px;background:rgba(12,11,8,.55);border:1px solid rgba(232,166,58,.55);border-radius:6px;pointer-events:none}#mm[hidden]{display:none}#mmt{position:fixed;left:12px;top:271px;z-index:5;width:200px;text-align:center;font:12px 'Share Tech Mono',monospace;color:#ffcf5a;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none}#mmt:empty{display:none}
 #tip{position:absolute;pointer-events:none;background:rgba(10,8,6,.96);border:2px solid var(--red);border-radius:3px;padding:4px 11px;font-family:var(--f-ui);font-weight:700;font-size:22px;letter-spacing:.03em;color:#ffe0d4;text-shadow:0 1px 2px #000;box-shadow:0 2px 10px rgba(0,0,0,.6);white-space:nowrap;z-index:5}
 #dead{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #dead div{font-family:var(--f-term);font-size:48px;color:var(--red);text-shadow:0 0 12px #000,0 0 4px #000;letter-spacing:.06em}
@@ -371,6 +372,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
     <canvas id="c" aria-label="Izometryczna scena z prerenderowanych sprite'ów: zrujnowana kamienica, pawilon, wrak auta, złomiarze i wilczur"></canvas>
     <div id="vig"></div>
     <div id="tip" hidden></div>
+<canvas id="mm" width="400" height="236" hidden></canvas><div id="mmt"></div>
 <div id="lvl" hidden></div>
 <div id="perk" hidden></div>
 <div id="chr" hidden></div>
@@ -410,7 +412,7 @@ button kbd{font-family:var(--f-term);font-size:17px;color:var(--amber);margin-ri
       <div class="pbtn"><button id="pFx" title="Bloom, mgła, winieta, ziarno"></button></div>
       <div class="pbtn"><button id="pCtrl" title="Przełącza sposób poruszania się"></button></div>
       <div class="pbtn"><button id="pRep">✉ Zgłoś błąd / sugestię</button><button id="pSave">💾 Zapisz grę</button><button id="pResume"><kbd>Esc</kbd>Wróć do gry</button><button id="pMute"><kbd>M</kbd>Wycisz wszystko</button><button id="pHome">Powrót do ekranu głównego</button><button id="pReset"><kbd>R</kbd>Od nowa</button><button id="pMx">Nowy chód (test): wył.</button><button id="pFog">Mgła wojny: wł.</button><button id="pRead" title="Jaśniejsze postacie z obwódką, grubsze pierścienie, szersza mgła wojny, spokojniejszy teren">Czytelność: wł.</button><button id="pKeys">Sterowanie…</button><button id="pGFX">Grafika: średnia</button><button id="pHQ">Jakość jaskini: zwykła</button></div>
-      <details class="pkeys"><summary>Klawisze</summary><div><b>WASD</b> ruch · <b>Shift</b> bieg · <b>C</b> kucanie · <b>X</b> czołganie · <b>1–9, 0</b> broń · <b>P</b> ekran postaci · <b>R</b> od nowa<br><b>F</b> użyj/rozmawiaj · <b>O</b> (przytrzymaj) pokaż interaktywne · <b>I</b> / <b>Tab</b> plecak · <b>T</b> przeładuj · <b>U</b> szybkie leczenie · <b>L</b> latarka · <b>H</b> pochodnia<br><b>Q/E</b> obrót kamery · <b>+/−</b> zoom · <b>V</b> wróć kamerą do postaci · <b>N</b> czas +2 h · <b>B</b> zwolnione tempo · <b>G</b> pogoda · <b>M</b> dźwięk · <b>Esc</b> pauza</div></details>
+      <details class="pkeys"><summary>Klawisze</summary><div><b>WASD</b> ruch · <b>Shift</b> bieg · <b>C</b> kucanie · <b>X</b> czołganie · <b>1–9, 0</b> broń · <b>P</b> ekran postaci · <b>R</b> od nowa<br><b>F</b> użyj/rozmawiaj · <b>O</b> (przytrzymaj) pokaż interaktywne · <b>I</b> / <b>Tab</b> plecak · <b>T</b> przeładuj · <b>U</b> szybkie leczenie · <b>J</b> minimapa · <b>L</b> latarka · <b>H</b> pochodnia<br><b>Q/E</b> obrót kamery · <b>+/−</b> zoom · <b>V</b> wróć kamerą do postaci · <b>N</b> czas +2 h · <b>B</b> zwolnione tempo · <b>G</b> pogoda · <b>M</b> dźwięk · <b>Esc</b> pauza</div></details>
       <p>Gra stoi. Postęp zapisuje się automatycznie w bazie.</p></div></div>
     <div id="dlg" hidden><div class="dbox"><div class="dpor"><img id="dlgImg" alt=""><b id="dlgName"></b></div>
       <div class="dtxt"><p id="dlgText"></p><ol id="dlgOpts"></ol></div></div></div>
@@ -2968,7 +2970,7 @@ function reset(keep){
   if(!keep&&CUR!=='ulica'){CUR='ulica';UNDER=false;PRISTINE=MAPS.ulica;}
   np=0;chunks=[];frags=[];topples=[];sandLeaks=[];debMt.fill(0);detached=[];emitters=[];grenades=[];pending=[];tracers=[];flashes=[];smoke=[];fire=[];dHt.fill(0);pBlkAge=1e9;RH.clear();
   ROT=0;PADS=[];resetWorld();rotShowApply();initGroundFuel();initContainers();
-  if(CUR==='baza'){spawnBase(keep);baseContainers();baseWalls();}else if(CUR==='jaskinia')spawnCave(keep);else spawnChars(keep);
+  if(CUR==='baza'){spawnBase(keep);baseContainers();baseWalls();}else if(CUR==='jaskinia')spawnCave(keep);else{spawnChars(keep);for(const c of chars)c._sp=[c.x,c.y];}
   if(!keep){initGunState();player.filter=60;}
   zoneInit();
   if(CUR==='ulica')initSecrets();initLadder();if(player)player.climb=null;
@@ -4252,7 +4254,8 @@ const GOALS=[
  ['Skrytka Szczura znaleziona',()=>SIG.done],['Ruda dołączyła do bazy',()=>ROST.joined],['Bury odnaleziony w jaskini',()=>CAVEST.quest],
  ['Mapa Sęka oddana',()=>HUNT.done],['3 zlecenia Kwatermistrza wykonane',()=>CONTR.done>=3]];
 const goalPct=()=>Math.round(GOALS.filter(g=>g[1]()).length/GOALS.length*100);
-function contractKill(ch){if(CONTR.cur&&CONTR.cur.k==='kill'&&ch.team===2&&CUR==='ulica'&&player&&player.alive){CONTR.cur.p++;updQuest();}}
+let runRestoring=false;
+function contractKill(ch){if(!runRestoring&&CONTR.cur&&CONTR.cur.k==='kill'&&ch.team===2&&CUR==='ulica'&&player&&player.alive){CONTR.cur.p++;updQuest();}}
 function contractTick(){if(!MISSION.done)return;const c=CONTR.cur;
   if(c){const d=CTQ[c.i];let ok=false;if(d.k==='kill')ok=c.p>=c.n;else if(countItem(player.inv,d.id)>=c.n){takeItem(player.inv,d.id,c.n);ok=true;}
     if(ok){for(const [id,q] of d.rew)addItem(player.inv,id,q);CONTR.cur=null;CONTR.done++;gainXP('int',10);gainXP('end',6);log('ZLECENIE WYKONANE. Kwatermistrz: Dobra robota, masz tu zapasy.','hit');sfx('misja_ok',player.x,player.y,player.z,.8);
@@ -4423,7 +4426,7 @@ function frame(now){
 // ================= pause (Esc) with the sound settings =================
 let paused=false;
 // ================= title screen =================
-const GAME_VERSION='0.42.0';
+const GAME_VERSION='0.43.0';
 let titleOpen=true,setFromTitle=false;
 const titleEl=document.getElementById('title'),tStart=document.getElementById('tStart');
 document.getElementById('tVer').textContent='wersja '+GAME_VERSION;
@@ -4461,12 +4464,29 @@ function quickHeal(){if(!ready||!player.alive)return;
   const big=player.T.defs.reduce((a,df,i)=>a+(player.att[i]?df.hp0-player.hp[i]:0),0)>60;
   const pick=big?med[med.length-1]:med[0];if(useItem(player.inv,pick,player)&&uiOpen)refreshUI();}
 const savEl=document.createElement('div');savEl.id='sav';savEl.textContent='💾 Zapisano';savEl.hidden=true;document.body.appendChild(savEl);let savT=0;
-function saveNow(){if(CUR!=='baza'){log('Zapis działa w bazie. Gra zapisuje się sama, gdy wrócisz do bazy.');return;}saveGame();clearTimeout(savT);savEl.hidden=false;savT=setTimeout(()=>{savEl.hidden=true;},1400);}
+function saveNow(){if(CUR!=='baza'&&CUR!=='ulica'){log('W jaskini zapis nie działa. Gra zapisze się sama po powrocie na Kolejową lub do bazy.');return;}if(CUR==='ulica'&&chars.some(c=>c!==player&&c.alive&&c.team===2&&c.ai==='combat')){log('Nie zapiszesz w trakcie walki.');return;}saveGame();clearTimeout(savT);savEl.hidden=false;savT=setTimeout(()=>{savEl.hidden=true;},1400);}
 document.getElementById('pSave').addEventListener('click',()=>{saveNow();});
 {const d=document.getElementById('dead');d.innerHTML='<div>NIE ŻYJESZ</div><span class="db"><button id="dRst"><kbd>R</kbd> Od nowa</button><button id="dLoad" hidden>Wczytaj zapis</button></span>';
   document.getElementById('dRst').onclick=()=>reset();
   document.getElementById('dLoad').onclick=()=>{try{sessionStorage.setItem('op_autocont','1');}catch(e){}location.reload();};
   new MutationObserver(()=>{if(!d.hidden)document.getElementById('dLoad').hidden=!readSave();}).observe(d,{attributes:true,attributeFilter:['hidden']});}
+// ================= minimapa (J): widok izometryczny zgodny z kamerą, cel zadania, brama, wrogowie, którzy cię widzą =================
+const mmEl=document.getElementById('mm'),mmTxt=document.getElementById('mmt');let MMON=true;try{MMON=localStorage.getItem('op_mm')!=='0';}catch(e){}
+function mmDraw(){const show=MMON&&ready&&!titleOpen&&player&&(CUR==='ulica'||CUR==='baza')&&!charOpen;mmEl.hidden=!show;if(!show){mmTxt.textContent='';return;}
+  const c=mmEl.getContext('2d'),w=mmEl.width,h=mmEl.height;c.clearRect(0,0,w,h);
+  const k=Math.min((w-16)/(W+D),(h-16)/((W+D)/2)),cx=w/2-(W-D)*k/2,cy=(h-(W+D)*k/2)/2;
+  const P=(x,y)=>[cx+(x-y)*k,cy+(x+y)*k/2];
+  c.fillStyle='rgba(60,52,36,.55)';c.strokeStyle='rgba(232,166,58,.5)';c.lineWidth=1.5;c.beginPath();for(const [x,y] of [[0,0],[W,0],[W,D],[0,D]]){const q=P(x,y);c.lineTo(q[0],q[1]);}c.closePath();c.fill();c.stroke();
+  c.fillStyle='rgba(150,138,110,.75)';for(const b of blds){if(!b.fp)continue;const f=b.fp;c.beginPath();for(const [x,y] of [[f[0],f[1]],[f[2],f[1]],[f[2],f[3]],[f[0],f[3]]]){const q=P(x,y);c.lineTo(q[0],q[1]);}c.closePath();c.fill();}
+  const t=performance.now()/1000;
+  for(const m of MOBJ)if(m.kind==='exit'&&m.open){const q=P(m.x,m.y);c.strokeStyle='#7fe6ff';c.lineWidth=2;c.beginPath();c.arc(q[0],q[1],5+Math.sin(t*3)*1.5,0,6.283);c.stroke();}
+  for(const ch of chars){if(ch===player||!ch.alive||ch.team!==2)continue;if(!(ch.aware>40||ch.ai==='combat'))continue;const q=P(ch.x,ch.y);c.fillStyle='#ff5a43';c.beginPath();c.arc(q[0],q[1],3.5,0,6.283);c.fill();}
+  const tg=countItem(player.inv,'skaner')>0?questTarget():null;
+  if(tg){const q=P(tg[0],tg[1]),b=Math.sin(t*4)*1.5;c.fillStyle='#ffcf5a';c.strokeStyle='#000';c.lineWidth=1.2;c.beginPath();c.moveTo(q[0],q[1]-9+b);c.lineTo(q[0]+6,q[1]-3+b);c.lineTo(q[0],q[1]+3+b);c.lineTo(q[0]-6,q[1]-3+b);c.closePath();c.fill();c.stroke();}
+  const q=P(player.x,player.y);c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.arc(q[0],q[1],4.5,0,6.283);c.fill();c.stroke();
+  mmTxt.textContent=tg?`${tg[2]} · ${Math.round(Math.hypot(tg[0]-player.x,tg[1]-player.y)/10)} m`:'';}
+setInterval(()=>{try{mmDraw();}catch(e){}},120);
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key.toLowerCase()==='j'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!titleOpen&&!uiOpen&&!paused&&!charOpen&&!perkOpen){MMON=!MMON;try{localStorage.setItem('op_mm',MMON?'1':'0');}catch(_){}log(MMON?'Minimapa włączona (J).':'Minimapa wyłączona (J).');mmDraw();}});
 // ================= zapis gry =================
 // Zapis powstaje w bazie (co 15 s, przy wejściu do bazy i przy zamknięciu karty). „Kontynuuj" wraca do bazy z ekwipunkiem,
 // statystykami, zadaniami, zapasami i stanem generatora; ranny bohater jest po wczytaniu wyleczony (odpoczął w bazie).
@@ -4476,10 +4496,22 @@ const jc=o=>JSON.parse(JSON.stringify(o));
 function snapChar(c){const o={};for(const k of SAVE_FIELDS)if(c[k]!==undefined)o[k]=jc(c[k]);o.curW=c===player?cur:c.curW;return o;}
 function applyChar(c,s){for(const k of SAVE_FIELDS)if(s[k]!==undefined)c[k]=jc(s[k]);if(s.curW!==undefined)c.curW=s.curW;
   c.hp=c.T.defs.map(d=>d.hp0);c.att=c.T.defs.map(()=>true);c.wounds=[];c.legsLost=0;c.bleed=0;c.burn=0;c.alive=true;c.dying=0;c.reload=null;c.lightOn=false;}
-function saveGame(){try{if(!ready||titleOpen||!player||!player.alive||CUR!=='baza'||mapBusy)return;
+function runSnap(){const cs=conts.filter(c=>c.kind!=='corpse');
+  return {pos:[player.x,player.y,player.z],dir:player.dir,step:MISSION.step,MOBJ:jc(MOBJ),
+    conts:cs.map(c=>({s:!!c.searched,l:c.locked,g:c.g?{items:jc(c.g.items)}:null})),
+    chars:chars.filter(c=>c!==player&&c._sp).map(c=>({n:c.name,sp:c._sp,alive:c.alive,hp:jc(c.hp),att:jc(c.att),x:c.x,y:c.y,inv:c.alive||!c.inv?null:jc(c.inv)}))};}
+function runApply(r){runRestoring=true;try{
+  const cs=conts.filter(c=>c.kind!=='corpse');if(r.conts.length===cs.length)r.conts.forEach((q,i)=>{const c=cs[i];c.searched=q.s;if(q.l!==undefined)c.locked=q.l;if(q.g&&c.g)c.g.items=q.g.items;});
+  for(const q of r.chars){const c=chars.find(c=>c!==player&&c._sp&&!c._rst&&c.name===q.n&&Math.hypot(c._sp[0]-q.sp[0],c._sp[1]-q.sp[1])<3);if(!c)continue;c._rst=1;
+    c.hp=q.hp;c.att=q.att;c.x=q.x;c.y=q.y;if(!q.alive){if(q.inv)c.inv=q.inv;kill(c,[1,0,0]);}}
+  player.x=r.pos[0];player.y=r.pos[1];player.z=r.pos[2];player.dir=r.dir;MOBJ=r.MOBJ;MISSION.step=r.step;
+  log('Wczytano zapis z wyprawy na Kolejową.','hit');}finally{runRestoring=false;}}
+function saveGame(){try{if(!ready||titleOpen||!player||!player.alive||(CUR!=='baza'&&CUR!=='ulica')||mapBusy)return;
+  if(CUR==='ulica'&&chars.some(c=>c!==player&&c.alive&&c.team===2&&c.ai==='combat'))return;
   const ty=ROST.joined&&ROST.ch.ty?ROST.ch.ty:player;
   const d={v:GAME_VERSION,t:Date.now(),TIME:jc(TIME),MISSION:jc(MISSION),campQ:jc(campQ),CAVEST:jc(CAVEST),BASE:jc(BASE),HUNT:jc(HUNT),TIK:jc(TIK),ZAW:jc(ZAW),RUDA:jc(RUDA),SKEL:jc(SKEL),
     SIG:{found:SIG.found,done:SIG.done},STASH:jc(STASH),BASE_G:jc(BASE_G),cur,CONTR:jc(CONTR),ty:snapChar(ty)};
+  if(CUR==='ulica')d.run=runSnap();
   if(ROST.joined&&ROST.ch.ruda){d.ruda=snapChar(ROST.ch.ruda);d.rost={job:jc(ROST.job),warn:jc(ROST.warn)};}
   localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}}
 function readSave(){try{const r=localStorage.getItem(SAVE_KEY);if(!r)return null;const d=JSON.parse(r);return d&&d.ty&&d.TIME?d:null;}catch(e){return null;}}
@@ -4491,7 +4523,7 @@ function loadGame(){const d=readSave();if(!d)return startGame();
     if(d.ruda){rostJoin(null);applyChar(ROST.ch.ruda,d.ruda);ROST.job=d.rost.job;ROST.warn=d.rost.warn||{};}
     Object.assign(RUDA,d.RUDA);
     radioQ=[];talkEl.hidden=true;updAmmoUI();updQuest();if(uiOpen)refreshUI();}catch(e){console.error('wczytanie zapisu',e);}
-  enterMap('baza');}
+  if(d.run&&CUR==='ulica'){try{runApply(d.run);}catch(e){console.error('wczytanie wyprawy',e);}updQuest();}else enterMap('baza');}
 // ================= podpowiedzi na początek (tylko nowa gra, raz) =================
 const tipEl=document.getElementById('tip');let tut=null;
 function magSum(){const m=player&&player.mag;return m?Object.values(m).reduce((a,b)=>a+(+b||0),0):0;}
