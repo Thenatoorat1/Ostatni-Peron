@@ -41,6 +41,7 @@ Logo i tło ekranu tytułowego wygenerowane w Magnificu (źródła w `mag/tytul/
 - **Terminal radiowy:** „Wyszukaj sygnał” — pierwszy namiar daje zadanie „Skrytka Szczura” na Kolejowej.
 
 ## Historia wersji
+- **0.44.0** — poziom trudności (przycisk w pauzie i w ustawieniach: Łatwy / Normalny / Trudny — obrażenia od wrogów ×0,7 / ×1 / ×1,4, ilość łupów ×1,3 / ×1 / ×0,75, częstość zdarzeń); zdarzenia na Kolejowej co kilka minut (patrol złomiarzy, zdziczałe psy, zrzut zaopatrzenia ze skrzynią widoczną na minimapie, deszcz; maks. 3 na wyprawę, nie w trakcie walki); 4 nowe rodzaje zleceń Kwatermistrza (przeszukaj N miejsc, przynieś złom, przynieś wodę, zbadaj wskazany punkt).
 - **0.43.0** — minimapa (J włącza/wyłącza): widok izometryczny zgodny z kamerą, budynki, cel zadania (gdy masz skaner), otwarta brama i wrogowie, którzy cię widzą; zapis w trakcie wyprawy na Kolejową (pozycja, zabici wrogowie i ich łupy, przeszukane skrzynie, etap zadania; nie zapisuje w walce ani w jaskini).
 - **0.42.0** — komfort: U szybko opatruje się najlepszym dostępnym środkiem (przy krwawieniu lub ranach), R (od nowa) wymaga drugiego naciśnięcia w ciągu 3 s, przycisk „Zapisz grę” w pauzie z potwierdzeniem, ekran śmierci z przyciskami „Od nowa” i „Wczytaj zapis”, poprawiona podpowiedź (przeładowanie to T).
 - **0.41.0** — ekran postaci (klawisz P): portret, statystyki z paskami i opisami, zdolności (zdobyte i do zdobycia), stan każdej części ciała, udźwig i kondycja, postęp odbudowy bazy. Gra stoi, gdy ekran jest otwarty; P lub Esc zamyka.
